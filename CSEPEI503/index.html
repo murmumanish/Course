@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artificial Intelligence: A Modern Approach (4e) — Interactive Course Companion</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & EDITORIAL PALETTE
+       Warm white/cream canvas, crisp white cards, forest-teal, slate-blue, amber
+       ========================================================================= */
+    :root {
+      --bg-page: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F4F2;
+      --bg-code: #F4F6F8;
+      --border: #E2E6EA;
+      --border-strong: #CBD3DA;
+      --text-main: #1E242B;
+      --text-muted: #55606E;
+      --text-light: #768390;
+      --primary: #1B4D3E;
+      --primary-hover: #143B2F;
+      --primary-soft: #E8F2EE;
+      --secondary: #2B547E;
+      --secondary-soft: #EAF1F8;
+      --amber: #B86B28;
+      --amber-soft: #FDF3E7;
+      --danger: #B4342D;
+      --danger-soft: #FCECEB;
+      --success: #1E6F4E;
+      --success-soft: #E6F4ED;
+      --shadow-sm: 0 1px 3px rgba(30, 36, 43, 0.05);
+      --shadow-md: 0 4px 12px rgba(30, 36, 43, 0.07);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Cambria, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       LAYOUT: SIDEBAR + MAIN CONTENT
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .progress-box {
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #DFE4E8;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #2D7A62);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 24px;
+    }
+
+    .nav-group-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-light);
+      padding: 10px 10px 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      border-color: rgba(27, 77, 62, 0.2);
+    }
+
+    .nav-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .nav-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-toggle {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 36, 43, 0.4);
+      z-index: 95;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 32px 36px 64px;
+      max-width: calc(1080px + var(--sidebar-w));
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       TYPOGRAPHY & EDITORIAL COMPONENTS
+       ========================================================================= */
+    .page-header {
+      margin-bottom: 26px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-primary { background: var(--primary-soft); color: var(--primary); }
+    .pill-secondary { background: var(--secondary-soft); color: var(--secondary); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.22;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    p { margin-bottom: 12px; color: var(--text-main); }
+    p:last-child { margin-bottom: 0; }
+
+    .lead {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mastery-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      user-select: none;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .mastery-toggle:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mastery-toggle input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .mastery-toggle.checked {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-style: italic;
+      background: var(--bg-code);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.96em;
+    }
+
+    .formula-box {
+      background: var(--bg-code);
+      border-left: 3px solid var(--secondary);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      margin: 12px 0;
+      overflow-x: auto;
+      color: var(--text-main);
+    }
+
+    .callout {
+      background: var(--amber-soft);
+      border: 1px solid rgba(184, 107, 40, 0.25);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: 0.92rem;
+    }
+
+    details.deep-dive {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      overflow: hidden;
+    }
+
+    details.deep-dive summary {
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--secondary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.deep-dive summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    details.deep-dive[open] summary::after {
+      content: "−";
+    }
+
+    details.deep-dive .deep-dive-body {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      background: var(--bg-card);
+    }
+
+    ul.clean-list, ol.clean-list {
+      margin: 8px 0 12px 20px;
+    }
+
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    /* =========================================================================
+       GRIDS & TABLES
+       ========================================================================= */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--bg-card);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* =========================================================================
+       BUTTONS, TABS & LAB CONTAINERS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--bg-subtle); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #fff;
+    }
+
+    .btn-secondary:hover { background: #214366; }
+
+    .btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    .btn-amber:hover { background: #9B581E; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .lab-card {
+      background: var(--bg-card);
+      border: 2px solid rgba(27, 77, 62, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-md);
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lab-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: var(--primary);
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    select, input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+    }
+
+    .telemetry-item strong { color: var(--primary); }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #fff;
+    }
+
+    canvas.lab-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* =========================================================================
+       SPECIFIC LAB STYLES
+       ========================================================================= */
+    /* Lab 1: Vacuum World */
+    .vac-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .vac-cell {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--bg-card);
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .vac-cell.dirty { background: #FBF1E3; border-color: #D7A86E; }
+    .vac-cell.agent-here { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(27,77,62,0.18); }
+    .vac-cell.fog { background: #E9ECEF; color: var(--text-muted); }
+
+    /* Lab 4: Planning Graph */
+    .pg-container {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 12px 4px;
+    }
+
+    .pg-col {
+      min-width: 155px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      flex-shrink: 0;
+    }
+
+    .pg-col-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--secondary);
+      text-align: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pg-node {
+      width: 100%;
+      padding: 7px 9px;
+      margin-bottom: 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pg-node.action-node {
+      background: var(--secondary-soft);
+      border-color: rgba(43, 84, 126, 0.35);
+      color: var(--secondary);
+    }
+
+    .pg-node.noop-node {
+      background: var(--bg-subtle);
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+
+    .pg-node.selected {
+      outline: 2px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .pg-node.mutex-partner {
+      outline: 2px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Lab 5A: Bayesian Network */
+    .bn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .bn-node {
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .bn-node:hover { border-color: var(--secondary); }
+    .bn-node.ev-true { border-color: var(--primary); background: var(--primary-soft); }
+    .bn-node.ev-false { border-color: var(--danger); background: var(--danger-soft); }
+
+    .bn-bar-track {
+      height: 8px;
+      background: #E2E6EA;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bn-bar-fill {
+      height: 100%;
+      background: var(--secondary);
+      transition: width 0.25s ease;
+    }
+
+    /* Quiz */
+    .quiz-q {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+    }
+
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) { border-color: var(--secondary); background: var(--secondary-soft); }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .quiz-exp {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 960px) {
+      .mobile-topbar { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .main-content { margin-left: 0; padding: 20px 16px 56px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Top Bar -->
+  <div class="mobile-topbar">
+    <button class="menu-toggle" id="mobileMenuBtn" aria-label="Toggle navigation">☰ Menu</button>
+    <strong style="font-family:var(--font-serif);font-size:0.95rem;">AIMA 4e Study Companion</strong>
+    <span id="mobileProgressPct" class="pill pill-primary">0%</span>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-eyebrow">Russell &amp; Norvig · 4th Ed.</div>
+        <div class="brand-title">Artificial Intelligence:<br/>A Modern Approach</div>
+        <div class="brand-sub">Interactive Course Companion</div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-meta">
+          <span>Course Mastery</span>
+          <span id="progressText">0 / 25 Topics (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-group-label">Orientation</div>
+        <button class="nav-btn active" data-view="overview">
+          <span>Course Overview &amp; Map</span>
+          <span class="nav-badge">Start</span>
+        </button>
+
+        <div class="nav-group-label">Syllabus Units</div>
+        <button class="nav-btn" data-view="unit1">
+          <span>Unit I: Introduction</span>
+          <span class="nav-badge">CO1</span>
+        </button>
+        <button class="nav-btn" data-view="unit2">
+          <span>Unit II: Problem Solving</span>
+          <span class="nav-badge">CO2</span>
+        </button>
+        <button class="nav-btn" data-view="unit3">
+          <span>Unit III: Knowledge Rep.</span>
+          <span class="nav-badge">CO3</span>
+        </button>
+        <button class="nav-btn" data-view="unit4">
+          <span>Unit IV: Planning</span>
+          <span class="nav-badge">CO4</span>
+        </button>
+        <button class="nav-btn" data-view="unit5">
+          <span>Unit V: Uncertainty</span>
+          <span class="nav-badge">CO5</span>
+        </button>
+
+        <div class="nav-group-label">Revision &amp; Assessment</div>
+        <button class="nav-btn" data-view="cheatsheet">
+          <span>Master Cheat Sheet</span>
+          <span class="nav-badge">Ref</span>
+        </button>
+        <button class="nav-btn" data-view="quiz">
+          <span>CO-Mapped Practice Quiz</span>
+          <span class="nav-badge">15 Qs</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- ===================================================================
+           SECTION 0: COURSE OVERVIEW & SYLLABUS MAP
+           =================================================================== -->
+      <section class="view-section active" id="view-overview">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Undergraduate AI Course</span>
+            <span class="pill pill-secondary">AIMA 4th Edition (Global Edition)</span>
+            <span class="pill pill-amber">Offline Self-Contained Companion</span>
+          </div>
+          <h1>Artificial Intelligence: Course Overview &amp; Syllabus Map</h1>
+          <p class="lead">
+            A structured, interactive guide to Stuart J. Russell and Peter Norvig's <em>Artificial Intelligence: A Modern Approach (4th Ed.)</em>—combining concise theory, mathematical formulations, and hands-on algorithm simulators.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Course Rationale</h2>
+          <p>
+            Artificial Intelligence (AI) is one of the most transformative fields in modern computing, enabling machines to simulate intelligent human behavior and make rational decisions. This course provides foundational knowledge of <strong>intelligent agents</strong>, <strong>problem-solving techniques</strong>, <strong>knowledge representation</strong>, <strong>automated planning</strong>, and <strong>reasoning under uncertainty</strong>. By integrating logic-based methods, probabilistic models, and interactive simulations, you will gain the skills necessary to analyze, design, and implement intelligent systems.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Course Outcomes (CO1–CO5) Mapped to Units</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;">Click any outcome card to jump directly to its corresponding unit.</p>
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="mini-card" style="cursor:pointer;" onclick="switchView('unit1')">
+              <div class="eyebrow-row"><span class="pill pill-primary">CO1</span><span class="pill pill-secondary">Unit I</span></div>
+              <h3>Fundamentals &amp; Intelligent Agents</h3>
+              <p style="font-size:0.88rem;color:var(--text-muted);">Explain the fundamentals of AI, characteristics of intelligent agents, PEAS environments, and problem-solving approaches.</p>
+            </div>
+            <div class="mini-card" style="cursor:pointer;" onclick="switchView('unit2')">
+              <div class="eyebrow-row"><span class="pill pill-primary">CO2</span><span class="pill pill-secondary">Unit II</span></div>
+              <h3>Search &amp; Optimization Methods</h3>
+              <p style="font-size:0.88rem;color:var(--text-muted);">Apply uninformed, informed, heuristic, local search, partial-observation, and CSP backtracking methods.</p>
+            </div>
+            <div class="mini-card" style="cursor:pointer;" onclick="switchView('unit3')">
+              <div class="eyebrow-row"><span class="pill pill-primary">CO3</span><span class="pill pill-secondary">Unit III</span></div>
+              <h3>Knowledge Representation &amp; Logic</h3>
+              <p style="font-size:0.88rem;color:var(--text-muted);">Represent knowledge using First-Order Predicate Logic and implement unification, forward/backward chaining, and resolution.</p>
+            </div>
+            <div class="mini-card" style="cursor:pointer;" onclick="switchView('unit4')">
+              <div class="eyebrow-row"><span class="pill pill-primary">CO4</span><span class="pill pill-secondary">Unit IV</span></div>
+              <h3>Automated Planning</h3>
+              <p style="font-size:0.88rem;color:var(--text-muted);">Analyze state-space search planning, partial-order planning, planning graphs, and real-world acting systems.</p>
+            </div>
+            <div class="mini-card" style="cursor:pointer;grid-column:1 / -1;" onclick="switchView('unit5')">
+              <div class="eyebrow-row"><span class="pill pill-primary">CO5</span><span class="pill pill-secondary">Unit V</span></div>
+              <h3>Uncertain Knowledge &amp; Probabilistic Reasoning</h3>
+              <p style="font-size:0.88rem;color:var(--text-muted);">Utilize probability theory, Bayesian networks, exact/approximate inference, temporal models, and Hidden Markov Models (HMMs).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>AIMA 4th Edition (Global Edition) Chapter Mapping Guide</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Syllabus Unit</th>
+                  <th>AIMA 4e Chapters</th>
+                  <th>Core Focus &amp; Interactive Labs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Unit I: Introduction</strong></td>
+                  <td>Ch. 1, Ch. 2, Ch. 3.1–3.2</td>
+                  <td>AI definitions, Future of AI, PEAS, 5 Agent Architectures, Problem Formulation · <em>Lab 1: Vacuum Agent</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Unit II: Problem Solving</strong></td>
+                  <td>Ch. 3, Ch. 4, Ch. 5/6 (CSPs)</td>
+                  <td>Uninformed &amp; Informed Search, A*, Local Search, Partial Obs., Backtracking · <em>Labs 2A &amp; 2B</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Unit III: Knowledge Rep.</strong></td>
+                  <td>Ch. 8, Ch. 9, Ch. 10</td>
+                  <td>FOPL Syntax/Semantics, Unification, Forward/Backward Chaining, Resolution · <em>Labs 3A &amp; 3B</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Unit IV: Planning</strong></td>
+                  <td>Ch. 11</td>
+                  <td>PDDL, Progression/Regression, Partial-Order Planning, GraphPlan, HTN · <em>Lab 4: Cake Planning Graph</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Unit V: Uncertainty</strong></td>
+                  <td>Ch. 12, Ch. 13, Ch. 14</td>
+                  <td>Probability, Bayes' Rule, Bayesian Networks, Temporal Models, HMMs · <em>Labs 5A &amp; 5B</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <span></span>
+          <button class="btn btn-primary" onclick="switchView('unit1')">Begin Unit I: Introduction →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           UNIT I: INTRODUCTION (CO1)
+           =================================================================== -->
+      <section class="view-section" id="view-unit1">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Unit I · CO1</span>
+            <span class="pill pill-secondary">AIMA 4e: Ch. 1, Ch. 2, Ch. 3.1–3.2</span>
+          </div>
+          <h1>Unit I: Introduction &amp; Intelligent Agents</h1>
+          <p class="lead">Foundations of AI, the rational agent paradigm, PEAS task environments, agent architectures, and formulating AI problems.</p>
+        </div>
+
+        <!-- Topic 1.1 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>1.1 Definition of AI &amp; Future of AI</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Four historical approaches to AI and the modern shift toward Beneficial AI</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u1_t1" /> Mastered</label>
+          </div>
+          <p>Russell &amp; Norvig organize definitions of AI along two dimensions: <strong>Thought vs. Behavior</strong> and <strong>Human Fidelity vs. Ideal Rationality</strong>.</p>
+          <div class="grid-2" style="margin:12px 0;">
+            <div class="mini-card">
+              <h3>Thinking Humanly (Cognitive Modeling)</h3>
+              <p style="font-size:0.88rem;">Emulating human thought processes via introspection, psychological experiments, and brain imaging (Cognitive Science).</p>
+            </div>
+            <div class="mini-card">
+              <h3>Thinking Rationally (Laws of Thought)</h3>
+              <p style="font-size:0.88rem;">Using formal logic (syllogisms, predicate logic) to derive sound conclusions. Struggles with informal, uncertain knowledge.</p>
+            </div>
+            <div class="mini-card">
+              <h3>Acting Humanly (Turing Test)</h3>
+              <p style="font-size:0.88rem;">Indistinguishable from a human in conversation. Requires NLP, Knowledge Rep., Automated Reasoning, and Machine Learning (+ Vision &amp; Robotics for Total Turing Test).</p>
+            </div>
+            <div class="mini-card" style="border-color:var(--primary);background:var(--primary-soft);">
+              <h3>Acting Rationally (Rational Agent) ★</h3>
+              <p style="font-size:0.88rem;"><strong>AIMA's core approach:</strong> Designing agents that act to achieve the best expected outcome under uncertainty. More general than logic and more scientifically tractable than human imitation.</p>
+            </div>
+          </div>
+          <details class="deep-dive">
+            <summary>Future of AI: Narrow vs. General AI, Alignment &amp; Beneficial AI (AIMA 4e)</summary>
+            <div class="deep-dive-body">
+              <p>AIMA 4th Edition highlights a crucial paradigm shift: the <strong>Standard Model</strong> (optimizing a fixed, human-specified objective) can fail dangerously if the objective is misspecified (<em>value alignment problem</em>). Instead, Russell advocates <strong>Provably Beneficial AI</strong>: agents whose objective is to satisfy human preferences, but which remain explicitly <em>uncertain</em> about what those preferences are, prompting them to defer to humans and ask before taking irreversible actions.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Topic 1.2 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>1.2 Characteristics of Intelligent Agents &amp; PEAS</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Percepts, Rationality, PEAS Specification, and Environment Properties</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u1_t2" /> Mastered</label>
+          </div>
+          <p>An <strong>agent</strong> perceives its environment through <em>sensors</em> and acts upon it through <em>actuators</em>. The abstract <strong>agent function</strong> <span class="math">f: P* → A</span> maps any percept sequence to an action; the concrete <strong>agent program</strong> implements it on an architecture.</p>
+          <div class="callout">
+            <strong>Rationality ≠ Omniscience:</strong> A rational agent maximizes <em>expected</em> performance given its percept sequence and prior knowledge. It is not required to know the actual future outcome, and it performs <em>information gathering</em> and <em>learning</em> to become autonomous.
+          </div>
+          <p><strong>PEAS Framework</strong> (Example: Automated Taxi): <strong>P</strong>erformance measure (safe, fast, legal, comfortable), <strong>E</strong>nvironment (roads, traffic, pedestrians), <strong>A</strong>ctuators (steering, accelerator, brake), <strong>S</strong>ensors (cameras, LiDAR, GPS, speedometer).</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Environment Dimension</th><th>Contrast</th><th>Example</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Observability</strong></td><td>Fully vs. Partially Observable</td><td>Chess (Fully) vs. Poker / Taxi (Partially)</td></tr>
+                <tr><td><strong>Agents</strong></td><td>Single-agent vs. Multi-agent (Competitive/Cooperative)</td><td>Crossword (Single) vs. Chess (Competitive)</td></tr>
+                <tr><td><strong>Determinism</strong></td><td>Deterministic vs. Stochastic (Nondeterministic)</td><td>8-Puzzle (Det.) vs. Taxi Driving (Stochastic)</td></tr>
+                <tr><td><strong>Episodic vs. Sequential</strong></td><td>Independent episodes vs. current action affects future</td><td>Defect detection (Episodic) vs. Chess (Sequential)</td></tr>
+                <tr><td><strong>Static vs. Dynamic</strong></td><td>Environment unchanged vs. changes while deliberating</td><td>Crossword (Static) vs. Taxi (Dynamic)</td></tr>
+                <tr><td><strong>Discrete vs. Continuous</strong></td><td>Finite distinct states/actions vs. continuous ranges</td><td>Chess (Discrete) vs. Self-driving car (Continuous)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Topic 1.3 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>1.3 Typical Intelligent Agent Architectures</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Interactive comparison of AIMA's 5 core agent designs</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u1_t3" /> Mastered</label>
+          </div>
+          <div class="tab-row" id="agentTabs">
+            <button class="tab-btn active" data-agent="reflex">1. Simple Reflex</button>
+            <button class="tab-btn" data-agent="model">2. Model-Based</button>
+            <button class="tab-btn" data-agent="goal">3. Goal-Based</button>
+            <button class="tab-btn" data-agent="utility">4. Utility-Based</button>
+            <button class="tab-btn" data-agent="learning">5. Learning Agent</button>
+          </div>
+          <div class="mini-card" id="agentTabContent"></div>
+        </div>
+
+        <!-- Topic 1.4 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>1.4 Problem-Solving Approach to Typical AI Problems</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">5-tuple problem formulation, Toy vs. Real-World problems</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u1_t4" /> Mastered</label>
+          </div>
+          <p>A goal-based problem-solving agent follows a 4-phase process: <strong>Goal Formulation → Problem Formulation → Search → Execution</strong>. A well-defined problem is a 5-tuple:</p>
+          <ol class="clean-list">
+            <li><strong>Initial State</strong> (<span class="math">s₀</span>): Where the agent starts.</li>
+            <li><strong>Actions</strong> (<span class="math">Actions(s)</span>): Set of legal actions available in state <span class="math">s</span>.</li>
+            <li><strong>Transition Model</strong> (<span class="math">Result(s, a)</span>): Returns the state resulting from doing action <span class="math">a</span> in state <span class="math">s</span>.</li>
+            <li><strong>Goal Test</strong> (<span class="math">IsGoal(s)</span>): Determines whether a given state is a goal state.</li>
+            <li><strong>Action Cost / Path Cost</strong> (<span class="math">c(s, a, s')</span>): Numeric cost assigned to each step; an optimal solution has the lowest path cost.</li>
+          </ol>
+          <p style="font-size:0.9rem;color:var(--text-muted);"><strong>Toy Problems</strong> (Vacuum World, 8-Puzzle, 8-Queens) provide exact benchmarks to compare algorithms. <strong>Real-World Problems</strong> (Route-finding, Traveling Salesperson Problem, VLSI layout, Robot Navigation) involve real-world complexity and approximations.</p>
+        </div>
+
+        <!-- INTERACTIVE LAB 1 -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 1</span>
+              <h2 style="margin:6px 0 0;">PEAS &amp; Vacuum Agent Simulator (2×2 Grid)</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">Compare Simple Reflex, Model-Based &amp; Goal-Based Agents</span>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="vacAgentType">Agent:</label>
+              <select id="vacAgentType">
+                <option value="reflex">Simple Reflex Agent</option>
+                <option value="model">Model-Based Reflex Agent</option>
+                <option value="goal">Goal-Based Agent</option>
+              </select>
+            </div>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="vacPartial" /> Partially Observable
+            </label>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="vacMoveCost" checked /> Move Cost (-1)
+            </label>
+            <button class="btn btn-primary btn-sm" id="vacStepBtn">Step</button>
+            <button class="btn btn-secondary btn-sm" id="vacRunBtn">Auto-Run</button>
+            <button class="btn btn-sm" id="vacResetBtn">Reset / Randomize Dirt</button>
+          </div>
+
+          <div class="grid-2" style="align-items:center;">
+            <div class="vac-grid" id="vacGrid"></div>
+            <div class="mini-card">
+              <h3>Agent Telemetry</h3>
+              <p style="font-size:0.86rem;"><strong>Current Percept:</strong> <span id="vacPercept">—</span></p>
+              <p style="font-size:0.86rem;"><strong>Internal Model / Belief:</strong> <span id="vacModel">—</span></p>
+              <p style="font-size:0.86rem;"><strong>Chosen Action:</strong> <span id="vacAction" style="color:var(--primary);font-weight:700;">—</span></p>
+              <p style="font-size:0.86rem;"><strong>Steps:</strong> <span id="vacSteps">0</span> &nbsp;|&nbsp; <strong>Performance Score:</strong> <span id="vacScore" style="color:var(--amber);font-weight:700;">0</span></p>
+              <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px;">+10 pts for cleaning a dirty room, -1 pt per move (if enabled). Notice how Simple Reflex keeps looping needlessly once all rooms are clean, while Model/Goal agents stop!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn" onclick="switchView('overview')">← Course Overview</button>
+          <button class="btn btn-primary" onclick="switchView('unit2')">Next: Unit II Problem Solving →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           UNIT II: PROBLEM SOLVING METHODS (CO2)
+           =================================================================== -->
+      <section class="view-section" id="view-unit2">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Unit II · CO2</span>
+            <span class="pill pill-secondary">AIMA 4e: Ch. 3, Ch. 4, Ch. 5/6</span>
+          </div>
+          <h1>Unit II: Problem Solving &amp; Search Methods</h1>
+          <p class="lead">Uninformed search, informed heuristic search (A*), local optimization, searching with partial observations, and CSP backtracking.</p>
+        </div>
+
+        <!-- Topic 2.1 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>2.1 Search Strategies: Uninformed Search</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Frontier, Reached/Explored sets, BFS, UCS, DFS, DLS, IDS, Bidirectional</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u2_t1" /> Mastered</label>
+          </div>
+          <p>Search algorithms expand nodes from a <strong>Frontier</strong> (open list) while tracking a <strong>Reached/Explored</strong> set (graph search) to avoid redundant paths and infinite cycles. Uninformed (blind) strategies use only the problem definition:</p>
+          <ul class="clean-list">
+            <li><strong>Breadth-First Search (BFS):</strong> FIFO queue. Expands shallowest node first. Complete and optimal if all step costs are equal. High memory: <span class="math">O(bᵈ)</span>.</li>
+            <li><strong>Uniform-Cost Search (UCS / Dijkstra):</strong> Priority queue ordered by path cost <span class="math">g(n)</span>. Complete and optimal for positive step costs <span class="math">c ≥ ε &gt; 0</span>.</li>
+            <li><strong>Depth-First Search (DFS):</strong> LIFO stack. Linear space <span class="math">O(bm)</span>, but neither complete (in infinite spaces) nor optimal.</li>
+            <li><strong>Depth-Limited (DLS) &amp; Iterative Deepening DFS (IDS):</strong> IDS runs DLS with limits <span class="math">l = 0, 1, 2, ...</span> combining BFS's completeness/optimality with DFS's linear space <span class="math">O(bd)</span>!</li>
+            <li><strong>Bidirectional Search:</strong> Searches simultaneously from start and goal, reducing time from <span class="math">O(bᵈ)</span> to <span class="math">O(bᵈ/²)</span>.</li>
+          </ul>
+        </div>
+
+        <!-- Topic 2.2 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>2.2 Informed (Heuristic) Search &amp; A*</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Evaluation functions, Admissibility, Consistency, Heuristic Design</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u2_t2" /> Mastered</label>
+          </div>
+          <p>Informed search uses a problem-specific <strong>heuristic function</strong> <span class="math">h(n)</span> estimating the cheapest path cost from node <span class="math">n</span> to a goal.</p>
+          <div class="formula-box">
+            Greedy Best-First: f(n) = h(n)   (Fast, but NOT optimal)<br/>
+            A* Search:         f(n) = g(n) + h(n)   (Optimal if h is admissible/consistent)
+          </div>
+          <ul class="clean-list">
+            <li><strong>Admissibility:</strong> <span class="math">0 ≤ h(n) ≤ h*(n)</span> (never overestimates true cost to goal). Guarantees A* optimality in tree search.</li>
+            <li><strong>Consistency (Monotonicity):</strong> <span class="math">h(n) ≤ c(n, a, n') + h(n')</span> (triangle inequality). Implies admissibility and guarantees A* optimality in graph search without re-expanding nodes.</li>
+            <li><strong>Designing Heuristics:</strong> Solve a <em>relaxed problem</em> (e.g., Manhattan distance for 8-puzzle), use <em>pattern databases</em>, or take <span class="math">h(n) = max(h₁(n), h₂(n))</span>. If <span class="math">h₂(n) ≥ h₁(n)</span> everywhere, <span class="math">h₂</span> <strong>dominates</strong> <span class="math">h₁</span>.</li>
+          </ul>
+        </div>
+
+        <!-- INTERACTIVE LAB 2A -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 2A</span>
+              <h2 style="margin:6px 0 0;">Grid Search Algorithm Visualizer</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">Click/drag to draw walls · Compare BFS, DFS, UCS, Greedy &amp; A*</span>
+          </div>
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="gridAlgo">Algorithm:</label>
+              <select id="gridAlgo">
+                <option value="astar_man">A* (Manhattan)</option>
+                <option value="astar_euc">A* (Euclidean)</option>
+                <option value="greedy">Greedy Best-First</option>
+                <option value="bfs">Breadth-First (BFS)</option>
+                <option value="ucs">Uniform-Cost (UCS)</option>
+                <option value="dfs">Depth-First (DFS)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="gridPreset">Map:</label>
+              <select id="gridPreset">
+                <option value="trap">U-Trap Wall</option>
+                <option value="maze">Corridor Maze</option>
+                <option value="open">Open Field</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" id="gridRunBtn">Run</button>
+            <button class="btn btn-secondary btn-sm" id="gridStepBtn">Step</button>
+            <button class="btn btn-sm" id="gridClearBtn">Clear Path</button>
+          </div>
+          <canvas id="searchCanvas" class="lab-canvas" width="640" height="400"></canvas>
+          <div class="telemetry-strip">
+            <div class="telemetry-item">Nodes Expanded: <strong id="gExpanded">0</strong></div>
+            <div class="telemetry-item">Frontier Size: <strong id="gFrontier">0</strong></div>
+            <div class="telemetry-item">Path Cost: <strong id="gCost">—</strong></div>
+            <div class="telemetry-item">Status: <strong id="gStatus">Ready</strong></div>
+            <div style="margin-left:auto;font-size:0.78rem;color:var(--text-muted);">
+              🟩 Start · 🟥 Goal · ⬛ Wall · 🟨 Frontier · 🟦 Explored · 🟧 Path
+            </div>
+          </div>
+        </div>
+
+        <!-- Topic 2.3 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>2.3 Local Search &amp; Optimization Problems</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Hill Climbing, Simulated Annealing, Local Beam Search, Genetic Algorithms</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u2_t3" /> Mastered</label>
+          </div>
+          <p>When only the final state matters (not the path), local search keeps a small number of current states using <span class="math">O(1)</span> memory:</p>
+          <ul class="clean-list">
+            <li><strong>Hill Climbing (Steepest-Ascent):</strong> Always moves to the highest-valued neighbor. Gets stuck on <em>local maxima</em>, <em>ridges</em>, and <em>plateaus</em>. Mitigated by Stochastic, First-Choice, or Random-Restart Hill Climbing.</li>
+            <li><strong>Simulated Annealing:</strong> Escapes local maxima by accepting worse ("downhill") moves with probability <span class="math">P = e^(ΔE / T)</span>, where <span class="math">ΔE &lt; 0</span> and temperature <span class="math">T</span> slowly cools toward 0.</li>
+            <li><strong>Local Beam Search:</strong> Tracks <span class="math">k</span> states simultaneously, sharing information among parallel threads.</li>
+            <li><strong>Genetic Algorithms:</strong> Population-based search using <em>Fitness selection</em>, <em>Crossover</em>, and <em>Mutation</em>.</li>
+          </ul>
+        </div>
+
+        <!-- INTERACTIVE LAB 2B -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 2B</span>
+              <h2 style="margin:6px 0 0;">Hill Climbing vs. Simulated Annealing Visualizer</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">Watch Simulated Annealing escape a local maximum</span>
+          </div>
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="saTemp">Init T: <span id="saTempVal">25</span></label>
+              <input type="range" id="saTemp" min="5" max="60" value="25" />
+            </div>
+            <div class="control-group">
+              <label for="saCool">Cooling: <span id="saCoolVal">0.96</span></label>
+              <input type="range" id="saCool" min="0.88" max="0.99" step="0.01" value="0.96" />
+            </div>
+            <button class="btn btn-primary btn-sm" id="hcRunBtn">Run Hill Climbing</button>
+            <button class="btn btn-amber btn-sm" id="saRunBtn">Run Simulated Annealing</button>
+            <button class="btn btn-sm" id="saResetBtn">Reset</button>
+          </div>
+          <canvas id="saCanvas" class="lab-canvas" width="640" height="240"></canvas>
+          <div class="telemetry-strip">
+            <div class="telemetry-item">Algorithm: <strong id="saMode">Idle</strong></div>
+            <div class="telemetry-item">Current x: <strong id="saX">0.15</strong></div>
+            <div class="telemetry-item">Value f(x): <strong id="saFx">—</strong></div>
+            <div class="telemetry-item">Temp T: <strong id="saCurT">—</strong></div>
+            <div class="telemetry-item">Event: <strong id="saEvent">Click a Run button</strong></div>
+          </div>
+        </div>
+
+        <!-- Topic 2.4 & 2.5 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>2.4 Partial Observations, CSP Backtracking &amp; Algorithm Performance</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Belief States, MRV/LCV/AC-3, and Complexity Comparison</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u2_t4" /> Mastered</label>
+          </div>
+          <p><strong>Searching with Partial Observations:</strong> In <em>sensorless (conformant)</em> problems, the agent searches over <strong>Belief States</strong> (sets of possible physical states). With partial percepts, it builds a <em>contingency plan</em> (branching tree based on percepts).</p>
+          <p><strong>Constraint Satisfaction Problems (CSPs) &amp; Backtracking:</strong> Defined by Variables <span class="math">X</span>, Domains <span class="math">D</span>, and Constraints <span class="math">C</span>. Backtracking Search assigns one variable at a time and is dramatically accelerated by:</p>
+          <ul class="clean-list">
+            <li><strong>MRV (Minimum Remaining Values):</strong> Choose the variable with the fewest legal values (fail-first).</li>
+            <li><strong>Degree Heuristic:</strong> Tie-breaker choosing the variable involved in the most constraints.</li>
+            <li><strong>LCV (Least Constraining Value):</strong> Prefer the value that rules out the fewest choices for neighbors.</li>
+            <li><strong>Inference:</strong> <em>Forward Checking</em> and <em>Arc Consistency (AC-3)</em> prune domains early before failure.</li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Algorithm</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>BFS</strong></td><td>Yes (if finite b)</td><td>Yes (unit cost)</td><td>O(bᵈ)</td><td>O(bᵈ)</td></tr>
+                <tr><td><strong>UCS</strong></td><td>Yes (c ≥ ε &gt; 0)</td><td>Yes</td><td>O(b^(1+⌊C*/ε⌋))</td><td>O(b^(1+⌊C*/ε⌋))</td></tr>
+                <tr><td><strong>DFS</strong></td><td>No (infinite)</td><td>No</td><td>O(bᵐ)</td><td>O(bm)</td></tr>
+                <tr><td><strong>IDS</strong></td><td>Yes</td><td>Yes (unit cost)</td><td>O(bᵈ)</td><td>O(bd)</td></tr>
+                <tr><td><strong>Greedy Best-First</strong></td><td>No (tree) / Yes (finite graph)</td><td>No</td><td>O(bᵐ)</td><td>O(bᵐ)</td></tr>
+                <tr><td><strong>A* Search</strong></td><td>Yes</td><td>Yes (admissible/consistent h)</td><td>Exponential (worst)</td><td>Exponential</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn" onclick="switchView('unit1')">← Unit I: Introduction</button>
+          <button class="btn btn-primary" onclick="switchView('unit3')">Next: Unit III Knowledge Rep. →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           UNIT III: KNOWLEDGE REPRESENTATION (CO3)
+           =================================================================== -->
+      <section class="view-section" id="view-unit3">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Unit III · CO3</span>
+            <span class="pill pill-secondary">AIMA 4e: Ch. 8, Ch. 9, Ch. 10</span>
+          </div>
+          <h1>Unit III: Knowledge Representation &amp; Logic</h1>
+          <p class="lead">First-Order Predicate Logic (FOPL), Unification, Forward &amp; Backward Chaining, Resolution Refutation, and Ontological Reasoning Systems.</p>
+        </div>
+
+        <!-- Topic 3.1 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>3.1 First-Order Predicate Logic (FOPL)</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Syntax, Semantics, Quantifiers &amp; Classic Translation Pitfalls</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u3_t1" /> Mastered</label>
+          </div>
+          <p>FOPL models the world in terms of <strong>Objects</strong> (constants like <span class="math">John</span>), <strong>Relations</strong> (predicates like <span class="math">Knows(x, y)</span>), and <strong>Functions</strong> (like <span class="math">Mother(x)</span>), combined with connectives (<span class="math">¬, ∧, ∨, ⇒, ⇔</span>) and quantifiers (<span class="math">∀</span> universal, <span class="math">∃</span> existential).</p>
+          <div class="callout">
+            <strong>Classic FOPL Translation Rule:</strong><br/>
+            • Always pair <span class="math">∀</span> with <span class="math">⇒</span>: <em>"All kings are persons"</em> = <span class="math">∀x King(x) ⇒ Person(x)</span> (NOT <span class="math">∧</span>, which would claim everything in the universe is a king!).<br/>
+            • Always pair <span class="math">∃</span> with <span class="math">∧</span>: <em>"Some person is a king"</em> = <span class="math">∃x Person(x) ∧ King(x)</span> (NOT <span class="math">⇒</span>, which is vacuously true for any non-person!).
+          </div>
+        </div>
+
+        <!-- Topic 3.2 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>3.2 Unification &amp; Most General Unifier (MGU)</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Substitutions θ, Standardizing Apart, and the Occurs Check</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u3_t2" /> Mastered</label>
+          </div>
+          <p><strong>Unification</strong> finds a substitution <span class="math">θ</span> that makes two logical expressions identical: <span class="math">Subst(θ, p) = Subst(θ, q)</span>. We seek the <strong>Most General Unifier (MGU)</strong>—the substitution that commits variables as little as possible.</p>
+          <ul class="clean-list">
+            <li><strong>Standardizing Apart:</strong> Rename variables in two sentences before unifying so they don't accidentally clash.</li>
+            <li><strong>Occurs Check:</strong> A variable <span class="math">x</span> cannot be unified with a term containing <span class="math">x</span> (e.g., <span class="math">x</span> and <span class="math">Father(x)</span>) because it creates an infinite structure.</li>
+          </ul>
+        </div>
+
+        <!-- INTERACTIVE LAB 3A -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 3A</span>
+              <h2 style="margin:6px 0 0;">FOPL Unification (MGU) Playground</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">Lowercase = variable (x, y) · Uppercase = constant/predicate</span>
+          </div>
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="uniPreset">AIMA Presets:</label>
+              <select id="uniPreset">
+                <option value="0">1. Knows(John, x) &amp; Knows(John, Jane)</option>
+                <option value="1">2. Knows(John, x) &amp; Knows(y, Elizabeth)</option>
+                <option value="2">3. Knows(John, x) &amp; Knows(y, Mother(y))</option>
+                <option value="3">4. Knows(John, x) &amp; Knows(x, Elizabeth) [Clash]</option>
+                <option value="4">5. P(x, f(x)) &amp; P(y, y) [Occurs Check Fail]</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" id="uniRunBtn">Unify</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Expression 1:</label>
+              <input type="text" id="uniExpr1" style="width:100%;font-family:var(--font-mono);" value="Knows(John, x)" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Expression 2:</label>
+              <input type="text" id="uniExpr2" style="width:100%;font-family:var(--font-mono);" value="Knows(John, Jane)" />
+            </div>
+          </div>
+          <div class="mini-card" id="uniOutput" style="font-family:var(--font-mono);font-size:0.84rem;white-space:pre-wrap;">Click "Unify" to see the step-by-step MGU trace.</div>
+        </div>
+
+        <!-- Topic 3.3 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>3.3 Forward Chaining, Backward Chaining &amp; Resolution</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Data-driven vs. Goal-driven inference, CNF pipeline, and Refutation</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u3_t3" /> Mastered</label>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="mini-card">
+              <h3>Forward Chaining (Data-Driven)</h3>
+              <p style="font-size:0.88rem;">Starts from known facts, applies Modus Ponens on First-Order Definite Clauses until the query is derived or no new facts emerge. Sound &amp; complete for definite clauses.</p>
+            </div>
+            <div class="mini-card">
+              <h3>Backward Chaining (Goal-Driven)</h3>
+              <p style="font-size:0.88rem;">Starts from the query goal, works backward through rules matching the conclusion via AND-OR depth-first search. Foundation of <strong>Prolog</strong>.</p>
+            </div>
+          </div>
+          <h3>Resolution Refutation in FOPL</h3>
+          <p>To prove <span class="math">KB ⊨ α</span>, assume <span class="math">¬α</span>, convert <span class="math">KB ∧ ¬α</span> to <strong>Conjunctive Normal Form (CNF)</strong>, and repeatedly resolve complementary literals using unification until deriving the empty clause <span class="math">□</span> (contradiction).</p>
+          <div class="formula-box">
+            CNF Pipeline: 1. Eliminate ⇔, ⇒  →  2. Move ¬ inward  →  3. Standardize variables<br/>
+            →  4. Skolemize ∃ (replace with Skolem constants/functions)  →  5. Drop ∀  →  6. Distribute ∨ over ∧
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 3B -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 3B</span>
+              <h2 style="margin:6px 0 0;">Forward vs. Backward Chaining: "Colonel West is a Criminal"</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">Classic AIMA Ch. 9 Proof of Criminal(West)</span>
+          </div>
+          <div class="controls-bar">
+            <div class="tab-row" style="margin:0;">
+              <button class="tab-btn active" id="fcModeBtn">Forward Chaining</button>
+              <button class="tab-btn" id="bcModeBtn">Backward Chaining</button>
+            </div>
+            <button class="btn btn-primary btn-sm" id="chainStepBtn">Next Step</button>
+            <button class="btn btn-sm" id="chainResetBtn">Reset</button>
+          </div>
+          <div class="grid-2">
+            <div class="mini-card" style="font-size:0.83rem;">
+              <h3>Knowledge Base (Definite Clauses)</h3>
+              <p><strong>R1:</strong> American(x) ∧ Weapon(y) ∧ Sells(x,y,z) ∧ Hostile(z) ⇒ Criminal(x)</p>
+              <p><strong>R2:</strong> Missile(x) ∧ Owns(Nono, x) ⇒ Sells(West, x, Nono)</p>
+              <p><strong>R3:</strong> Missile(x) ⇒ Weapon(x)</p>
+              <p><strong>R4:</strong> Enemy(x, America) ⇒ Hostile(x)</p>
+              <p><strong>Facts:</strong> American(West), Owns(Nono, M1), Missile(M1), Enemy(Nono, America)</p>
+            </div>
+            <div class="mini-card" id="chainTrace" style="font-size:0.84rem;"></div>
+          </div>
+        </div>
+
+        <!-- Topic 3.4 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>3.4 Knowledge Representation &amp; Reasoning Systems</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Ontologies, Situation Calculus, Semantic Networks &amp; Description Logics</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u3_t4" /> Mastered</label>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Ontological Engineering:</strong> Organizing general concepts into taxonomies (Categories, Part-of hierarchies, Physical objects, Measures).</li>
+            <li><strong>Events &amp; Situation Calculus:</strong> Representing time-varying facts (<em>fluents</em>) and how actions change states (addressing the <em>Frame Problem</em>).</li>
+            <li><strong>Semantic Networks &amp; Description Logics:</strong> Graph-based inheritance hierarchies and tractable formal logics (foundation of OWL / Semantic Web).</li>
+            <li><strong>Truth Maintenance Systems (TMS):</strong> Track justifications for beliefs to support non-monotonic belief revision when facts change.</li>
+          </ul>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn" onclick="switchView('unit2')">← Unit II: Problem Solving</button>
+          <button class="btn btn-primary" onclick="switchView('unit4')">Next: Unit IV Planning →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           UNIT IV: PLANNING (CO4)
+           =================================================================== -->
+      <section class="view-section" id="view-unit4">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Unit IV · CO4</span>
+            <span class="pill pill-secondary">AIMA 4e: Ch. 11 (Automated Planning)</span>
+          </div>
+          <h1>Unit IV: Automated Planning</h1>
+          <p class="lead">PDDL representation, state-space progression/regression, partial-order planning, planning graphs (GraphPlan), and acting in the real world.</p>
+        </div>
+
+        <!-- Topic 4.1 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>4.1 Classical Planning, PDDL &amp; State-Space Search</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Progression (Forward) vs. Regression (Backward) &amp; Domain-Independent Heuristics</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u4_t1" /> Mastered</label>
+          </div>
+          <p>In <strong>PDDL (Planning Domain Definition Language)</strong>, states are conjunctions of positive ground fluents (closed-world assumption), and each <strong>Action Schema</strong> defines <em>Preconditions</em>, <em>Add Effects</em>, and <em>Delete Effects</em>.</p>
+          <div class="grid-2" style="margin:10px 0;">
+            <div class="mini-card">
+              <h3>Forward (Progression) Search</h3>
+              <p style="font-size:0.88rem;">Searches from initial state to goal. High branching factor without good heuristics, but modern planners (like FF) excel here using relaxed-problem heuristics.</p>
+            </div>
+            <div class="mini-card">
+              <h3>Backward (Regression) Search</h3>
+              <p style="font-size:0.88rem;">Works backward from goal using only <em>relevant</em> actions (achieves a goal fluent without clobbering another). Lower branching factor, but tracks sets of states.</p>
+            </div>
+          </div>
+          <p style="font-size:0.9rem;"><strong>Heuristics:</strong> <em>Ignore Preconditions</em> (reduces to set-cover) and <em>Ignore Delete Lists</em> (monotonic growth; used by FF planner).</p>
+        </div>
+
+        <!-- Topic 4.2 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>4.2 Partial-Order Planning (POP)</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Least-Commitment Principle, Causal Links &amp; Resolving Threats</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u4_t2" /> Mastered</label>
+          </div>
+          <p>Instead of committing to a total sequence of actions prematurely, POP searches the space of <strong>partial plans</strong> <span class="math">(Actions, Ordering Constraints ≺, Causal Links A —p→ B, Open Preconditions)</span>.</p>
+          <ul class="clean-list">
+            <li><strong>Causal Link (<span class="math">A —p→ B</span>):</strong> Action <span class="math">A</span> achieves precondition <span class="math">p</span> for action <span class="math">B</span>.</li>
+            <li><strong>Threat (Clobberer):</strong> An action <span class="math">C</span> that deletes <span class="math">p</span> and could occur between <span class="math">A</span> and <span class="math">B</span>.</li>
+            <li><strong>Resolving Threats:</strong> Either by <strong>Demotion</strong> (force <span class="math">C ≺ A</span>) or <strong>Promotion</strong> (force <span class="math">B ≺ C</span>).</li>
+          </ul>
+        </div>
+
+        <!-- Topic 4.3 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>4.3 Planning Graphs (GraphPlan) &amp; Mutex Relations</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Alternating State/Action Levels, Persistence (No-Op), and the 4 Mutex Types</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u4_t3" /> Mastered</label>
+          </div>
+          <p>A <strong>Planning Graph</strong> is a polynomial-size layered DAG alternating State levels (<span class="math">S₀, S₁, ...</span>) and Action levels (<span class="math">A₀, A₁, ...</span>), including <strong>No-Op (Persistence)</strong> actions that carry literals forward. Two actions or literals are <strong>Mutex (Mutually Exclusive)</strong> if:</p>
+          <ol class="clean-list">
+            <li><strong>Inconsistent Effects (Actions):</strong> One action negates an effect of the other.</li>
+            <li><strong>Interference (Actions):</strong> One action's effect negates a precondition of the other.</li>
+            <li><strong>Competing Needs (Actions):</strong> Their preconditions are mutex at the previous state level.</li>
+            <li><strong>Inconsistent Support (Literals):</strong> Every pair of actions achieving the two literals is mutex.</li>
+          </ol>
+        </div>
+
+        <!-- INTERACTIVE LAB 4 -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 4</span>
+              <h2 style="margin:6px 0 0;">Planning Graph Explorer: "Have Cake &amp; Eat Cake Too"</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">Click any node to inspect Preconditions, Effects &amp; exact Mutex partners</span>
+          </div>
+          <div class="controls-bar">
+            <button class="btn btn-primary btn-sm" id="pgExpandBtn">Expand Next Level</button>
+            <button class="btn btn-sm" id="pgResetBtn">Reset to S₀</button>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="pgShowMutex" checked /> Highlight Mutex Partners on Click
+            </label>
+            <span style="font-size:0.82rem;color:var(--text-muted);margin-left:auto;">Goal: <strong>Have(Cake) ∧ Eaten(Cake)</strong></span>
+          </div>
+          <div class="pg-container" id="pgContainer"></div>
+          <div class="mini-card" id="pgInspector" style="margin-top:10px;font-size:0.86rem;">
+            <strong>Node Inspector:</strong> Click any State Literal or Action node above to see its preconditions, effects, and mutex reasons.
+          </div>
+        </div>
+
+        <!-- Topic 4.4 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>4.4 Planning &amp; Acting in the Real World + Plan Generation Systems</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">CPM, HTN, Contingent Planning, Online Replanning, STRIPS → FF</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u4_t4" /> Mastered</label>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Time, Schedules &amp; Resources:</strong> Uses <strong>Critical Path Method (CPM)</strong> to compute earliest/latest start times and slack.</li>
+            <li><strong>Hierarchical Task Networks (HTN):</strong> Decomposes <em>High-Level Actions (HLAs)</em> into refinements of primitive actions, drastically scaling to real-world domains.</li>
+            <li><strong>Nondeterministic &amp; Partially Observable Worlds:</strong> Uses <em>Sensorless</em> planning, <em>Contingent</em> planning (branching on percepts), and <em>Online Replanning</em> with execution monitoring.</li>
+            <li><strong>Plan Generation Systems:</strong> Evolution from <strong>STRIPS</strong> (1971) → <strong>GraphPlan</strong> (1995) → <strong>SATPlan</strong> (planning as Boolean satisfiability) → <strong>FF / Fast Downward</strong> (heuristic forward search).</li>
+          </ul>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn" onclick="switchView('unit3')">← Unit III: Knowledge Rep.</button>
+          <button class="btn btn-primary" onclick="switchView('unit5')">Next: Unit V Uncertainty →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           UNIT V: UNCERTAIN KNOWLEDGE & REASONING (CO5)
+           =================================================================== -->
+      <section class="view-section" id="view-unit5">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Unit V · CO5</span>
+            <span class="pill pill-secondary">AIMA 4e: Ch. 12, Ch. 13, Ch. 14</span>
+          </div>
+          <h1>Unit V: Uncertain Knowledge &amp; Probabilistic Reasoning</h1>
+          <p class="lead">Probability theory, Bayes' Rule, Bayesian Networks, exact &amp; approximate inference, temporal models, and Hidden Markov Models (HMMs).</p>
+        </div>
+
+        <!-- Topic 5.1 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>5.1 Uncertainty &amp; Review of Probability</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Laziness/Ignorance, MEU, Kolmogorov Axioms, Marginalization &amp; Bayes' Rule</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u5_t1" /> Mastered</label>
+          </div>
+          <p>Logical agents fail in real-world domains (like medical diagnosis) due to <strong>laziness</strong>, <strong>theoretical ignorance</strong>, and <strong>practical ignorance</strong>. Rational agents act under uncertainty via <strong>Maximum Expected Utility (MEU)</strong>.</p>
+          <div class="formula-box">
+            Product Rule:  P(a ∧ b) = P(a | b) · P(b)<br/>
+            Bayes' Rule:   P(Cause | Effect) = α · P(Effect | Cause) · P(Cause)<br/>
+            Marginalization: P(Y) = ∑_z P(Y, z)
+          </div>
+          <p style="font-size:0.9rem;">The normalization constant <span class="math">α = 1 / P(Effect)</span> ensures probabilities sum to 1 without computing <span class="math">P(Effect)</span> explicitly.</p>
+        </div>
+
+        <!-- Topic 5.2 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>5.2 Bayesian Networks &amp; Inference</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">DAGs, CPTs, Compact Factorization, d-Separation, Exact &amp; Approximate Inference</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u5_t2" /> Mastered</label>
+          </div>
+          <p>A <strong>Bayesian Network</strong> is a Directed Acyclic Graph (DAG) where each node <span class="math">Xᵢ</span> has a Conditional Probability Table (CPT) <span class="math">P(Xᵢ | Parents(Xᵢ))</span>. It represents the full joint distribution compactly:</p>
+          <div class="formula-box">
+            P(X₁, ..., Xₙ) = ∏ᵢ P(Xᵢ | Parents(Xᵢ))
+          </div>
+          <ul class="clean-list">
+            <li><strong>Conditional Independence &amp; d-Separation:</strong> A node is conditionally independent of its non-descendants given its parents, and independent of all other nodes given its <strong>Markov Blanket</strong> (parents, children, children's other parents). In a <em>Collider</em> (<span class="math">B → A ← E</span>), observing <span class="math">A</span> makes <span class="math">B</span> and <span class="math">E</span> dependent (<strong>Explaining Away</strong>).</li>
+            <li><strong>Exact Inference:</strong> <em>Inference by Enumeration</em> (sums over hidden variables) and <em>Variable Elimination</em> (avoids repeated work via pointwise products &amp; summing out factors).</li>
+            <li><strong>Approximate Inference (Monte Carlo):</strong> <em>Prior Sampling</em>, <em>Rejection Sampling</em>, <em>Likelihood Weighting</em> (fixes evidence), and <em>Gibbs Sampling (MCMC)</em>.</li>
+          </ul>
+        </div>
+
+        <!-- INTERACTIVE LAB 5A -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 5A</span>
+              <h2 style="margin:6px 0 0;">Live Bayesian Network Calculator (Burglary-Alarm)</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">Click any node to cycle: Unknown → True → False (Exact 32-state Enumeration)</span>
+          </div>
+          <div class="controls-bar">
+            <button class="btn btn-sm" id="bnPresetPrior">Prior Marginals</button>
+            <button class="btn btn-primary btn-sm" id="bnPresetJM">John=T &amp; Mary=T</button>
+            <button class="btn btn-amber btn-sm" id="bnPresetExplain">Explaining Away (Alarm=T, Quake=T)</button>
+          </div>
+          <div class="bn-grid" id="bnGrid"></div>
+          <div class="telemetry-strip" style="justify-content:center;font-size:0.82rem;color:var(--text-muted);">
+            Structure: <strong>Burglary → Alarm ← Earthquake</strong> &nbsp;|&nbsp; <strong>Alarm → JohnCalls</strong> &nbsp;|&nbsp; <strong>Alarm → MaryCalls</strong>
+          </div>
+        </div>
+
+        <!-- Topic 5.3 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>5.3 Temporal Models &amp; Hidden Markov Models (HMMs)</h2>
+              <span style="font-size:0.84rem;color:var(--text-muted);">Markov Assumption, 4 Inference Tasks, Forward Algorithm &amp; Viterbi</span>
+            </div>
+            <label class="mastery-toggle"><input type="checkbox" data-topic="u5_t3" /> Mastered</label>
+          </div>
+          <p>Temporal models track changing states <span class="math">Xₜ</span> over time using a <strong>First-Order Markov Transition Model</strong> <span class="math">P(Xₜ | Xₜ₋₁)</span> and a <strong>Sensor Model</strong> <span class="math">P(Eₜ | Xₜ)</span>. Four core inference tasks:</p>
+          <ol class="clean-list">
+            <li><strong>Filtering (Monitoring):</strong> <span class="math">P(Xₜ | e₁:ₜ)</span> — estimate current state given all evidence so far.</li>
+            <li><strong>Prediction:</strong> <span class="math">P(Xₜ₊ₖ | e₁:ₜ)</span> — forecast a future state.</li>
+            <li><strong>Smoothing (Hindsight):</strong> <span class="math">P(Xₖ | e₁:ₜ)</span> for <span class="math">k &lt; t</span> — refine past state estimates using later evidence.</li>
+            <li><strong>Most Likely Explanation (Viterbi):</strong> <span class="math">argmax P(x₁:ₜ | e₁:ₜ)</span> — find the most probable hidden state sequence.</li>
+          </ol>
+          <p>An <strong>HMM</strong> represents the state as a single discrete variable, enabling fast matrix updates: <span class="math">f₁:ₜ₊₁ = α · Oₜ₊₁ · Tᵀ · f₁:ₜ</span>.</p>
+        </div>
+
+        <!-- INTERACTIVE LAB 5B -->
+        <div class="lab-card">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 5B</span>
+              <h2 style="margin:6px 0 0;">HMM Umbrella World Filtering Simulator</h2>
+            </div>
+            <span style="font-size:0.82rem;color:var(--text-muted);">AIMA Ch. 14: P(R₀)=0.5 · P(Rₜ|Rₜ₋₁)=0.7/0.3 · P(Uₜ|Rₜ)=0.9/0.2</span>
+          </div>
+          <div class="controls-bar">
+            <button class="btn btn-primary btn-sm" id="hmmAddTrue">+ Saw Umbrella (U=T)</button>
+            <button class="btn btn-secondary btn-sm" id="hmmAddFalse">+ No Umbrella (U=F)</button>
+            <button class="btn btn-sm" id="hmmResetBtn">Reset Timeline</button>
+          </div>
+          <canvas id="hmmCanvas" class="lab-canvas" width="640" height="210"></canvas>
+          <div class="mini-card" id="hmmMathLog" style="margin-top:12px;font-family:var(--font-mono);font-size:0.82rem;">
+            Day 0 Prior: P(Rain₀) = 0.500. Add an observation above to run the Forward Filtering update!
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn" onclick="switchView('unit4')">← Unit IV: Planning</button>
+          <button class="btn btn-primary" onclick="switchView('cheatsheet')">Next: Master Cheat Sheet →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 6: MASTER CHEAT SHEET
+           =================================================================== -->
+      <section class="view-section" id="view-cheatsheet">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Quick Reference</span>
+            <span class="pill pill-secondary">All 5 Units</span>
+          </div>
+          <h1>Master Course Cheat Sheet</h1>
+          <p class="lead">Search and filter key algorithms, formulas, properties, and complexities across the entire AIMA 4th Edition syllabus.</p>
+        </div>
+
+        <div class="controls-bar">
+          <input type="text" id="cheatSearch" placeholder="Search concepts, formulas, algorithms..." style="flex:1;min-width:200px;" />
+          <select id="cheatFilter">
+            <option value="ALL">All Units</option>
+            <option value="Unit I">Unit I (CO1)</option>
+            <option value="Unit II">Unit II (CO2)</option>
+            <option value="Unit III">Unit III (CO3)</option>
+            <option value="Unit IV">Unit IV (CO4)</option>
+            <option value="Unit V">Unit V (CO5)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Unit</th><th>Concept / Algorithm</th><th>Formula / Key Property</th><th>Exam Tip</th></tr>
+            </thead>
+            <tbody id="cheatBody"></tbody>
+          </table>
+        </div>
+
+        <div class="footer-nav">
+          <button class="btn" onclick="switchView('unit5')">← Unit V: Uncertainty</button>
+          <button class="btn btn-primary" onclick="switchView('quiz')">Take CO-Mapped Quiz →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 7: CO-MAPPED PRACTICE QUIZ (15 QUESTIONS)
+           =================================================================== -->
+      <section class="view-section" id="view-quiz">
+        <div class="page-header">
+          <div class="eyebrow-row">
+            <span class="pill pill-primary">Self-Assessment</span>
+            <span class="pill pill-secondary">15 Questions · 3 per CO</span>
+          </div>
+          <h1>CO-Mapped Practice Quiz</h1>
+          <p class="lead">Test your mastery across CO1–CO5 with instant explanations and a visual Course Outcome mastery breakdown.</p>
+        </div>
+
+        <div class="card" id="quizSummaryCard" style="display:none;border-color:var(--primary);background:var(--primary-soft);">
+          <h2>Your CO Mastery Breakdown</h2>
+          <p id="quizScoreHeadline" style="font-weight:700;font-size:1.05rem;"></p>
+          <div id="coBreakdownBars" style="margin-top:12px;"></div>
+          <button class="btn btn-primary btn-sm" id="quizRetakeBtn" style="margin-top:14px;">Retake Quiz</button>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="footer-nav">
+          <button class="btn" onclick="switchView('cheatsheet')">← Master Cheat Sheet</button>
+          <button class="btn btn-primary" onclick="switchView('overview')">Back to Course Overview</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       VANILLA JAVASCRIPT: NAVIGATION, PROGRESS, AND ALL 7 INTERACTIVE LABS
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. NAVIGATION & MOBILE SIDEBAR
+         ----------------------------------------------------------------------- */
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        backdrop.classList.toggle('open');
+      });
+      backdrop.addEventListener('click', closeSidebar);
+
+      window.switchView = function (viewId) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        const target = document.getElementById('view-' + viewId);
+        const btn = document.querySelector('.nav-btn[data-view="' + viewId + '"]');
+        if (target) target.classList.add('active');
+        if (btn) btn.classList.add('active');
+        closeSidebar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      /* -----------------------------------------------------------------------
+         2. LOCALSTORAGE MASTERY PROGRESS TRACKER
+         ----------------------------------------------------------------------- */
+      const STORAGE_KEY = 'aima4e_mastery_v1';
+      let masteryState = {};
+      try {
+        masteryState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) { masteryState = {}; }
+
+      const checkboxes = Array.from(document.querySelectorAll('input[data-topic]'));
+
+      function updateProgressUI() {
+        const total = checkboxes.length;
+        let done = 0;
+        checkboxes.forEach(cb => {
+          const checked = !!masteryState[cb.dataset.topic];
+          cb.checked = checked;
+          cb.closest('.mastery-toggle').classList.toggle('checked', checked);
+          if (checked) done++;
+        });
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('progressText').textContent = `${done} / ${total} Topics (${pct}%)`;
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('mobileProgressPct').textContent = pct + '%';
+      }
+
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+          masteryState[cb.dataset.topic] = cb.checked;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(masteryState)); } catch (e) {}
+          updateProgressUI();
+        });
+      });
+      updateProgressUI();
+
+      /* -----------------------------------------------------------------------
+         3. UNIT I: AGENT ARCHITECTURES TABS
+         ----------------------------------------------------------------------- */
+      const agentInfo = {
+        reflex: {
+          title: 'Simple Reflex Agent',
+          desc: 'Selects actions based solely on the current percept using condition-action rules (if car-in-front-is-braking then initiate-braking).',
+          pros: 'Fast, minimal memory, simple to implement.',
+          cons: 'Only works reliably in fully observable environments; prone to infinite loops in partially observable worlds.'
+        },
+        model: {
+          title: 'Model-Based Reflex Agent',
+          desc: 'Maintains an internal state (belief about the unobserved world) updated using a Transition Model (how the world evolves) and Sensor Model (how percepts reflect state).',
+          pros: 'Handles partial observability effectively.',
+          cons: 'Still relies on fixed condition-action rules; cannot plan ahead toward flexible goals.'
+        },
+        goal: {
+          title: 'Goal-Based Agent',
+          desc: 'Combines internal state with explicit Goal information, using Search and Planning to choose action sequences that achieve the goal.',
+          pros: 'Flexible—changing the destination simply changes the goal, not every rule.',
+          cons: 'Binary success (goal met or not); cannot distinguish between faster, safer, or cheaper ways to reach the goal.'
+        },
+        utility: {
+          title: 'Utility-Based Agent',
+          desc: 'Maps states to a real-valued Utility function measuring degree of happiness/desirability. Maximizes Expected Utility under uncertainty.',
+          pros: 'Resolves conflicting goals (speed vs. safety) and handles stochastic outcomes rationally.',
+          cons: 'Requires designing an accurate utility function and probabilistic models.'
+        },
+        learning: {
+          title: 'Learning Agent',
+          desc: 'Comprises 4 components: Learning Element (improves performance), Performance Element (selects actions), Critic (gives feedback), and Problem Generator (suggests exploratory actions).',
+          pros: 'Adapts to initially unknown environments and improves over time.',
+          cons: 'Requires exploration (which may incur short-term cost) and careful reward/critic design.'
+        }
+      };
+
+      function renderAgentTab(key) {
+        const a = agentInfo[key];
+        document.getElementById('agentTabContent').innerHTML = `
+          <h3>${a.title}</h3>
+          <p style="font-size:0.9rem;">${a.desc}</p>
+          <p style="font-size:0.86rem;"><strong>Strength:</strong> ${a.pros}</p>
+          <p style="font-size:0.86rem;"><strong>Limitation:</strong> ${a.cons}</p>
+        `;
+      }
+
+      document.querySelectorAll('#agentTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#agentTabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderAgentTab(btn.dataset.agent);
+        });
+      });
+      renderAgentTab('reflex');
+
+      /* -----------------------------------------------------------------------
+         4. INTERACTIVE LAB 1: VACUUM AGENT SIMULATOR
+         ----------------------------------------------------------------------- */
+      const vacNames = ['Room A (TL)', 'Room B (TR)', 'Room C (BL)', 'Room D (BR)'];
+      let vacState = { pos: 0, dirt: [true, true, false, true], visitedClean: [false, false, false, false], steps: 0, score: 0, timer: null };
+
+      function renderVacuum() {
+        const partial = document.getElementById('vacPartial').checked;
+        const grid = document.getElementById('vacGrid');
+        grid.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const isHere = vacState.pos === i;
+          const hidden = partial && !isHere && !vacState.visitedClean[i];
+          const div = document.createElement('div');
+          div.className = 'vac-cell' + (isHere ? ' agent-here' : '') + (!hidden && vacState.dirt[i] ? ' dirty' : '') + (hidden ? ' fog' : '');
+          div.innerHTML = `
+            <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);">${vacNames[i]}</div>
+            <div style="font-size:1.5rem;margin:6px 0;">${isHere ? '🤖' : (hidden ? '🌫️' : (vacState.dirt[i] ? '🟤' : '✨'))}</div>
+            <div style="font-size:0.78rem;font-weight:600;">${hidden ? 'Unknown' : (vacState.dirt[i] ? 'Dirty' : 'Clean')}</div>
+          `;
+          grid.appendChild(div);
+        }
+        document.getElementById('vacSteps').textContent = vacState.steps;
+        document.getElementById('vacScore').textContent = vacState.score;
+      }
+
+      function stepVacuum() {
+        const type = document.getElementById('vacAgentType').value;
+        const moveCost = document.getElementById('vacMoveCost').checked ? 1 : 0;
+        const p = vacState.pos;
+        const isDirty = vacState.dirt[p];
+
+        document.getElementById('vacPercept').textContent = `[${vacNames[p]}, ${isDirty ? 'Dirty' : 'Clean'}]`;
+
+        let action = 'NoOp (Done)';
+        if (isDirty) {
+          action = 'Suck (+10)';
+          vacState.dirt[p] = false;
+          vacState.visitedClean[p] = true;
+          vacState.score += 10;
+        } else {
+          vacState.visitedClean[p] = true;
+          if (type === 'reflex') {
+            const next = (p + 1) % 4;
+            action = 'Move → ' + vacNames[next];
+            vacState.pos = next;
+            vacState.score -= moveCost;
+          } else if (type === 'model') {
+            const unvisited = vacState.visitedClean.findIndex(v => !v);
+            if (unvisited !== -1) {
+              action = 'Explore → ' + vacNames[unvisited];
+              vacState.pos = unvisited;
+              vacState.score -= moveCost;
+            } else {
+              action = 'NoOp (All Rooms Verified Clean)';
+              stopVacTimer();
+            }
+          } else {
+            const dirtyIdx = vacState.dirt.findIndex(d => d);
+            if (dirtyIdx !== -1) {
+              action = 'Plan Path → ' + vacNames[dirtyIdx];
+              vacState.pos = dirtyIdx;
+              vacState.score -= moveCost;
+            } else {
+              action = 'NoOp (Goal Achieved!)';
+              stopVacTimer();
+            }
+          }
+        }
+        vacState.steps++;
+        document.getElementById('vacModel').textContent = type === 'reflex'
+          ? 'None (Stateless)'
+          : 'Known Clean: ' + vacState.visitedClean.map((v, i) => v ? ['A','B','C','D'][i] : '').filter(Boolean).join(', ');
+        document.getElementById('vacAction').textContent = action;
+        renderVacuum();
+      }
+
+      function stopVacTimer() {
+        if (vacState.timer) { clearInterval(vacState.timer); vacState.timer = null; }
+        document.getElementById('vacRunBtn').textContent = 'Auto-Run';
+      }
+
+      function resetVacuum() {
+        stopVacTimer();
+        vacState = {
+          pos: 0,
+          dirt: [Math.random() > 0.35, Math.random() > 0.35, Math.random() > 0.35, Math.random() > 0.35],
+          visitedClean: [false, false, false, false],
+          steps: 0, score: 0, timer: null
+        };
+        if (!vacState.dirt.some(Boolean)) vacState.dirt[1] = true;
+        document.getElementById('vacPercept').textContent = '—';
+        document.getElementById('vacModel').textContent = '—';
+        document.getElementById('vacAction').textContent = 'Ready';
+        renderVacuum();
+      }
+
+      document.getElementById('vacStepBtn').addEventListener('click', stepVacuum);
+      document.getElementById('vacResetBtn').addEventListener('click', resetVacuum);
+      document.getElementById('vacPartial').addEventListener('change', renderVacuum);
+      document.getElementById('vacRunBtn').addEventListener('click', () => {
+        if (vacState.timer) { stopVacTimer(); return; }
+        document.getElementById('vacRunBtn').textContent = 'Pause';
+        vacState.timer = setInterval(stepVacuum, 550);
+      });
+      renderVacuum();
+
+      /* -----------------------------------------------------------------------
+         5. INTERACTIVE LAB 2A: GRID SEARCH VISUALIZER
+         ----------------------------------------------------------------------- */
+      const COLS = 16, ROWS = 10;
+      const sCanvas = document.getElementById('searchCanvas');
+      const sCtx = sCanvas.getContext('2d');
+      let walls = new Set();
+      let startCell = { r: 5, c: 2 }, goalCell = { r: 5, c: 13 };
+      let sState = null, sTimer = null, isDrawing = false, drawMode = true;
+
+      const keyOf = (r, c) => r + ',' + c;
+
+      function loadGridPreset(name) {
+        stopSearchTimer();
+        walls.clear();
+        if (name === 'trap') {
+          for (let r = 2; r <= 7; r++) walls.add(keyOf(r, 9));
+          for (let c = 6; c <= 9; c++) { walls.add(keyOf(2, c)); walls.add(keyOf(7, c)); }
+        } else if (name === 'maze') {
+          for (let r = 0; r <= 7; r++) walls.add(keyOf(r, 5));
+          for (let r = 2; r <= 9; r++) walls.add(keyOf(r, 10));
+        }
+        sState = null;
+        drawGrid();
+        updateGridTelemetry(0, 0, '—', 'Ready');
+      }
+
+      function initSearch() {
+        const algo = document.getElementById('gridAlgo').value;
+        sState = {
+          algo,
+          frontier: [{ r: startCell.r, c: startCell.c, g: 0, f: 0 }],
+          cameFrom: {},
+          gScore: { [keyOf(startCell.r, startCell.c)]: 0 },
+          explored: new Set(),
+          path: [],
+          done: false
+        };
+      }
+
+      function heuristic(r, c, algo) {
+        const dr = Math.abs(r - goalCell.r), dc = Math.abs(c - goalCell.c);
+        if (algo === 'astar_euc') return Math.hypot(dr, dc);
+        return dr + dc;
+      }
+
+      function stepSearch() {
+        if (!sState) initSearch();
+        if (sState.done) { stopSearchTimer(); return; }
+        if (sState.frontier.length === 0) {
+          sState.done = true;
+          stopSearchTimer();
+          updateGridTelemetry(sState.explored.size, 0, '∞', 'No Path Found');
+          return;
+        }
+
+        let current;
+        if (sState.algo === 'bfs') current = sState.frontier.shift();
+        else if (sState.algo === 'dfs') current = sState.frontier.pop();
+        else {
+          sState.frontier.sort((a, b) => a.f - b.f);
+          current = sState.frontier.shift();
+        }
+
+        const ck = keyOf(current.r, current.c);
+        if (sState.explored.has(ck)) return;
+        sState.explored.add(ck);
+
+        if (current.r === goalCell.r && current.c === goalCell.c) {
+          sState.done = true;
+          stopSearchTimer();
+          let cur = ck;
+          while (cur) {
+            const [r, c] = cur.split(',').map(Number);
+            sState.path.push({ r, c });
+            cur = sState.cameFrom[cur];
+          }
+          drawGrid();
+          updateGridTelemetry(sState.explored.size, sState.frontier.length, sState.path.length - 1, 'Goal Reached!');
+          return;
+        }
+
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of dirs) {
+          const nr = current.r + dr, nc = current.c + dc;
+          if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+          const nk = keyOf(nr, nc);
+          if (walls.has(nk) || sState.explored.has(nk)) continue;
+          const tentativeG = current.g + 1;
+          if (sState.gScore[nk] === undefined || tentativeG < sState.gScore[nk]) {
+            sState.gScore[nk] = tentativeG;
+            sState.cameFrom[nk] = ck;
+            let f = tentativeG;
+            if (sState.algo === 'greedy') f = heuristic(nr, nc, 'astar_man');
+            else if (sState.algo === 'astar_man' || sState.algo === 'astar_euc') f = tentativeG + heuristic(nr, nc, sState.algo);
+            sState.frontier.push({ r: nr, c: nc, g: tentativeG, f });
+          }
+        }
+        drawGrid();
+        updateGridTelemetry(sState.explored.size, sState.frontier.length, '—', 'Searching...');
+      }
+
+      function updateGridTelemetry(exp, fr, cost, status) {
+        document.getElementById('gExpanded').textContent = exp;
+        document.getElementById('gFrontier').textContent = fr;
+        document.getElementById('gCost').textContent = cost;
+        document.getElementById('gStatus').textContent = status;
+      }
+
+      function drawGrid() {
+        const cw = sCanvas.width / COLS, ch = sCanvas.height / ROWS;
+        sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+
+        const frontierSet = new Set(sState ? sState.frontier.map(n => keyOf(n.r, n.c)) : []);
+        const pathSet = new Set(sState ? sState.path.map(n => keyOf(n.r, n.c)) : []);
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const k = keyOf(r, c);
+            sCtx.fillStyle = '#FFFFFF';
+            if (walls.has(k)) sCtx.fillStyle = '#2B323A';
+            else if (pathSet.has(k)) sCtx.fillStyle = '#E69F4E';
+            else if (sState && sState.explored.has(k)) sCtx.fillStyle = '#CFE2F3';
+            else if (frontierSet.has(k)) sCtx.fillStyle = '#FDE68A';
+            if (r === startCell.r && c === startCell.c) sCtx.fillStyle = '#1B4D3E';
+            if (r === goalCell.r && c === goalCell.c) sCtx.fillStyle = '#B4342D';
+
+            sCtx.fillRect(c * cw, r * ch, cw, ch);
+            sCtx.strokeStyle = '#E2E6EA';
+            sCtx.strokeRect(c * cw, r * ch, cw, ch);
+          }
+        }
+      }
+
+      function stopSearchTimer() {
+        if (sTimer) { clearInterval(sTimer); sTimer = null; }
+      }
+
+      function cellFromEvent(e) {
+        const rect = sCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const c = Math.floor(((clientX - rect.left) / rect.width) * COLS);
+        const r = Math.floor(((clientY - rect.top) / rect.height) * ROWS);
+        return { r, c };
+      }
+
+      function toggleWallAt(r, c, force) {
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+        if ((r === startCell.r && c === startCell.c) || (r === goalCell.r && c === goalCell.c)) return;
+        const k = keyOf(r, c);
+        if (force) walls.add(k); else walls.delete(k);
+        sState = null;
+        drawGrid();
+      }
+
+      sCanvas.addEventListener('mousedown', e => {
+        const { r, c } = cellFromEvent(e);
+        isDrawing = true;
+        drawMode = !walls.has(keyOf(r, c));
+        toggleWallAt(r, c, drawMode);
+      });
+      sCanvas.addEventListener('mousemove', e => {
+        if (!isDrawing) return;
+        const { r, c } = cellFromEvent(e);
+        toggleWallAt(r, c, drawMode);
+      });
+      window.addEventListener('mouseup', () => { isDrawing = false; });
+
+      document.getElementById('gridPreset').addEventListener('change', e => loadGridPreset(e.target.value));
+      document.getElementById('gridClearBtn').addEventListener('click', () => { stopSearchTimer(); sState = null; drawGrid(); updateGridTelemetry(0,0,'—','Ready'); });
+      document.getElementById('gridStepBtn').addEventListener('click', stepSearch);
+      document.getElementById('gridRunBtn').addEventListener('click', () => {
+        stopSearchTimer();
+        initSearch();
+        sTimer = setInterval(stepSearch, 35);
+      });
+      loadGridPreset('trap');
+
+      /* -----------------------------------------------------------------------
+         6. INTERACTIVE LAB 2B: HILL CLIMBING VS SIMULATED ANNEALING
+         ----------------------------------------------------------------------- */
+      const saCanvas = document.getElementById('saCanvas');
+      const saCtx = saCanvas.getContext('2d');
+      let saTimer = null, saX = 0.14, saT = 25;
+
+      function landscape(x) {
+        // Local peak around x=0.25, Global peak around x=0.76
+        return 35 * Math.exp(-Math.pow((x - 0.25) / 0.11, 2)) +
+               72 * Math.exp(-Math.pow((x - 0.76) / 0.12, 2)) +
+               18 * Math.exp(-Math.pow((x - 0.50) / 0.08, 2)) + 10;
+      }
+
+      function drawLandscape() {
+        const w = saCanvas.width, h = saCanvas.height;
+        saCtx.clearRect(0, 0, w, h);
+        saCtx.beginPath();
+        saCtx.moveTo(0, h);
+        for (let px = 0; px <= w; px += 2) {
+          const x = px / w;
+          const y = h - (landscape(x) / 95) * (h - 24);
+          saCtx.lineTo(px, y);
+        }
+        saCtx.lineTo(w, h);
+        saCtx.closePath();
+        saCtx.fillStyle = '#EAF1F8';
+        saCtx.fill();
+
+        saCtx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const x = px / w;
+          const y = h - (landscape(x) / 95) * (h - 24);
+          if (px === 0) saCtx.moveTo(px, y); else saCtx.lineTo(px, y);
+        }
+        saCtx.strokeStyle = '#2B547E';
+        saCtx.lineWidth = 2.5;
+        saCtx.stroke();
+
+        // Labels
+        saCtx.fillStyle = '#55606E';
+        saCtx.font = '12px sans-serif';
+        saCtx.fillText('Local Max', w * 0.20, h - 108);
+        saCtx.fillText('Global Max ★', w * 0.71, 22);
+
+        // Current dot
+        const cx = saX * w;
+        const cy = h - (landscape(saX) / 95) * (h - 24);
+        saCtx.beginPath();
+        saCtx.arc(cx, cy, 7, 0, Math.PI * 2);
+        saCtx.fillStyle = '#B86B28';
+        saCtx.fill();
+        saCtx.strokeStyle = '#FFFFFF';
+        saCtx.lineWidth = 2;
+        saCtx.stroke();
+
+        document.getElementById('saX').textContent = saX.toFixed(3);
+        document.getElementById('saFx').textContent = landscape(saX).toFixed(2);
+      }
+
+      function resetSA() {
+        if (saTimer) { clearInterval(saTimer); saTimer = null; }
+        saX = 0.14;
+        saT = Number(document.getElementById('saTemp').value);
+        document.getElementById('saMode').textContent = 'Idle';
+        document.getElementById('saCurT').textContent = '—';
+        document.getElementById('saEvent').textContent = 'Ready at x = 0.14';
+        drawLandscape();
+      }
+
+      document.getElementById('saTemp').addEventListener('input', e => {
+        document.getElementById('saTempVal').textContent = e.target.value;
+      });
+      document.getElementById('saCool').addEventListener('input', e => {
+        document.getElementById('saCoolVal').textContent = e.target.value;
+      });
+      document.getElementById('saResetBtn').addEventListener('click', resetSA);
+
+      document.getElementById('hcRunBtn').addEventListener('click', () => {
+        resetSA();
+        document.getElementById('saMode').textContent = 'Hill Climbing';
+        saTimer = setInterval(() => {
+          const step = 0.015;
+          const cur = landscape(saX), left = landscape(Math.max(0, saX - step)), right = landscape(Math.min(1, saX + step));
+          if (right > cur && right >= left) { saX = Math.min(1, saX + step); document.getElementById('saEvent').textContent = 'Climbing right ↑'; }
+          else if (left > cur) { saX = Math.max(0, saX - step); document.getElementById('saEvent').textContent = 'Climbing left ↑'; }
+          else {
+            clearInterval(saTimer); saTimer = null;
+            document.getElementById('saEvent').textContent = 'Stuck at Local Maximum!';
+          }
+          drawLandscape();
+        }, 90);
+      });
+
+      document.getElementById('saRunBtn').addEventListener('click', () => {
+        resetSA();
+        const cool = Number(document.getElementById('saCool').value);
+        document.getElementById('saMode').textContent = 'Simulated Annealing';
+        saTimer = setInterval(() => {
+          if (saT < 0.25) {
+            clearInterval(saTimer); saTimer = null;
+            document.getElementById('saEvent').textContent = 'Cooled & Converged!';
+            return;
+          }
+          const nextX = Math.max(0.02, Math.min(0.98, saX + (Math.random() - 0.5) * 0.22));
+          const dE = landscape(nextX) - landscape(saX);
+          if (dE > 0) {
+            saX = nextX;
+            document.getElementById('saEvent').textContent = 'Accepted Uphill (+ΔE)';
+          } else if (Math.random() < Math.exp(dE / saT)) {
+            saX = nextX;
+            document.getElementById('saEvent').textContent = `Accepted Downhill (p=${Math.exp(dE/saT).toFixed(2)})`;
+          } else {
+            document.getElementById('saEvent').textContent = 'Rejected Downhill';
+          }
+          saT *= cool;
+          document.getElementById('saCurT').textContent = saT.toFixed(2);
+          drawLandscape();
+        }, 85);
+      });
+      drawLandscape();
+
+      /* -----------------------------------------------------------------------
+         7. INTERACTIVE LAB 3A: FOPL UNIFICATION (MGU) PLAYGROUND
+         ----------------------------------------------------------------------- */
+      const uniPresets = [
+        ['Knows(John, x)', 'Knows(John, Jane)'],
+        ['Knows(John, x)', 'Knows(y, Elizabeth)'],
+        ['Knows(John, x)', 'Knows(y, Mother(y))'],
+        ['Knows(John, x)', 'Knows(x, Elizabeth)'],
+        ['P(x, f(x))', 'P(y, y)']
+      ];
+
+      document.getElementById('uniPreset').addEventListener('change', e => {
+        const pair = uniPresets[Number(e.target.value)];
+        document.getElementById('uniExpr1').value = pair[0];
+        document.getElementById('uniExpr2').value = pair[1];
+      });
+
+      function parseTerm(str) {
+        str = str.trim();
+        const idx = str.indexOf('(');
+        if (idx === -1) {
+          const isVar = /^[a-z][a-zA-Z0-9_]*$/.test(str);
+          return { type: isVar ? 'var' : 'const', name: str };
+        }
+        const name = str.slice(0, idx).trim();
+        const inner = str.slice(idx + 1, str.lastIndexOf(')'));
+        const args = [];
+        let depth = 0, cur = '';
+        for (const ch of inner) {
+          if (ch === '(') depth++;
+          if (ch === ')') depth--;
+          if (ch === ',' && depth === 0) { args.push(parseTerm(cur)); cur = ''; }
+          else cur += ch;
+        }
+        if (cur.trim()) args.push(parseTerm(cur));
+        return { type: 'compound', name, args };
+      }
+
+      function termToStr(t) {
+        if (t.type !== 'compound') return t.name;
+        return `${t.name}(${t.args.map(termToStr).join(', ')})`;
+      }
+
+      function applySub(t, sub) {
+        if (t.type === 'var' && sub[t.name]) return applySub(sub[t.name], sub);
+        if (t.type === 'compound') return { type: 'compound', name: t.name, args: t.args.map(a => applySub(a, sub)) };
+        return t;
+      }
+
+      function occursIn(vName, t, sub) {
+        t = applySub(t, sub);
+        if (t.type === 'var') return t.name === vName;
+        if (t.type === 'compound') return t.args.some(a => occursIn(vName, a, sub));
+        return false;
+      }
+
+      function runUnify() {
+        const log = [];
+        try {
+          const t1 = parseTerm(document.getElementById('uniExpr1').value);
+          const t2 = parseTerm(document.getElementById('uniExpr2').value);
+          const sub = {};
+
+          function unify(x, y) {
+            x = applySub(x, sub);
+            y = applySub(y, sub);
+            log.push(`Unify(${termToStr(x)}, ${termToStr(y)})`);
+            if (termToStr(x) === termToStr(y)) return true;
+            if (x.type === 'var') {
+              if (occursIn(x.name, y, sub)) { log.push(`✖ OCCURS CHECK FAILED: ${x.name} occurs in ${termToStr(y)}`); return false; }
+              sub[x.name] = y;
+              log.push(`  ↳ Bind { ${x.name} / ${termToStr(y)} }`);
+              return true;
+            }
+            if (y.type === 'var') {
+              if (occursIn(y.name, x, sub)) { log.push(`✖ OCCURS CHECK FAILED: ${y.name} occurs in ${termToStr(x)}`); return false; }
+              sub[y.name] = x;
+              log.push(`  ↳ Bind { ${y.name} / ${termToStr(x)} }`);
+              return true;
+            }
+            if (x.type === 'compound' && y.type === 'compound' && x.name === y.name && x.args.length === y.args.length) {
+              for (let i = 0; i < x.args.length; i++) {
+                if (!unify(x.args[i], y.args[i])) return false;
+              }
+              return true;
+            }
+            log.push(`✖ CLASH: Cannot unify ${termToStr(x)} with ${termToStr(y)}`);
+            return false;
+          }
+
+          const ok = unify(t1, t2);
+          if (ok) {
+            const entries = Object.keys(sub).map(k => `${k} / ${termToStr(applySub(sub[k], sub))}`);
+            log.push(`\n✔ SUCCESS! MGU θ = { ${entries.join(', ')} }`);
+          } else {
+            log.push(`\n✖ UNIFICATION FAILED.`);
+          }
+        } catch (err) {
+          log.push('Syntax error: Please check parentheses.');
+        }
+        document.getElementById('uniOutput').textContent = log.join('\n');
+      }
+      document.getElementById('uniRunBtn').addEventListener('click', runUnify);
+      runUnify();
+
+      /* -----------------------------------------------------------------------
+         8. INTERACTIVE LAB 3B: FORWARD VS BACKWARD CHAINING STEPPER
+         ----------------------------------------------------------------------- */
+      let chainMode = 'fc', chainStep = 0;
+      const fcSteps = [
+        'Initial Facts: American(West), Owns(Nono, M1), Missile(M1), Enemy(Nono, America)',
+        'Iter 1 — Apply R3 (Missile(M1) ⇒ Weapon(M1)): Inferred Weapon(M1)',
+        'Iter 1 — Apply R2 (Missile(M1) ∧ Owns(Nono, M1) ⇒ Sells(West, M1, Nono)): Inferred Sells(West, M1, Nono)',
+        'Iter 1 — Apply R4 (Enemy(Nono, America) ⇒ Hostile(Nono)): Inferred Hostile(Nono)',
+        'Iter 2 — Apply R1 with {x/West, y/M1, z/Nono}: All premises satisfied ⇒ PROVED Criminal(West) ✔'
+      ];
+      const bcSteps = [
+        'Goal: Criminal(West). Match R1 conclusion with {x/West}. Subgoals: American(West), Weapon(y), Sells(West,y,z), Hostile(z)',
+        'Subgoal 1: American(West) matches Fact directly ✔',
+        'Subgoal 2: Weapon(y) matches R3 ⇒ new subgoal Missile(y) ⇒ matches Fact Missile(M1) with {y/M1} ✔',
+        'Subgoal 3: Sells(West, M1, z) matches R2 with {z/Nono} ⇒ Missile(M1) ✔ & Owns(Nono, M1) ✔',
+        'Subgoal 4: Hostile(Nono) matches R4 ⇒ Enemy(Nono, America) matches Fact ✔ ⇒ PROVED Criminal(West) ✔'
+      ];
+
+      function renderChain() {
+        const list = chainMode === 'fc' ? fcSteps : bcSteps;
+        const shown = list.slice(0, chainStep + 1);
+        document.getElementById('chainTrace').innerHTML =
+          `<h3>${chainMode === 'fc' ? 'Forward Chaining Trace' : 'Backward Chaining Goal Tree'}</h3>` +
+          shown.map((s, i) => `<p style="margin-bottom:6px;${i === shown.length - 1 ? 'color:var(--primary);font-weight:700;' : ''}">${i + 1}. ${s}</p>`).join('');
+      }
+
+      document.getElementById('fcModeBtn').addEventListener('click', () => {
+        chainMode = 'fc'; chainStep = 0;
+        document.getElementById('fcModeBtn').classList.add('active');
+        document.getElementById('bcModeBtn').classList.remove('active');
+        renderChain();
+      });
+      document.getElementById('bcModeBtn').addEventListener('click', () => {
+        chainMode = 'bc'; chainStep = 0;
+        document.getElementById('bcModeBtn').classList.add('active');
+        document.getElementById('fcModeBtn').classList.remove('active');
+        renderChain();
+      });
+      document.getElementById('chainStepBtn').addEventListener('click', () => {
+        const max = (chainMode === 'fc' ? fcSteps : bcSteps).length - 1;
+        if (chainStep < max) chainStep++;
+        renderChain();
+      });
+      document.getElementById('chainResetBtn').addEventListener('click', () => { chainStep = 0; renderChain(); });
+      renderChain();
+
+      /* -----------------------------------------------------------------------
+         9. INTERACTIVE LAB 4: PLANNING GRAPH EXPLORER (HAVE CAKE & EAT CAKE)
+         ----------------------------------------------------------------------- */
+      const pgLevels = [
+        {
+          title: 'S₀ (Initial)', type: 'state',
+          nodes: [
+            { id: 's0_hc', label: 'Have(Cake)', info: 'Initial fluent: We start with the cake.', mutex: [] },
+            { id: 's0_ne', label: '¬Eaten(Cake)', info: 'Initial fluent: Cake has not been eaten yet.', mutex: [] }
+          ]
+        },
+        {
+          title: 'A₀ (Actions)', type: 'action',
+          nodes: [
+            { id: 'a0_eat', label: 'Eat(Cake)', info: 'Pre: Have(Cake) | Eff: ¬Have(Cake), Eaten(Cake)', mutex: [{ id: 'a0_nhc', why: 'Inconsistent Effects & Interference (negates Have(Cake))' }, { id: 'a0_nne', why: 'Inconsistent Effects (negates ¬Eaten(Cake))' }] },
+            { id: 'a0_nhc', label: 'No-Op: Have(Cake)', noop: true, info: 'Persists Have(Cake) from S₀ to S₁.', mutex: [{ id: 'a0_eat', why: 'Inconsistent Effects & Interference' }] },
+            { id: 'a0_nne', label: 'No-Op: ¬Eaten(Cake)', noop: true, info: 'Persists ¬Eaten(Cake) from S₀ to S₁.', mutex: [{ id: 'a0_eat', why: 'Inconsistent Effects' }] }
+          ]
+        },
+        {
+          title: 'S₁ (State)', type: 'state',
+          nodes: [
+            { id: 's1_hc', label: 'Have(Cake)', info: 'Achieved by No-Op: Have(Cake).', mutex: [{ id: 's1_nhc', why: 'Negation / Inconsistent Support' }, { id: 's1_ec', why: 'Inconsistent Support (No-Op:Have is mutex with Eat)' }] },
+            { id: 's1_nhc', label: '¬Have(Cake)', info: 'Achieved by Eat(Cake).', mutex: [{ id: 's1_hc', why: 'Negation' }, { id: 's1_ne', why: 'Inconsistent Support' }] },
+            { id: 's1_ec', label: 'Eaten(Cake)', info: 'Achieved by Eat(Cake).', mutex: [{ id: 's1_hc', why: 'Inconsistent Support (Goal fluents are still MUTEX at S₁!)' }, { id: 's1_ne', why: 'Negation' }] },
+            { id: 's1_ne', label: '¬Eaten(Cake)', info: 'Achieved by No-Op: ¬Eaten(Cake).', mutex: [{ id: 's1_ec', why: 'Negation' }, { id: 's1_nhc', why: 'Inconsistent Support' }] }
+          ]
+        },
+        {
+          title: 'A₁ (Actions)', type: 'action',
+          nodes: [
+            { id: 'a1_bake', label: 'Bake(Cake)', info: 'Pre: ¬Have(Cake) | Eff: Have(Cake). Now executable!', mutex: [{ id: 'a1_eat', why: 'Competing Needs (¬Have vs Have)' }, { id: 'a1_nhc', why: 'Competing Needs' }] },
+            { id: 'a1_eat', label: 'Eat(Cake)', info: 'Pre: Have(Cake) | Eff: ¬Have(Cake), Eaten(Cake)', mutex: [{ id: 'a1_bake', why: 'Competing Needs' }] },
+            { id: 'a1_nec', label: 'No-Op: Eaten(Cake)', noop: true, info: 'Persists Eaten(Cake) to S₂. Compatible with Bake(Cake)!', mutex: [] }
+          ]
+        },
+        {
+          title: 'S₂ (Goal Non-Mutex!)', type: 'state',
+          nodes: [
+            { id: 's2_hc', label: 'Have(Cake) ★', info: 'Achieved by Bake(Cake) in A₁. No longer mutex with Eaten(Cake)!', mutex: [] },
+            { id: 's2_ec', label: 'Eaten(Cake) ★', info: 'Achieved by No-Op: Eaten(Cake) in A₁. Valid Plan: [Eat(Cake), Bake(Cake)]!', mutex: [] }
+          ]
+        }
+      ];
+
+      let pgShown = 3, pgSelected = null;
+
+      function renderPG() {
+        const cont = document.getElementById('pgContainer');
+        cont.innerHTML = '';
+        const showMutex = document.getElementById('pgShowMutex').checked;
+        let selectedNodeObj = null;
+
+        if (pgSelected) {
+          for (const lvl of pgLevels) {
+            const found = lvl.nodes.find(n => n.id === pgSelected);
+            if (found) selectedNodeObj = found;
+          }
+        }
+        const mutexIds = new Set(selectedNodeObj && showMutex ? selectedNodeObj.mutex.map(m => m.id) : []);
+
+        for (let i = 0; i < pgShown; i++) {
+          const lvl = pgLevels[i];
+          const col = document.createElement('div');
+          col.className = 'pg-col';
+          col.innerHTML = `<div class="pg-col-title">${lvl.title}</div>`;
+          lvl.nodes.forEach(n => {
+            const btn = document.createElement('button');
+            btn.className = 'pg-node' + (lvl.type === 'action' ? (n.noop ? ' noop-node' : ' action-node') : '') +
+              (pgSelected === n.id ? ' selected' : '') + (mutexIds.has(n.id) ? ' mutex-partner' : '');
+            btn.textContent = n.label;
+            btn.addEventListener('click', () => {
+              pgSelected = n.id;
+              renderPG();
+              const mText = n.mutex.length
+                ? n.mutex.map(m => `<strong>${m.id}</strong> (${m.why})`).join(' · ')
+                : 'None in this simplified view.';
+              document.getElementById('pgInspector').innerHTML =
+                `<strong>${n.label}:</strong> ${n.info}<br/><span style="color:var(--danger);"><strong>Mutex Partners:</strong></span> ${mText}`;
+            });
+            col.appendChild(btn);
+          });
+          cont.appendChild(col);
+        }
+      }
+
+      document.getElementById('pgExpandBtn').addEventListener('click', () => { if (pgShown < pgLevels.length) { pgShown++; renderPG(); } });
+      document.getElementById('pgResetBtn').addEventListener('click', () => { pgShown = 1; pgSelected = null; renderPG(); });
+      document.getElementById('pgShowMutex').addEventListener('change', renderPG);
+      renderPG();
+
+      /* -----------------------------------------------------------------------
+         10. INTERACTIVE LAB 5A: BAYESIAN NETWORK CALCULATOR (BURGLARY-ALARM)
+         ----------------------------------------------------------------------- */
+      const bnEvidence = { B: null, E: null, A: null, J: null, M: null };
+      const bnMeta = [
+        { id: 'B', name: 'Burglary (B)', cpt: 'P(B)=0.001' },
+        { id: 'E', name: 'Earthquake (E)', cpt: 'P(E)=0.002' },
+        { id: 'A', name: 'Alarm (A)', cpt: 'P(A|B,E): TT=.95, TF=.94, FT=.29, FF=.001' },
+        { id: 'J', name: 'JohnCalls (J)', cpt: 'P(J|A)=.90, P(J|¬A)=.05' },
+        { id: 'M', name: 'MaryCalls (M)', cpt: 'P(M|A)=.70, P(M|¬A)=.01' }
+      ];
+
+      function jointProb(b, e, a, j, m) {
+        const pB = b ? 0.001 : 0.999;
+        const pE = e ? 0.002 : 0.998;
+        const pA_t = b ? (e ? 0.95 : 0.94) : (e ? 0.29 : 0.001);
+        const pA = a ? pA_t : 1 - pA_t;
+        const pJ_t = a ? 0.90 : 0.05;
+        const pJ = j ? pJ_t : 1 - pJ_t;
+        const pM_t = a ? 0.70 : 0.01;
+        const pM = m ? pM_t : 1 - pM_t;
+        return pB * pE * pA * pJ * pM;
+      }
+
+      function computeBNPosteriors() {
+        const totals = { B: 0, E: 0, A: 0, J: 0, M: 0 };
+        let z = 0;
+        for (let mask = 0; mask < 32; mask++) {
+          const vals = { B: !!(mask & 1), E: !!(mask & 2), A: !!(mask & 4), J: !!(mask & 8), M: !!(mask & 16) };
+          let ok = true;
+          for (const k of ['B','E','A','J','M']) {
+            if (bnEvidence[k] !== null && bnEvidence[k] !== vals[k]) { ok = false; break; }
+          }
+          if (!ok) continue;
+          const p = jointProb(vals.B, vals.E, vals.A, vals.J, vals.M);
+          z += p;
+          for (const k of ['B','E','A','J','M']) if (vals[k]) totals[k] += p;
+        }
+        const res = {};
+        for (const k of ['B','E','A','J','M']) res[k] = z > 0 ? totals[k] / z : 0;
+        return res;
+      }
+
+      function renderBN() {
+        const post = computeBNPosteriors();
+        const grid = document.getElementById('bnGrid');
+        grid.innerHTML = '';
+        bnMeta.forEach(n => {
+          const ev = bnEvidence[n.id];
+          const pct = (post[n.id] * 100).toFixed(2);
+          const div = document.createElement('div');
+          div.className = 'bn-node' + (ev === true ? ' ev-true' : (ev === false ? ' ev-false' : ''));
+          div.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${n.name}</strong>
+              <span class="pill ${ev === true ? 'pill-primary' : (ev === false ? 'pill-amber' : 'pill-secondary')}">
+                ${ev === null ? 'Unknown' : (ev ? 'Evidence: TRUE' : 'Evidence: FALSE')}
+              </span>
+            </div>
+            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:4px;">${n.cpt}</div>
+            <div style="margin-top:8px;font-size:0.88rem;font-weight:700;">P(${n.id}=true | e) = ${pct}%</div>
+            <div class="bn-bar-track"><div class="bn-bar-fill" style="width:${pct}%"></div></div>
+          `;
+          div.addEventListener('click', () => {
+            bnEvidence[n.id] = ev === null ? true : (ev === true ? false : null);
+            renderBN();
+          });
+          grid.appendChild(div);
+        });
+      }
+
+      document.getElementById('bnPresetPrior').addEventListener('click', () => {
+        Object.keys(bnEvidence).forEach(k => bnEvidence[k] = null); renderBN();
+      });
+      document.getElementById('bnPresetJM').addEventListener('click', () => {
+        Object.assign(bnEvidence, { B: null, E: null, A: null, J: true, M: true }); renderBN();
+      });
+      document.getElementById('bnPresetExplain').addEventListener('click', () => {
+        Object.assign(bnEvidence, { B: null, E: true, A: true, J: null, M: null }); renderBN();
+      });
+      renderBN();
+
+      /* -----------------------------------------------------------------------
+         11. INTERACTIVE LAB 5B: HMM UMBRELLA WORLD FILTERING
+         ----------------------------------------------------------------------- */
+      const hmmCanvas = document.getElementById('hmmCanvas');
+      const hmmCtx = hmmCanvas.getContext('2d');
+      let hmmHistory = [{ day: 0, obs: 'Prior', pRain: 0.5 }];
+
+      function drawHMM() {
+        const w = hmmCanvas.width, h = hmmCanvas.height, pad = 34;
+        hmmCtx.clearRect(0, 0, w, h);
+        // Axes
+        hmmCtx.strokeStyle = '#CBD3DA';
+        hmmCtx.beginPath();
+        hmmCtx.moveTo(pad, 16); hmmCtx.lineTo(pad, h - pad); hmmCtx.lineTo(w - 16, h - pad);
+        hmmCtx.stroke();
+
+        hmmCtx.fillStyle = '#55606E';
+        hmmCtx.font = '11px sans-serif';
+        hmmCtx.fillText('1.0', 8, 22);
+        hmmCtx.fillText('0.5', 8, (h - pad + 16) / 2);
+        hmmCtx.fillText('0.0', 8, h - pad);
+
+        const n = Math.max(hmmHistory.length - 1, 1);
+        const stepX = (w - pad - 30) / n;
+
+        hmmCtx.beginPath();
+        hmmHistory.forEach((pt, idx) => {
+          const x = pad + idx * stepX;
+          const y = (h - pad) - pt.pRain * (h - pad - 20);
+          if (idx === 0) hmmCtx.moveTo(x, y); else hmmCtx.lineTo(x, y);
+        });
+        hmmCtx.strokeStyle = '#1B4D3E';
+        hmmCtx.lineWidth = 2.5;
+        hmmCtx.stroke();
+
+        hmmHistory.forEach((pt, idx) => {
+          const x = pad + idx * stepX;
+          const y = (h - pad) - pt.pRain * (h - pad - 20);
+          hmmCtx.beginPath();
+          hmmCtx.arc(x, y, 5, 0, Math.PI * 2);
+          hmmCtx.fillStyle = pt.obs === 'U=T' ? '#1B4D3E' : (pt.obs === 'U=F' ? '#B86B28' : '#2B547E');
+          hmmCtx.fill();
+          hmmCtx.fillStyle = '#1E242B';
+          hmmCtx.fillText(`d${pt.day}`, x - 6, h - 14);
+          hmmCtx.fillText(pt.pRain.toFixed(2), x - 10, y - 9);
+        });
+      }
+
+      function addHMMObs(sawUmbrella) {
+        const prev = hmmHistory[hmmHistory.length - 1].pRain;
+        // 1. Prediction: P(R_t) = 0.7 * P(R_{t-1}) + 0.3 * (1 - P(R_{t-1}))
+        const predT = 0.7 * prev + 0.3 * (1 - prev);
+        const predF = 1 - predT;
+        // 2. Sensor Update
+        const likT = sawUmbrella ? 0.9 : 0.1;
+        const likF = sawUmbrella ? 0.2 : 0.8;
+        const unnormT = predT * likT;
+        const unnormF = predF * likF;
+        const normT = unnormT / (unnormT + unnormF);
+        const day = hmmHistory.length;
+        hmmHistory.push({ day, obs: sawUmbrella ? 'U=T' : 'U=F', pRain: normT });
+        document.getElementById('hmmMathLog').textContent =
+          `Day ${day} (${sawUmbrella ? 'Saw Umbrella' : 'No Umbrella'}): Predict P(R${day})=${predT.toFixed(3)} → Update ×(${likT}/${likF}) → Normalize α → P(Rain_${day} | u₁:${day}) = ${normT.toFixed(4)}`;
+        drawHMM();
+      }
+
+      document.getElementById('hmmAddTrue').addEventListener('click', () => addHMMObs(true));
+      document.getElementById('hmmAddFalse').addEventListener('click', () => addHMMObs(false));
+      document.getElementById('hmmResetBtn').addEventListener('click', () => {
+        hmmHistory = [{ day: 0, obs: 'Prior', pRain: 0.5 }];
+        document.getElementById('hmmMathLog').textContent = 'Day 0 Prior: P(Rain₀) = 0.500. Add an observation above to run Forward Filtering!';
+        drawHMM();
+      });
+      drawHMM();
+
+      /* -----------------------------------------------------------------------
+         12. MASTER CHEAT SHEET (FILTERABLE)
+         ----------------------------------------------------------------------- */
+      const cheatData = [
+        { u: 'Unit I', c: 'Rational Agent', f: 'Maximizes expected performance given percept sequence', t: 'Rationality ≠ Omniscience' },
+        { u: 'Unit I', c: 'PEAS Framework', f: 'Performance, Environment, Actuators, Sensors', t: 'Always specify all 4 when designing an agent' },
+        { u: 'Unit I', c: '5-Tuple Problem', f: '(s₀, Actions, Result, IsGoal, PathCost)', t: 'Core of problem-solving agents' },
+        { u: 'Unit II', c: 'A* Search', f: 'f(n) = g(n) + h(n)', t: 'Optimal if h is admissible (tree) / consistent (graph)' },
+        { u: 'Unit II', c: 'Iterative Deepening (IDS)', f: 'Time O(bᵈ), Space O(bd)', t: 'Best uninformed search for large spaces with unknown depth' },
+        { u: 'Unit II', c: 'Simulated Annealing', f: 'P(accept) = e^(ΔE / T)', t: 'Escapes local maxima by accepting downhill moves when T is high' },
+        { u: 'Unit II', c: 'CSP Heuristics', f: 'MRV, Degree, LCV, AC-3', t: 'MRV = fail-first; LCV = fail-last' },
+        { u: 'Unit III', c: 'FOPL Quantifiers', f: '∀x P(x) ⇒ Q(x)  |  ∃x P(x) ∧ Q(x)', t: 'Never swap ⇒ and ∧ with ∀ and ∃' },
+        { u: 'Unit III', c: 'Unification (MGU)', f: 'Subst(θ, p) = Subst(θ, q)', t: 'Requires Standardizing Apart & Occurs Check' },
+        { u: 'Unit III', c: 'Resolution Refutation', f: 'Convert KB ∧ ¬α to CNF → derive □', t: 'Skolemize ∃ before dropping ∀' },
+        { u: 'Unit IV', c: 'Partial-Order Planning', f: 'Causal Link A —p→ B; Promotion / Demotion', t: 'Least-commitment avoids premature ordering' },
+        { u: 'Unit IV', c: 'GraphPlan Mutexes', f: 'Inconsistent Effects, Interference, Competing Needs, Inconsistent Support', t: 'First 3 are Action mutexes; 4th is Literal mutex' },
+        { u: 'Unit V', c: 'Bayes\' Rule', f: 'P(C|E) = α · P(E|C) · P(C)', t: 'α normalizes distribution to sum to 1' },
+        { u: 'Unit V', c: 'Bayesian Network Joint', f: 'P(X₁..Xₙ) = ∏ P(Xᵢ | Parents(Xᵢ))', t: 'Collider B→A←E causes Explaining Away when A is observed' },
+        { u: 'Unit V', c: 'HMM Filtering', f: 'f₁:ₜ₊₁ = α · Oₜ₊₁ · Tᵀ · f₁:ₜ', t: 'Filtering = present; Prediction = future; Smoothing = past' }
+      ];
+
+      function renderCheatSheet() {
+        const q = document.getElementById('cheatSearch').value.toLowerCase();
+        const u = document.getElementById('cheatFilter').value;
+        const rows = cheatData.filter(r => (u === 'ALL' || r.u === u) && (r.c + r.f + r.t).toLowerCase().includes(q));
+        document.getElementById('cheatBody').innerHTML = rows.map(r =>
+          `<tr><td><span class="pill pill-secondary">${r.u}</span></td><td><strong>${r.c}</strong></td><td style="font-family:var(--font-mono);font-size:0.82rem;">${r.f}</td><td>${r.t}</td></tr>`
+        ).join('');
+      }
+      document.getElementById('cheatSearch').addEventListener('input', renderCheatSheet);
+      document.getElementById('cheatFilter').addEventListener('change', renderCheatSheet);
+      renderCheatSheet();
+
+      /* -----------------------------------------------------------------------
+         13. CO-MAPPED PRACTICE QUIZ (15 QUESTIONS)
+         ----------------------------------------------------------------------- */
+      const quizQuestions = [
+        { co: 'CO1', q: 'Which AI approach is the primary focus of Russell & Norvig (AIMA 4e)?', opts: ['Thinking Humanly', 'Acting Humanly', 'Thinking Rationally', 'Acting Rationally (Rational Agent)'], ans: 3, exp: 'AIMA adopts the Rational Agent approach because it is more general than formal logic and more scientifically tractable than imitating human quirks.' },
+        { co: 'CO1', q: 'Which agent architecture is the simplest one capable of handling a partially observable environment?', opts: ['Simple Reflex Agent', 'Model-Based Reflex Agent', 'Purely Random Agent', 'Table-Driven Agent'], ans: 1, exp: 'A Model-Based Reflex Agent maintains an internal state to track unobserved aspects of the world.' },
+        { co: 'CO1', q: 'In the PEAS framework, what does the "P" stand for?', opts: ['Percept Sequence', 'Performance Measure', 'Planning Horizon', 'Probabilistic Model'], ans: 1, exp: 'PEAS stands for Performance measure, Environment, Actuators, and Sensors.' },
+
+        { co: 'CO2', q: 'Which uninformed search algorithm achieves completeness and optimality (for unit costs) with only O(bd) space?', opts: ['Breadth-First Search', 'Depth-First Search', 'Iterative Deepening DFS (IDS)', 'Uniform-Cost Search'], ans: 2, exp: 'IDS combines the linear O(bd) space of DFS with the completeness and unit-cost optimality of BFS.' },
+        { co: 'CO2', q: 'For A* Graph Search to be guaranteed optimal without re-expanding closed nodes, the heuristic h(n) must be:', opts: ['Consistent (Monotonic)', 'Overestimating', 'Constant', 'Non-deterministic'], ans: 0, exp: 'Consistency (h(n) ≤ c(n,a,n\') + h(n\')) implies admissibility and guarantees f-values are non-decreasing along any path.' },
+        { co: 'CO2', q: 'In CSP Backtracking Search, the MRV (Minimum Remaining Values) heuristic selects the variable with:', opts: ['The most legal values', 'The fewest legal values', 'The highest cost', 'No constraints'], ans: 1, exp: 'MRV is a "fail-first" heuristic: picking the most constrained variable detects dead ends as early as possible.' },
+
+        { co: 'CO3', q: 'What is the correct FOPL translation of "Every student takes AI"?', opts: ['∀x Student(x) ∧ Takes(x, AI)', '∀x Student(x) ⇒ Takes(x, AI)', '∃x Student(x) ⇒ Takes(x, AI)', '∃x Student(x) ∧ Takes(x, AI)'], ans: 1, exp: 'Universal quantification (∀) is almost always paired with implication (⇒).' },
+        { co: 'CO3', q: 'Why does unification of P(x, f(x)) and P(y, y) fail?', opts: ['Predicate mismatch', 'Arity mismatch', 'Occurs Check failure', 'Missing quantifier'], ans: 2, exp: 'Substituting y/x requires unifying x with f(x), which fails the occurs check because x occurs inside f(x).' },
+        { co: 'CO3', q: 'In FOPL Resolution Refutation, what is the purpose of Skolemization?', opts: ['Eliminating universal quantifiers', 'Eliminating existential quantifiers (∃)', 'Removing negation', 'Sorting clauses'], ans: 1, exp: 'Skolemization replaces existentially quantified variables with Skolem constants or functions of enclosing universal variables.' },
+
+        { co: 'CO4', q: 'In Partial-Order Planning (POP), how can a threat C to a causal link A —p→ B be resolved?', opts: ['Only by deleting A', 'By Promotion (B ≺ C) or Demotion (C ≺ A)', 'By ignoring preconditions', 'By converting to CNF'], ans: 1, exp: 'Ordering C either before A (demotion) or after B (promotion) prevents C from clobbering p between A and B.' },
+        { co: 'CO4', q: 'Which Planning Graph mutex relation applies to two STATE LITERALS rather than two actions?', opts: ['Inconsistent Effects', 'Interference', 'Competing Needs', 'Inconsistent Support'], ans: 3, exp: 'Inconsistent Support holds between two literals when every pair of actions achieving them is mutex.' },
+        { co: 'CO4', q: 'Which planning technique decomposes High-Level Actions (HLAs) into refinements of primitive actions?', opts: ['STRIPS', 'Hierarchical Task Networks (HTN)', 'GraphPlan', 'SATPlan'], ans: 1, exp: 'HTN planning uses hierarchical refinements to scale planning to complex real-world tasks.' },
+
+        { co: 'CO5', q: 'In a Bayesian Network, a node X is conditionally independent of all other nodes given its:', opts: ['Parents only', 'Children only', 'Markov Blanket', 'Ancestors'], ans: 2, exp: 'A node\'s Markov Blanket consists of its parents, its children, and its children\'s other parents.' },
+        { co: 'CO5', q: 'In the Burglary → Alarm ← Earthquake network, observing Alarm=True and then Earthquake=True lowers P(Burglary=True). This phenomenon is called:', opts: ['Marginalization', 'Explaining Away', 'Skolemization', 'Smoothing'], ans: 1, exp: 'In a collider structure, observing one cause "explains away" the effect, reducing the probability of the competing cause.' },
+        { co: 'CO5', q: 'Computing P(X_k | e_1:t) for a past time step k < t in a Hidden Markov Model is known as:', opts: ['Filtering', 'Prediction', 'Smoothing', 'Viterbi Decoding'], ans: 2, exp: 'Smoothing computes the posterior distribution over a past state given all evidence up to the present.' }
+      ];
+
+      let quizAnswers = {};
+
+      function renderQuiz() {
+        const cont = document.getElementById('quizContainer');
+        cont.innerHTML = '';
+        quizQuestions.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'quiz-q';
+          card.innerHTML = `
+            <div class="eyebrow-row"><span class="pill pill-primary">${item.co}</span><span style="font-size:0.8rem;color:var(--text-muted);">Question ${idx + 1} of 15</span></div>
+            <p style="font-weight:700;margin-bottom:6px;">${item.q}</p>
+            <div class="opts-box"></div>
+            <div class="quiz-exp" id="qexp-${idx}">${item.exp}</div>
+          `;
+          const box = card.querySelector('.opts-box');
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-opt';
+            btn.textContent = optText;
+            btn.addEventListener('click', () => {
+              if (quizAnswers[idx] !== undefined) return;
+              quizAnswers[idx] = oIdx;
+              const buttons = box.querySelectorAll('.quiz-opt');
+              buttons.forEach((b, bi) => {
+                b.disabled = true;
+                if (bi === item.ans) b.classList.add('correct');
+                else if (bi === oIdx) b.classList.add('wrong');
+              });
+              document.getElementById('qexp-' + idx).style.display = 'block';
+              checkQuizComplete();
+            });
+            box.appendChild(btn);
+          });
+          cont.appendChild(card);
+        });
+      }
+
+      function checkQuizComplete() {
+        if (Object.keys(quizAnswers).length < quizQuestions.length) return;
+        const coStats = { CO1: [0,0], CO2: [0,0], CO3: [0,0], CO4: [0,0], CO5: [0,0] };
+        let totalCorrect = 0;
+        quizQuestions.forEach((q, i) => {
+          coStats[q.co][1]++;
+          if (quizAnswers[i] === q.ans) { coStats[q.co][0]++; totalCorrect++; }
+        });
+        document.getElementById('quizScoreHeadline').textContent = `Overall Score: ${totalCorrect} / ${quizQuestions.length} (${Math.round((totalCorrect/quizQuestions.length)*100)}%)`;
+        document.getElementById('coBreakdownBars').innerHTML = Object.entries(coStats).map(([co, [c, t]]) => {
+          const pct = Math.round((c / t) * 100);
+          return `<div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;"><span>${co}</span><span>${c}/${t} (${pct}%)</span></div>
+            <div class="bn-bar-track"><div class="bn-bar-fill" style="width:${pct}%;background:var(--primary);"></div></div>
+          </div>`;
+        }).join('');
+        document.getElementById('quizSummaryCard').style.display = 'block';
+        document.getElementById('quizSummaryCard').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      document.getElementById('quizRetakeBtn').addEventListener('click', () => {
+        quizAnswers = {};
+        document.getElementById('quizSummaryCard').style.display = 'none';
+        renderQuiz();
+      });
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSEC501 — Software Engineering Interactive Digital Textbook</title>
+<style>
+/* ==========================================================================
+   DESIGN SYSTEM: WARM PAPER & FOREST-SAGE (100% OFFLINE STANDALONE)
+   ========================================================================== */
+:root {
+  --bg: #F8F7F2;
+  --card: #FFFFFF;
+  --tint: #F0F1EB;
+  --sidebar-bg: #1C2420;
+  --sidebar-hover: #27322D;
+  --sidebar-active: #355C4A;
+  --primary: #355C4A;
+  --primary-hover: #284739;
+  --primary-soft: rgba(53, 92, 74, 0.10);
+  --sage: #A8BDA5;
+  --accent: #C26D3A;
+  --accent-soft: rgba(194, 109, 58, 0.11);
+  --ink: #1E2421;
+  --ink-body: #323B37;
+  --muted: #5A6560;
+  --border: #DCE0D8;
+  --border-strong: #C4CCC0;
+  --ok: #2D6A4F;
+  --ok-soft: #E9F5EE;
+  --err: #B84233;
+  --err-soft: #FCECE9;
+  --info: #2B5B7A;
+  --info-soft: #EAF2F8;
+  --shadow-sm: 0 1px 3px rgba(30, 36, 33, 0.06);
+  --shadow-md: 0 6px 20px rgba(30, 36, 33, 0.08);
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --sidebar-w: 280px;
+  --header-h: 60px;
+  --font-size: 16px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #141917;
+  --card: #1C2320;
+  --tint: #232C28;
+  --sidebar-bg: #0E1210;
+  --sidebar-hover: #19211D;
+  --sidebar-active: #2E5242;
+  --primary: #6BA388;
+  --primary-hover: #81B69D;
+  --primary-soft: rgba(107, 163, 136, 0.15);
+  --sage: #5A7F6D;
+  --accent: #E08B58;
+  --accent-soft: rgba(224, 139, 88, 0.15);
+  --ink: #EDF1EF;
+  --ink-body: #CDD6D1;
+  --muted: #9BA8A1;
+  --border: #2E3A34;
+  --border-strong: #3E4D46;
+  --ok: #6EC497;
+  --ok-soft: rgba(110, 196, 151, 0.14);
+  --err: #E87466;
+  --err-soft: rgba(232, 116, 102, 0.14);
+  --info: #78B2DA;
+  --info-soft: rgba(120, 178, 218, 0.14);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   BASE TYPOGRAPHY & LAYOUT
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: var(--font-size); scroll-behavior: smooth; }
+body {
+  margin: 0; padding: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink-body);
+  line-height: 1.72;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { color: var(--ink); font-weight: 700; line-height: 1.3; margin-top: 0; }
+h1 { font-size: 1.65rem; letter-spacing: -0.015em; }
+h2 { font-size: 1.28rem; margin-bottom: 0.6rem; }
+h3 { font-size: 1.06rem; margin-bottom: 0.45rem; }
+h4 { font-size: 0.96rem; margin-bottom: 0.35rem; }
+p { margin-top: 0; margin-bottom: 0.95rem; }
+ul, ol { margin-top: 0; margin-bottom: 1rem; padding-left: 1.35rem; }
+li { margin-bottom: 0.42rem; }
+strong { color: var(--ink); }
+code, pre { font-family: var(--font-mono); }
+code {
+  font-size: 0.86em;
+  background: var(--tint);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+  color: var(--primary);
+}
+pre {
+  background: var(--tint);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink);
+  margin: 0.6rem 0 1rem;
+}
+button, input, select { font-family: inherit; font-size: 0.88rem; }
+select { max-width: 100%; min-width: 0; }
+
+.app-layout { display: flex; min-height: 100vh; }
+
+/* ==========================================================================
+   LEFT SIDEBAR (280px, EXPANDABLE UNIT TREE + SEARCH)
+   ========================================================================== */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  color: #C7D1CC;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease;
+  border-right: 1px solid rgba(255,255,255,0.07);
+}
+.sb-brand {
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.sb-logo {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #355C4A, #548770);
+  color: #fff; font-weight: 800; font-size: 0.9rem;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sb-brand h2 { color: #fff; font-size: 0.95rem; margin: 0; }
+.sb-brand small { color: #96A59E; font-size: 0.72rem; display: block; }
+
+.sb-search { padding: 0.75rem 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.08); position: relative; }
+.sb-search input {
+  width: 100%; padding: 0.48rem 1.9rem 0.48rem 0.75rem;
+  border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.07); color: #fff; outline: none; font-size: 0.82rem;
+}
+.sb-search input::placeholder { color: #8D9D95; }
+.sb-search input:focus { border-color: var(--sage); background: rgba(255,255,255,0.11); }
+.sb-kbd {
+  position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%);
+  font-size: 0.68rem; font-family: var(--font-mono);
+  background: rgba(255,255,255,0.12); color: #B8C7BF;
+  padding: 0.05rem 0.35rem; border-radius: 3px; pointer-events: none;
+}
+
+.sb-tree { flex: 1; overflow-y: auto; padding: 0.6rem 0.65rem; }
+.unit-group { margin-bottom: 0.35rem; }
+.unit-btn {
+  width: 100%; border: none; background: transparent; color: #D8E2DD;
+  padding: 0.56rem 0.7rem; border-radius: var(--r-sm);
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  text-align: left; font-weight: 700; font-size: 0.84rem;
+  transition: background 0.15s;
+}
+.unit-btn:hover { background: var(--sidebar-hover); color: #fff; }
+.unit-btn.active { background: var(--sidebar-active); color: #fff; }
+.unit-meta { display: flex; align-items: center; gap: 0.4rem; }
+.unit-badge {
+  font-size: 0.67rem; padding: 0.08rem 0.4rem; border-radius: 999px;
+  background: rgba(255,255,255,0.14); color: #fff; font-weight: 700;
+}
+.lesson-links {
+  display: none; padding: 0.25rem 0 0.35rem 0.65rem;
+  border-left: 1px solid rgba(255,255,255,0.14); margin-left: 0.85rem;
+}
+.unit-group.open .lesson-links { display: block; }
+.lesson-link {
+  width: 100%; border: none; background: transparent; color: #9FB0A7;
+  padding: 0.34rem 0.55rem; border-radius: 4px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
+  text-align: left; font-size: 0.78rem; line-height: 1.35;
+}
+.lesson-link:hover { color: #fff; background: rgba(255,255,255,0.06); }
+.lesson-link.done { color: #95D5B2; }
+.lesson-link span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sb-foot {
+  padding: 0.75rem 1rem; border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.72rem; color: #8D9D95; line-height: 1.45;
+}
+
+/* ==========================================================================
+   MAIN CONTENT AREA & STICKY READING HEADER
+   ========================================================================== */
+.main-area {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sticky-header {
+  height: var(--header-h);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 45;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; padding: 0 1.4rem;
+}
+.sh-left { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.mob-menu {
+  display: none; background: var(--tint); border: 1px solid var(--border-strong);
+  color: var(--ink); border-radius: var(--r-sm); padding: 0.38rem 0.55rem; cursor: pointer;
+}
+.sh-crumb {
+  font-size: 0.85rem; font-weight: 700; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sh-pill {
+  font-size: 0.72rem; font-weight: 700; padding: 0.14rem 0.55rem;
+  border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+  white-space: nowrap;
+}
+.sh-right { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+.font-group {
+  display: inline-flex; border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm); overflow: hidden; background: var(--tint);
+}
+.font-group button {
+  border: none; background: transparent; color: var(--ink);
+  padding: 0.28rem 0.52rem; cursor: pointer; font-weight: 700; font-size: 0.76rem;
+}
+.font-group button:hover { background: var(--primary-soft); color: var(--primary); }
+.hdr-btn {
+  border: 1px solid var(--border-strong); background: var(--tint); color: var(--ink);
+  border-radius: var(--r-sm); padding: 0.32rem 0.65rem; cursor: pointer;
+  font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem;
+}
+.hdr-btn:hover { border-color: var(--primary); color: var(--primary); }
+.mastery-box { display: flex; align-items: center; gap: 0.45rem; }
+.mastery-txt { font-size: 0.76rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.m-track { width: 88px; height: 7px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.m-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s ease; }
+
+/* Search Results Banner */
+.search-banner {
+  background: var(--accent-soft); border-bottom: 1px solid var(--accent);
+  padding: 0.65rem 1.4rem; display: none; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.search-banner.active { display: flex; }
+
+/* Reading Container */
+.reader {
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.6rem 4rem;
+}
+.unit-section { display: none; animation: fadeIn 0.2s ease; }
+.unit-section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ==========================================================================
+   TEXTBOOK COMPONENTS: HERO, LESSON CARDS, CALLOUTS, EXAM BLUEPRINTS, LABS
+   ========================================================================== */
+.unit-hero {
+  background: linear-gradient(135deg, #244033, #355C4A 68%, #4A7562);
+  color: #fff;
+  padding: 1.65rem 1.85rem;
+  border-radius: var(--r-lg);
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+.unit-hero h1, .unit-hero p { color: #fff; }
+.unit-hero p { opacity: 0.92; margin-bottom: 0; font-size: 0.95rem; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.65rem; }
+.hero-badge {
+  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24);
+  padding: 0.16rem 0.6rem; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+}
+
+.lesson-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--r-lg);
+  padding: 1.5rem 1.7rem;
+  margin-bottom: 1.55rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s;
+}
+.lesson-card.understood { border-left-color: var(--ok); }
+.lesson-card.search-hit-card { outline: 2px solid var(--accent); }
+
+.lesson-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 1rem; margin-bottom: 0.95rem; flex-wrap: wrap;
+  padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
+}
+.lesson-num {
+  font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--accent); display: block; margin-bottom: 0.2rem;
+}
+.lesson-top h2 { margin-bottom: 0.15rem; font-size: 1.3rem; }
+.lesson-sub { font-size: 0.83rem; color: var(--muted); }
+
+.understand-btn {
+  padding: 0.4rem 0.85rem; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--tint);
+  color: var(--ink); font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; flex-shrink: 0; transition: all 0.15s;
+}
+.understand-btn:hover { border-color: var(--ok); color: var(--ok); }
+.understand-btn.done { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+
+/* Pedagogical Callout Boxes */
+.box-def, .box-example, .box-warn {
+  border-radius: var(--r-md);
+  padding: 0.95rem 1.15rem;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+}
+.box-def { background: var(--primary-soft); border-left: 4px solid var(--primary); }
+.box-example { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.box-warn { background: var(--info-soft); border-left: 4px solid var(--info); }
+.box-label {
+  display: block; font-size: 0.75rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem;
+}
+.box-def .box-label { color: var(--primary); }
+.box-example .box-label { color: var(--accent); }
+.box-warn .box-label { color: var(--info); }
+
+/* University Exam Answer Blueprint (Collapsible) */
+details.exam-blueprint {
+  margin-top: 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--tint);
+  overflow: hidden;
+}
+details.exam-blueprint summary {
+  padding: 0.72rem 1rem;
+  font-weight: 700; font-size: 0.88rem;
+  color: var(--primary);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  list-style: none;
+  user-select: none;
+}
+details.exam-blueprint summary::-webkit-details-marker { display: none; }
+details.exam-blueprint summary::after {
+  content: "Show Exam Guide ▾";
+  font-size: 0.76rem; font-weight: 700;
+  background: var(--card); border: 1px solid var(--border-strong);
+  padding: 0.16rem 0.55rem; border-radius: 999px;
+}
+details.exam-blueprint[open] summary::after { content: "Hide Exam Guide ▴"; }
+.bp-body {
+  padding: 0.95rem 1.15rem;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.89rem;
+}
+
+/* Interactive Infographic / Lab Container */
+.lab-panel {
+  background: var(--tint);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  padding: 1.1rem 1.25rem;
+  margin: 1.1rem 0;
+}
+.lab-title {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 0.6rem; margin-bottom: 0.65rem; flex-wrap: wrap;
+}
+.lab-title h3 { margin: 0; font-size: 1.02rem; color: var(--primary); }
+.lab-tag {
+  font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+  padding: 0.15rem 0.55rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+.svg-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 0.85rem;
+  text-align: center;
+  overflow-x: auto;
+  margin: 0.65rem 0;
+}
+.svg-box svg { max-width: 100%; height: auto; display: inline-block; }
+.svg-caption { font-size: 0.82rem; color: var(--muted); margin-top: 0.45rem; }
+
+/* Grids, Tables, Pills, Buttons */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; margin: 0.75rem 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin: 0.75rem 0; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+.info-tile {
+  background: var(--tint); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 0.85rem 0.95rem;
+}
+.info-tile strong { display: block; font-size: 0.9rem; margin-bottom: 0.25rem; }
+.info-tile p { font-size: 0.83rem; margin: 0; color: var(--muted); }
+
+.tbl-wrap {
+  width: 100%; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: var(--r-md); margin: 0.85rem 0;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; }
+th, td { padding: 0.62rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: var(--tint); font-weight: 700; color: var(--ink); }
+tr:last-child td { border-bottom: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  padding: 0.44rem 0.85rem; border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong); background: var(--card); color: var(--ink);
+  font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn.active, .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); color: #fff; }
+.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; margin: 0.65rem 0; }
+.ctrl label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--ink); margin-bottom: 0.22rem; }
+.ctrl input[type="range"] { width: 100%; accent-color: var(--primary); }
+.ctrl input[type="number"], .ctrl select {
+  width: 100%; padding: 0.42rem 0.55rem; border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong); background: var(--card); color: var(--ink);
+}
+
+.result-strip {
+  background: var(--card); border: 1px solid var(--border-strong);
+  border-radius: var(--r-md); padding: 0.85rem 1rem; margin-top: 0.7rem; font-size: 0.88rem;
+}
+.bar-item { margin-bottom: 0.5rem; }
+.bar-lbl { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.18rem; }
+.bar-bg { height: 9px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.bar-fg { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+
+/* SDLC Model Tabs inside Lesson 1.6 */
+.model-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }
+.dt-active { background: var(--ok-soft) !important; color: var(--ok); font-weight: 800; }
+
+/* CMM Staircase */
+.cmm-stairs { display: flex; align-items: flex-end; gap: 0.5rem; min-height: 155px; margin: 0.85rem 0; }
+.cmm-bar {
+  flex: 1; background: var(--card); border: 2px solid var(--border-strong);
+  border-radius: var(--r-sm); padding: 0.55rem 0.35rem; text-align: center;
+  cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end;
+  transition: all 0.18s;
+}
+.cmm-bar:hover, .cmm-bar.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.cmm-bar strong { color: inherit; font-size: 0.88rem; }
+.cmm-bar span { font-size: 0.72rem; opacity: 0.9; }
+
+/* Unit Footer Next/Prev Navigation */
+.unit-nav-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); flex-wrap: wrap;
+}
+
+/* Mobile Drawer Backdrop */
+.backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 55; }
+@media (max-width: 940px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .backdrop.open { display: block; }
+  .main-area { margin-left: 0; }
+  .mob-menu { display: inline-flex; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .reader { padding: 1.1rem 1rem 3rem; }
+  .lesson-card { padding: 1.15rem 1.15rem; }
+  .m-track { width: 55px; }
+  .cmm-stairs { flex-direction: column; align-items: stretch; }
+}
+</style>
+</head>
+<body>
+<div class="backdrop" id="backdrop"></div>
+
+<div class="app-layout">
+  <!-- ======================================================================
+       LEFT SIDEBAR: SYLLABUS UNITS & LESSON JUMP-TREE
+       ====================================================================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">SE</div>
+      <div>
+        <h2>CSEC501 Textbook</h2>
+        <small>Software Engineering • L:3 T:1 P:0</small>
+      </div>
+    </div>
+
+    <div class="sb-search">
+      <input type="text" id="sbSearch" placeholder="Search concepts, SDLC, COCOMO..." autocomplete="off">
+      <span class="sb-kbd">/</span>
+    </div>
+
+    <nav class="sb-tree" id="sbTree"></nav>
+
+    <div class="sb-foot">
+      <div><strong>References:</strong> R. S. Pressman (7th Ed.) &amp; Rajib Mall</div>
+      <div>100% Offline • Auto-saved Progress</div>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       MAIN READING WORKBENCH
+       ====================================================================== -->
+  <div class="main-area">
+    <header class="sticky-header">
+      <div class="sh-left">
+        <button class="mob-menu" id="mobMenuBtn" aria-label="Toggle Menu">☰</button>
+        <span class="sh-crumb" id="hdrUnitTitle">Unit I: Introduction &amp; SDLC Models</span>
+        <span class="sh-pill" id="hdrCoBadge">CO1 • ~18 min read</span>
+      </div>
+      <div class="sh-right">
+        <div class="mastery-box" title="Lessons marked understood">
+          <span class="mastery-txt" id="hdrMasteryTxt">0/26 Done</span>
+          <div class="m-track"><div class="m-fill" id="hdrMasteryBar"></div></div>
+        </div>
+        <div class="font-group" title="Adjust reading font size">
+          <button id="fontDec">A-</button>
+          <button id="fontReset">A</button>
+          <button id="fontInc">A+</button>
+        </div>
+        <button class="hdr-btn" id="themeToggle"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      </div>
+    </header>
+
+    <div class="search-banner" id="searchBanner">
+      <span id="searchSummary" style="font-size:0.86rem;font-weight:700;"></span>
+      <button class="btn" id="clearSearchBtn">Clear Search ✕</button>
+    </div>
+
+    <main class="reader">
+      <!-- ==================================================================
+           UNIT I: INTRODUCTION & SDLC MODELS (CO1)
+           ================================================================== -->
+      <section class="unit-section active" id="sec-u1" data-title="Unit I: Introduction & SDLC Models" data-co="CO1 • ~18 min read">
+        <div class="unit-hero">
+          <div class="hero-badges"><span class="hero-badge">UNIT I</span><span class="hero-badge">Course Outcome: CO1</span><span class="hero-badge">Pressman Ch. 1–2 &amp; Rajib Mall Ch. 1–2</span></div>
+          <h1>Introduction to Software Engineering &amp; SDLC Models</h1>
+          <p>Understand why software is engineered rather than merely coded, how software fails differently from physical machines, what caused the Software Crisis, and how to select the exact right SDLC model in both real projects and university exams.</p>
+        </div>
+
+        <!-- LESSON 1.1 -->
+        <article class="lesson-card" id="u1-l1" data-unit="u1" data-short="1.1 Role of Software Engineer & Components">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 1.1 • Foundations</span>
+              <h2>Role of a Software Engineer &amp; Software Components</h2>
+              <div class="lesson-sub">What separates a professional Software Engineer from a casual programmer</div>
+            </div>
+            <button class="understand-btn" data-lid="u1-l1">○ Mark Understood</button>
+          </div>
+          <p>Many students think software is just lines of Python, C++, or Java code. In professional engineering, executable code is only the tip of the iceberg. If you hand someone a 50,000-line program with no database schema, no setup instructions, and no user manual, that software is unusable.</p>
+          <div class="box-def">
+            <span class="box-label">Formal Definition — Software Components (Pressman)</span>
+            Software consists of three inseparable components: <strong>(1) Programs</strong> (computer instructions that provide desired features and performance when executed), <strong>(2) Data Structures</strong> (databases, files, and memory structures that enable programs to manipulate information), and <strong>(3) Documentation</strong> (descriptive information—SRS, architecture diagrams, user manuals, and maintenance guides—that describes the operation and use of the programs).
+          </div>
+          <p><strong>Dual Role of Software:</strong> First, software is a <em>Product</em> that delivers computing potential (e.g., an Android app or banking portal). Second, it is a <em>Vehicle for Delivering a Product</em> (e.g., an Operating System, compiler, or network protocol that enables other software to run).</p>
+          <p><strong>Role of a Software Engineer:</strong> Unlike a hobbyist coder who jumps straight into typing code, a Software Engineer acts as a problem solver across the entire lifecycle: (a) <em>Requirements Analyst</em> (talking to stakeholders to discover what they truly need), (b) <em>System Architect</em> (designing scalable modules and databases), (c) <em>Developer</em> (writing clean, testable code), (d) <em>Quality &amp; Test Engineer</em> (proving reliability and security), and (e) <em>Maintainer</em> (evolving the software safely over years).</p>
+          <div class="box-example">
+            <span class="box-label">Real-World Example: College Script vs. Campus Attendance System</span>
+            Suppose you write a 40-line Python script on your laptop to mark attendance from a CSV file. That is a <strong>program</strong>. Now imagine deploying a <strong>Campus Attendance System</strong> used by 4,000 students and 200 professors every morning at 9:00 AM with biometric sync, parent SMS alerts, university exam eligibility rules, and audit logs. Here, a Software Engineer must design database schemas, handle concurrent logins, write an SRS document, test edge cases, and plan future semester rollovers.
+          </div>
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint (5–7 Marks): "Define Software &amp; Explain the Role of a Software Engineer"</summary>
+            <div class="bp-body">
+              <strong>Key Keywords Examiners Look For:</strong> Programs + Data Structures + Documentation, Dual Role (Product vs. Delivery Vehicle), Systematic &amp; Disciplined Approach, Stakeholder Communication, Maintenance.<br>
+              <strong>Structured Answer Outline:</strong> (1) Define Software with its 3 components; (2) Explain the Dual Role; (3) List 5 lifecycle responsibilities of a Software Engineer; (4) Conclude with a brief real-world example.
+            </div>
+          </details>
+        </article>
+
+        <!-- LESSON 1.2 -->
+        <article class="lesson-card" id="u1-l2" data-unit="u1" data-short="1.2 Software Characteristics & Failure Curve">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 1.2 • Nature of Software</span>
+              <h2>Software Characteristics &amp; The Bathtub Failure Curve</h2>
+              <div class="lesson-sub">Why software never "wears out" physically—yet deteriorates over time</div>
+            </div>
+            <button class="understand-btn" data-lid="u1-l2">○ Mark Understood</button>
+          </div>
+          <p>To engineer software properly, we must understand three fundamental characteristics that make it completely different from physical hardware:</p>
+          <ol>
+            <li><strong>Software is developed or engineered; it is not manufactured in the classical sense:</strong> In hardware manufacturing (e.g., cars or smartphones), quality problems arise on the assembly line, and raw materials cost money. In software, duplicating a million copies costs near zero; almost 100% of the cost is concentrated in <em>engineering and design</em>.</li>
+            <li><strong>Software does not "wear out"—it deteriorates:</strong> Physical hardware suffers from friction, heat, vibration, and dust. Its failure rate follows the classic <strong>Bathtub Curve</strong>: high initial failures ("infant mortality"), a low steady "useful life," and finally a sharp rise as parts physically wear out. Software has no moving parts—it is immune to environmental wear. However, every time we modify software to add features or fix bugs, unintended side-effects creep in, causing failure spikes!</li>
+            <li><strong>Although the industry is moving toward component-based construction, most software continues to be custom-built:</strong> Hardware engineers assemble standard off-the-shelf screws, resistors, and chips. Software engineers use libraries and APIs, yet core business logic and system architectures are still largely custom-crafted.</li>
+          </ol>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Infographic: Hardware vs. Software Failure Curve</h3>
+              <span class="lab-tag">Click to Experiment</span>
+            </div>
+            <p style="font-size:0.86rem;margin-bottom:0.55rem;">Click <strong>"+ Release Feature Change / Bug Fix"</strong> to observe how actual software deteriorates over time due to side-effects introduced during maintenance.</p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+              <button class="btn btn-accent" id="btnAddChange">+ Release Feature Change / Bug Fix</button>
+              <button class="btn" id="btnResetCurve">Reset Curve</button>
+              <label class="btn" style="cursor:pointer;"><input type="checkbox" id="chkHwCurve" checked> Show Hardware Bathtub Curve</label>
+            </div>
+            <div class="svg-box">
+              <svg id="failureSvg" viewBox="0 0 680 250" width="680" height="250"></svg>
+              <div class="svg-caption" id="failureCaption">Changes Released: 2 | Notice how each change causes a temporary spike, and the baseline failure rate gradually rises (Deterioration).</div>
+            </div>
+          </div>
+
+          <div class="box-example">
+            <span class="box-label">Real-World Example: Banking App Update Deterioration</span>
+            A bank's core UPI transfer module runs flawlessly for 8 months (flat idealized curve). Then management demands adding "Split Bill" and "International QR" features under a tight deadline. Developers rush patches into existing code, accidentally breaking timeout handling during peak hours. The failure rate spikes—not because the server CPU "wore out," but because software architecture deteriorated under poorly managed change.
+          </div>
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint (7 Marks): "Explain Software Characteristics with Hardware vs. Software Failure Curve"</summary>
+            <div class="bp-body">
+              <strong>Mandatory Diagram to Draw:</strong> Draw two side-by-side graphs (Failure Rate vs. Time): (a) Hardware Bathtub Curve labeled <em>Infant Mortality, Useful Life, Wear Out</em>; (b) Software Curve showing <em>Idealized Curve</em> vs. <em>Actual Curve with Change Spikes &amp; Deterioration</em>.<br>
+              <strong>Key Points:</strong> Engineered vs. Manufactured, Deterioration vs. Wear-out, Custom-built vs. Component-based.
+            </div>
+          </details>
+        </article>
+
+        <!-- LESSON 1.3 -->
+        <article class="lesson-card" id="u1-l3" data-unit="u1" data-short="1.3 Software Crisis & Layered Technology">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 1.3 • History &amp; Discipline</span>
+              <h2>The Software Crisis &amp; Software Engineering Processes</h2>
+              <div class="lesson-sub">Why Software Engineering was born and Pressman's Layered Technology</div>
+            </div>
+            <button class="understand-btn" data-lid="u1-l3">○ Mark Understood</button>
+          </div>
+          <p>In the late 1960s, hardware computing power exploded with third-generation mainframes, allowing organizations to attempt massive software systems (airline reservations, defense radars, banking networks). However, programmers still used informal "code-and-fix" habits. Projects ran years behind schedule, blew past budgets by 500%, crashed constantly, and could not be maintained. At the famous <strong>1968 NATO Conference</strong> in Garmisch, Germany, computer scientists coined the term <strong>"Software Crisis"</strong> and proposed <strong>Software Engineering</strong> as the solution.</p>
+          <div class="box-def">
+            <span class="box-label">IEEE Standard Definition of Software Engineering</span>
+            <em>"The application of a systematic, disciplined, quantifiable approach to the development, operation, and maintenance of software; that is, the application of engineering to software."</em> — IEEE Std 610.12
+          </div>
+          <p><strong>Fred Brooks's Famous Insights:</strong> In <em>The Mythical Man-Month</em>, Brooks formulated <strong>Brooks's Law</strong>: <em>"Adding manpower to a late software project makes it later"</em> (because new engineers require training by existing developers and communication channels grow quadratically as <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math>). Later, in <em>No Silver Bullet</em>, he proved that no single tool or AI breakthrough can give a 10× overnight productivity jump because software complexity is <em>essential</em> to the real-world problem.</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Infographic: Pressman's Software Engineering Layers &amp; Process Framework</h3>
+              <span class="lab-tag">Click Any Layer</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 640 210" width="640" height="210">
+                <g style="cursor:pointer" onclick="inspectLayer('tools')"><rect x="120" y="14" width="400" height="38" rx="6" fill="var(--info)"/><text x="320" y="38" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Layer 4: TOOLS (CASE, Git, IDEs, Automated Testing)</text></g>
+                <g style="cursor:pointer" onclick="inspectLayer('methods')"><rect x="100" y="58" width="440" height="38" rx="6" fill="var(--accent)"/><text x="320" y="82" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Layer 3: METHODS (Req. Analysis, Design, Coding, Testing)</text></g>
+                <g style="cursor:pointer" onclick="inspectLayer('process')"><rect x="80" y="102" width="480" height="38" rx="6" fill="var(--primary)"/><text x="320" y="126" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Layer 2: PROCESS (5 Framework Activities + 8 Umbrella Activities)</text></g>
+                <g style="cursor:pointer" onclick="inspectLayer('quality')"><rect x="60" y="146" width="520" height="44" rx="6" fill="#244033"/><text x="320" y="173" fill="#fff" font-size="13.5" font-weight="800" text-anchor="middle">Layer 1 (Bedrock): A QUALITY FOCUS (Total Quality Management)</text></g>
+              </svg>
+              <div class="svg-caption" id="layerDesc">Click any of the 4 layers above to inspect its role in Software Engineering.</div>
+            </div>
+            <p style="font-size:0.88rem;margin-bottom:0;"><strong>Generic Process Framework (5 Activities):</strong> (1) <em>Communication</em> (requirement gathering), (2) <em>Planning</em> (estimation &amp; scheduling), (3) <em>Modeling</em> (analysis &amp; design), (4) <em>Construction</em> (code &amp; testing), (5) <em>Deployment</em> (delivery &amp; feedback). These are supported throughout by <strong>Umbrella Activities</strong>: Risk Management, SQA, Configuration Management (SCM), Technical Reviews, Measurement, and Reusability.</p>
+          </div>
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint: "What is Software Crisis? Explain Software Engineering as a Layered Technology"</summary>
+            <div class="bp-body">
+              <strong>Diagram:</strong> Draw the 4-tier pyramid/stack: Quality Focus (base) → Process → Methods → Tools (top).<br>
+              <strong>Key Points:</strong> Symptoms of Software Crisis (cost/schedule overruns, low quality, unmaintainable code), Brooks's Law, IEEE definition, and brief explanation of all 4 layers + 5 framework activities.
+            </div>
+          </details>
+        </article>
+
+        <!-- LESSON 1.4 -->
+        <article class="lesson-card" id="u1-l4" data-unit="u1" data-short="1.4 SE vs Conventional Engineering & Quality Attributes">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 1.4 • Comparative Perspective &amp; Quality</span>
+              <h2>Conventional Engineering vs. Software Engineering &amp; Quality Attributes</h2>
+              <div class="lesson-sub">How SE compares with Civil/Mechanical Engineering, plus McCall's Quality Factors</div>
+            </div>
+            <button class="understand-btn" data-lid="u1-l4">○ Mark Understood</button>
+          </div>
+          <p><strong>Similarities:</strong> Both disciplines follow a structured lifecycle (requirements → design → construction → testing → maintenance), enforce strict quality standards, manage budgets/schedules, and apply scientific problem-solving to build reliable systems.</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Aspect</th><th>Conventional Engineering (Civil / Mechanical)</th><th>Software Engineering</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Nature of Product</strong></td><td>Tangible physical artifact (bridge, engine)</td><td>Intangible logical construct (code, algorithms)</td></tr>
+                <tr><td><strong>Governing Laws</strong></td><td>Constrained by laws of physics &amp; material strength</td><td>Constrained only by human logic &amp; computational limits</td></tr>
+                <tr><td><strong>Design vs. Production</strong></td><td>Clear separation; manufacturing is high-cost</td><td>Design &amp; coding are intertwined; replication is free</td></tr>
+                <tr><td><strong>Wear &amp; Tear</strong></td><td>Degrades physically over time due to environment</td><td>Never wears out physically; deteriorates via changes</td></tr>
+                <tr><td><strong>Impact of Changes</strong></td><td>Modifying a bridge mid-construction is nearly impossible</td><td>Code is easy to change, creating frequent scope creep</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Software Quality Attributes (McCall's Quality Model)</h3>
+          <p>Jim McCall classified software quality attributes into three perspectives—<strong>Product Operation</strong> (using it), <strong>Product Revision</strong> (changing it), and <strong>Product Transition</strong> (moving it to new environments):</p>
+          <div class="grid-3">
+            <div class="info-tile"><strong>Correctness &amp; Reliability</strong><p><em>Correctness:</em> Meets SRS specs accurately. <em>Reliability:</em> Performs without failure over time (e.g., 99.99% uptime on UPI servers).</p></div>
+            <div class="info-tile"><strong>Efficiency &amp; Integrity</strong><p><em>Efficiency:</em> Minimal CPU, RAM, and battery usage. <em>Integrity:</em> Blocks unauthorized access and cyber attacks.</p></div>
+            <div class="info-tile"><strong>Usability</strong><p>Effort required to learn, operate, and understand the UI (e.g., elderly citizens using an ATM screen easily).</p></div>
+            <div class="info-tile"><strong>Maintainability &amp; Flexibility</strong><p><em>Maintainability:</em> Ease of finding and fixing bugs. <em>Flexibility:</em> Ease of modifying software for new business rules.</p></div>
+            <div class="info-tile"><strong>Testability</strong><p>Effort required to test the program to ensure it performs its intended function (modular, observable code).</p></div>
+            <div class="info-tile"><strong>Portability, Reusability &amp; Interoperability</strong><p>Running across OS/devices (Portability), reusing modules in new apps (Reusability), and exchanging data via APIs (Interoperability).</p></div>
+          </div>
+        </article>
+
+        <!-- LESSON 1.5: DEEP DIVE ON SDLC MODELS -->
+        <article class="lesson-card" id="u1-l5" data-unit="u1" data-short="1.5 SDLC Models Deep-Dive (Waterfall, Prototype, Spiral, Evolutionary, Iterative)">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 1.5 • Core Exam Mastery (CO1)</span>
+              <h2>Software Development Life Cycle (SDLC) Models — Complete Deep-Dive</h2>
+              <div class="lesson-sub">Architecture, real-world analogies, pros/cons, and exact "When to Use vs. When NOT to Use" rules</div>
+            </div>
+            <button class="understand-btn" data-lid="u1-l5">○ Mark Understood</button>
+          </div>
+          <p>An <strong>SDLC Process Model</strong> is a structured roadmap defining <em>which</em> activities are performed, in <em>what sequence</em>, and <em>how</em> changes and risks are handled. Choosing the wrong SDLC model is one of the top reasons software projects fail.</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive SDLC Architecture Explorer (Click a Model &amp; Inspect Its Phases)</h3>
+              <span class="lab-tag">5 Models • Clickable Diagrams</span>
+            </div>
+            <div class="model-tabs" id="sdlcModelTabs">
+              <button class="btn active" data-m="waterfall">1. Waterfall Model</button>
+              <button class="btn" data-m="prototype">2. Prototyping Model</button>
+              <button class="btn" data-m="spiral">3. Spiral Model (Boehm)</button>
+              <button class="btn" data-m="evolutionary">4. Evolutionary (Incremental)</button>
+              <button class="btn" data-m="iterative">5. Iterative Enhancement</button>
+            </div>
+            <div class="svg-box">
+              <svg id="sdlcSvg" viewBox="0 0 680 235" width="680" height="235"></svg>
+              <div class="svg-caption" id="sdlcPhaseTip">Click any phase box or quadrant inside the diagram to inspect its inputs, activities, and deliverables!</div>
+            </div>
+            <div class="result-strip" id="sdlcModelDetail"></div>
+          </div>
+
+          <h3>Exam-Ready Comparison Matrix: When to Use Each SDLC Model</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>SDLC Model</th><th>Requirements Clarity</th><th>Risk Handling</th><th>Customer Involvement</th><th>When to Use (Exam Keywords)</th><th>When NOT to Use</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Waterfall (Classical / Iterative)</strong></td><td>Crystal clear &amp; frozen upfront</td><td>Very Poor (risks found late)</td><td>Only at start (SRS) &amp; end (UAT)</td><td>Small/medium projects with stable, well-understood requirements (e.g., payroll, compiler).</td><td>Unfamiliar domains, evolving requirements, tight deadlines with ambiguous scope.</td></tr>
+                <tr><td><strong>Prototyping</strong></td><td>Unclear, vague, or ambiguous</td><td>Moderate (reduces UI/req risk)</td><td>High during early mock-up reviews</td><td>UI/UX-heavy apps, innovative products where users "don't know what they want until they see it."</td><td>Large backend systems with strict safety/performance specs where throwaway code gets shipped.</td></tr>
+                <tr><td><strong>Spiral Model (Boehm)</strong></td><td>Medium to Low (evolves per loop)</td><td><strong>Excellent</strong> (explicit Risk Quadrant)</td><td>High at end of every spiral loop</td><td>Large, expensive, high-risk, mission-critical systems (aerospace, defense, core banking).</td><td>Small, low-budget projects (risk analysis overhead becomes too expensive).</td></tr>
+                <tr><td><strong>Evolutionary (Incremental)</strong></td><td>Core known; later features evolve</td><td>Good (early core validation)</td><td>High after every working increment</td><td>Products needing early market release of core features while secondary modules follow later.</td><td>Systems that cannot be decomposed into independent working increments.</td></tr>
+                <tr><td><strong>Iterative Enhancement</strong></td><td>Partially known upfront</td><td>Good (progressive refinement)</td><td>Continuous across release cycles</td><td>Complex apps built via a working skeletal version that is repeatedly refined in depth &amp; breadth.</td><td>Simple projects with fixed one-shot specifications.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- INTERACTIVE SDLC DECISION LAB -->
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Lab: "Which SDLC Model Should I Choose?" Scenario &amp; Parameter Lab</h3>
+              <span class="lab-tag">Exam Decision Trainer</span>
+            </div>
+            <p style="font-size:0.86rem;margin-bottom:0.55rem;">Pick a real-world project scenario OR adjust the sliders below to see which SDLC model wins—and the exact justification to write in an exam:</p>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+              <button class="btn sdlc-preset" data-r="9" data-k="2" data-f="2" data-u="4">Scenario A: University Grade Calculator (Fixed Rules)</button>
+              <button class="btn sdlc-preset" data-r="2" data-k="5" data-f="9" data-u="7">Scenario B: Campus Food-Delivery App (Unclear UI)</button>
+              <button class="btn sdlc-preset" data-r="5" data-k="10" data-f="8" data-u="3">Scenario C: ISRO Satellite Navigation (High Risk)</button>
+              <button class="btn sdlc-preset" data-r="7" data-k="4" data-f="7" data-u="10">Scenario D: Startup MVP Needed in 4 Weeks</button>
+            </div>
+            <div class="ctrl-grid">
+              <div class="ctrl"><label>Requirement Stability: <strong id="lblStab">6</strong>/10</label><input type="range" id="rngStab" min="1" max="10" value="6"></div>
+              <div class="ctrl"><label>Technical / Financial Risk: <strong id="lblRisk">5</strong>/10</label><input type="range" id="rngRisk" min="1" max="10" value="5"></div>
+              <div class="ctrl"><label>Need for Early User Feedback: <strong id="lblFeed">6</strong>/10</label><input type="range" id="rngFeed" min="1" max="10" value="6"></div>
+              <div class="ctrl"><label>Urgency of Early Core Delivery: <strong id="lblUrg">5</strong>/10</label><input type="range" id="rngUrg" min="1" max="10" value="5"></div>
+            </div>
+            <div class="result-strip" id="sdlcDecisionOut"></div>
+          </div>
+
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint (10 Marks): "Compare Waterfall, Prototyping, Spiral, and Evolutionary SDLC Models"</summary>
+            <div class="bp-body">
+              <strong>How to Score 10/10:</strong> (1) Briefly define SDLC; (2) Draw neat mini-diagrams for Waterfall (staircase) and Boehm's Spiral (4 quadrants); (3) Present the 6-column Comparison Table above; (4) End with concrete real-world examples showing <em>when</em> each model is selected.
+            </div>
+          </details>
+        </article>
+
+        <div class="unit-nav-foot">
+          <span style="font-size:0.84rem;color:var(--muted);">End of Unit I (CO1)</span>
+          <button class="btn btn-primary" onclick="selectUnit('u2')">Continue to Unit II: Requirement Engineering &amp; Design →</button>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           UNIT II: REQUIREMENT ENGINEERING & SYSTEM DESIGN (CO2)
+           ================================================================== -->
+      <section class="unit-section" id="sec-u2" data-title="Unit II: Requirement Engineering & System Design" data-co="CO2 • ~22 min read">
+        <div class="unit-hero">
+          <div class="hero-badges"><span class="hero-badge">UNIT II</span><span class="hero-badge">Course Outcome: CO2</span><span class="hero-badge">Pressman Ch. 5, 8–11 &amp; Rajib Mall Ch. 4–6</span></div>
+          <h1>Requirement Engineering, System Modeling &amp; Software Design</h1>
+          <p>Learn how to discover what users truly need, verify project feasibility, model data and processes with DFDs, ERDs, and Decision Tables, write an IEEE 830 SRS, and architect modular software.</p>
+        </div>
+
+        <!-- LESSON 2.1 -->
+        <article class="lesson-card" id="u2-l1" data-unit="u2" data-short="2.1 Requirement Engineering Process (7 Tasks)">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 2.1 • Requirement Engineering</span>
+              <h2>The 7 Tasks of Requirement Engineering &amp; Functional vs. Non-Functional</h2>
+              <div class="lesson-sub">Bridging the gap between vague customer wishes and precise engineering specifications</div>
+            </div>
+            <button class="understand-btn" data-lid="u2-l1">○ Mark Understood</button>
+          </div>
+          <p>The hardest single part of building a software system is deciding precisely <em>what</em> to build. <strong>Requirement Engineering (RE)</strong> provides the systematic mechanism to understand what the customer wants, analyze need, assess feasibility, negotiate a reasonable solution, specify it unambiguously, validate it, and manage changes.</p>
+          <ol>
+            <li><strong>Inception:</strong> Establishing basic understanding of the problem, stakeholders, and desired business benefit.</li>
+            <li><strong>Elicitation:</strong> Asking customers and end-users what the system must accomplish (the hardest step due to <em>problems of scope, understanding, and volatility</em>).</li>
+            <li><strong>Elaboration:</strong> Refining elicited information into technical analysis models (Use Cases, DFDs, ERDs).</li>
+            <li><strong>Negotiation:</strong> Resolving conflicting stakeholder demands by prioritizing requirements (e.g., <strong>MoSCoW</strong>: Must-have, Should-have, Could-have, Won't-have) and balancing cost/schedule.</li>
+            <li><strong>Specification:</strong> Producing the formal written <strong>Software Requirements Specification (SRS)</strong> document.</li>
+            <li><strong>Validation:</strong> Reviewing the SRS to verify clarity, completeness, consistency, and testability before design begins.</li>
+            <li><strong>Requirements Management:</strong> Tracking and controlling requirement changes throughout the project using a <strong>Requirement Traceability Matrix (RTM)</strong>.</li>
+          </ol>
+          <div class="grid-2">
+            <div class="box-def" style="margin:0;">
+              <span class="box-label">Functional Requirements (What it does)</span>
+              Describe specific services, inputs, processing, and outputs.<br>
+              <em>Example (ATM):</em> "The system shall dispense cash in multiples of ₹500 when the entered PIN matches the card record and account balance &ge; requested amount."
+            </div>
+            <div class="box-example" style="margin:0;">
+              <span class="box-label">Non-Functional Requirements (How well it works)</span>
+              Constrain quality attributes (FURPS+: Usability, Reliability, Performance, Supportability, Security).<br>
+              <em>Example (ATM):</em> "The ATM shall validate PIN and respond within 2.5 seconds under 99.9% uptime with AES-256 encryption."
+            </div>
+          </div>
+        </article>
+
+        <!-- LESSON 2.2 -->
+        <article class="lesson-card" id="u2-l2" data-unit="u2" data-short="2.2 Elicitation Techniques & TELOS Feasibility Study">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 2.2 • Discovery &amp; Viability</span>
+              <h2>Requirement Elicitation Techniques &amp; TELOS Feasibility Study</h2>
+              <div class="lesson-sub">Collaborative gathering methods and deciding whether a project is worth building</div>
+            </div>
+            <button class="understand-btn" data-lid="u2-l2">○ Mark Understood</button>
+          </div>
+          <p><strong>Key Elicitation Techniques:</strong> (1) <em>Structured &amp; Unstructured Interviews</em>, (2) <em>Brainstorming Sessions</em>, (3) <em>FAST / JAD (Joint Application Development)</em>—facilitated workshops where customers and developers jointly write requirements together, (4) <em>QFD (Quality Function Deployment)</em>—categorizing requirements into Normal, Expected, and Exciting requirements, (5) <em>Use-Case Scenarios</em> (Actor + Goal + Main/Alternate Flows), and (6) <em>Throwaway Prototyping</em>.</p>
+          <h3>TELOS Feasibility Study Framework</h3>
+          <p>Before committing full budget, engineers conduct a <strong>Feasibility Study</strong> across 5 dimensions (remember the acronym <strong>TELOS</strong>):</p>
+          <div class="grid-3">
+            <div class="info-tile"><strong>T — Technical Feasibility</strong><p>Do we have the required tech stack, APIs, hardware capacity, and skilled engineers to build it?</p></div>
+            <div class="info-tile"><strong>E — Economic Feasibility</strong><p>Cost-Benefit Analysis: Will ROI, Net Present Value (NPV), and Payback Period justify development cost?</p></div>
+            <div class="info-tile"><strong>L — Legal Feasibility</strong><p>Does the system comply with data privacy laws (DPDP/GDPR), software licenses, and regulations?</p></div>
+            <div class="info-tile"><strong>O — Operational Feasibility</strong><p>Will end-users actually adopt and operate the system smoothly within existing workflows?</p></div>
+            <div class="info-tile"><strong>S — Schedule Feasibility</strong><p>Can the project be delivered before the mandatory business/academic deadline?</p></div>
+            <div class="info-tile"><strong>Campus Canteen Example</strong><p>Economically feasible (saves 20 mins/student daily) &amp; Technically feasible (UPI API + React/Python), provided Wi-Fi works in the canteen (Operational).</p></div>
+          </div>
+        </article>
+
+        <!-- LESSON 2.3: DFD & ERD -->
+        <article class="lesson-card" id="u2-l3" data-unit="u2" data-short="2.3 Information Modeling: DFD & ERD">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 2.3 • Process &amp; Data Modeling</span>
+              <h2>Data Flow Diagrams (DFD) &amp; Entity-Relationship Diagrams (ERD)</h2>
+              <div class="lesson-sub">Visualizing how data moves through processes and how entities relate in storage</div>
+            </div>
+            <button class="understand-btn" data-lid="u2-l3">○ Mark Understood</button>
+          </div>
+          <p>A <strong>Data Flow Diagram (DFD)</strong> models the <em>flow of data</em> (not control flow or loops!) through an information system using 4 standard Yourdon/DeMarco symbols: (1) <strong>External Entity</strong> (Rectangle — source/sink outside system boundary), (2) <strong>Process</strong> (Circle/Bubble — transforms input data into output data), (3) <strong>Data Store</strong> (Open-ended rectangle — repository at rest), and (4) <strong>Data Flow</strong> (Directed arrow — data in motion).</p>
+          <div class="box-warn">
+            <span class="box-label">Critical DFD Rules for Written Exams (Avoid Losing Marks!)</span>
+            1. <strong>DFD Balancing:</strong> External data flows entering/leaving a Level 1 DFD must strictly match the Level 0 Context Diagram.<br>
+            2. <strong>No Direct Entity-to-Entity or DataStore-to-DataStore Flows:</strong> Data must always pass through a <em>Process</em> bubble.<br>
+            3. <strong>No "Black Holes" or "Miracles":</strong> Every process must have at least one input flow and one output flow.
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Infographic: DFD Level 0 (Context) &amp; Level 1 Drill-Down</h3>
+              <span class="lab-tag">Click to Explode Level 0 → Level 1</span>
+            </div>
+            <div style="display:flex;gap:0.5rem;margin-bottom:0.55rem;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnDfdL0">Level 0: Context Diagram</button>
+              <button class="btn" id="btnDfdL1">Level 1: Decomposed DFD (Online Food Order)</button>
+            </div>
+            <div class="svg-box">
+              <svg id="dfdVisual" viewBox="0 0 680 230" width="680" height="230"></svg>
+              <div class="svg-caption" id="dfdNote">Click any External Entity, Process Bubble, or Data Store in the diagram to inspect its data flows.</div>
+            </div>
+          </div>
+
+          <h3>Entity-Relationship Diagrams (ERD)</h3>
+          <p>While a DFD models <em>functions/processes</em>, an <strong>ERD</strong> models <em>stored data objects and their relationships</em>: <strong>Entities</strong> (rectangles, e.g., <code>Student</code>, <code>Course</code>), <strong>Attributes</strong> (ovals: Key <u>RollNo</u>, Composite <em>Name</em>, Multivalued <em>PhoneNumbers</em>, Derived <em>Age</em>), and <strong>Relationships</strong> (diamonds, e.g., <code>Enrolls_In</code>) with <strong>Cardinality Ratios</strong> (<code>1:1</code>, <code>1:N</code>, <code>M:N</code>).</p>
+          <div class="svg-box">
+            <svg viewBox="0 0 640 120" width="640" height="120">
+              <rect x="30" y="38" width="120" height="44" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/><text x="90" y="65" fill="var(--ink)" font-size="13" font-weight="700" text-anchor="middle">STUDENT</text>
+              <line x1="150" y1="60" x2="245" y2="60" stroke="currentColor" stroke-width="2"/><text x="195" y="52" fill="var(--accent)" font-size="12" font-weight="800" text-anchor="middle">M</text>
+              <polygon points="320,25 395,60 320,95 245,60" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="320" y="64" fill="var(--ink)" font-size="12" font-weight="700" text-anchor="middle">Enrolls_In</text>
+              <line x1="395" y1="60" x2="490" y2="60" stroke="currentColor" stroke-width="2"/><text x="442" y="52" fill="var(--accent)" font-size="12" font-weight="800" text-anchor="middle">N</text>
+              <rect x="490" y="38" width="120" height="44" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/><text x="550" y="65" fill="var(--ink)" font-size="13" font-weight="700" text-anchor="middle">COURSE</text>
+            </svg>
+            <div class="svg-caption">Many-to-Many (M:N) Relationship: One Student enrolls in many Courses, and each Course has many Students.</div>
+          </div>
+        </article>
+
+        <!-- LESSON 2.4: DECISION TABLES -->
+        <article class="lesson-card" id="u2-l4" data-unit="u2" data-short="2.4 Decision Tables & Decision Trees">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 2.4 • Structured Logic Modeling</span>
+              <h2>Decision Tables &amp; Decision Trees</h2>
+              <div class="lesson-sub">Eliminating ambiguity when complex business rules depend on multiple conditions</div>
+            </div>
+            <button class="understand-btn" data-lid="u2-l4">○ Mark Understood</button>
+          </div>
+          <p>When a requirement contains nested <code>if-else</code> business rules, plain English paragraphs easily miss edge cases. A <strong>Decision Table</strong> arranges all condition combinations into <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow></math> rule columns across 4 quadrants: <strong>Condition Stub</strong> (top-left), <strong>Condition Entries</strong> (top-right: <code>Y</code>/<code>N</code>), <strong>Action Stub</strong> (bottom-left), and <strong>Action Entries</strong> (bottom-right: <code>X</code> = execute, <code>-</code> = skip). A <strong>Decision Tree</strong> represents the same logic graphically as left-to-right branches.</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Decision Table Simulator: E-Commerce Checkout Discount &amp; Shipping</h3>
+              <span class="lab-tag">Toggle Conditions Live</span>
+            </div>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+              <label class="btn" style="cursor:pointer;"><input type="checkbox" id="dtC1" checked> C1: Prime / Gold Member?</label>
+              <label class="btn" style="cursor:pointer;"><input type="checkbox" id="dtC2" checked> C2: Order Total &ge; ₹500?</label>
+              <label class="btn" style="cursor:pointer;"><input type="checkbox" id="dtC3"> C3: Valid Promo Coupon?</label>
+            </div>
+            <div class="tbl-wrap" id="dtContainer"></div>
+            <div class="result-strip" id="dtOutcome"></div>
+          </div>
+        </article>
+
+        <!-- LESSON 2.5: SRS DOCUMENT & IEEE 830 -->
+        <article class="lesson-card" id="u2-l5" data-unit="u2" data-short="2.5 SRS Document & IEEE 830 Standard">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 2.5 • Specification Standard</span>
+              <h2>Software Requirements Specification (SRS) &amp; IEEE 830 Standard</h2>
+              <div class="lesson-sub">The binding technical contract between customer and development team</div>
+            </div>
+            <button class="understand-btn" data-lid="u2-l5">○ Mark Understood</button>
+          </div>
+          <p>An <strong>SRS</strong> is a complete, formal description of the external behavior of the software to be developed. According to <strong>IEEE Std 830-1998</strong> (and ISO/IEC/IEEE 29148), a high-quality SRS must possess <strong>8 characteristics</strong>: <em>Correct, Unambiguous, Complete, Consistent, Ranked for importance/stability, Verifiable, Modifiable,</em> and <em>Traceable</em>.</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive IEEE 830 SRS Structure Explorer (With "Smart Campus Canteen" Sample)</h3>
+              <span class="lab-tag">Click Sections</span>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.7rem;" id="srsBtns">
+              <button class="btn active" data-s="1">Section 1: Introduction</button>
+              <button class="btn" data-s="2">Section 2: Overall Description</button>
+              <button class="btn" data-s="3">Section 3: Specific Requirements</button>
+              <button class="btn" data-s="4">Appendices &amp; Index</button>
+            </div>
+            <div class="result-strip" id="srsDetailBox"></div>
+          </div>
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint (7–10 Marks): "Explain IEEE 830 SRS Structure &amp; Characteristics of a Good SRS"</summary>
+            <div class="bp-body">
+              <strong>Structure to Memorize:</strong> 1. Introduction (Purpose, Scope, Definitions, References, Overview) → 2. Overall Description (Product Perspective, Functions, User Characteristics, Constraints, Assumptions) → 3. Specific Requirements (External Interfaces, Functional Requirements, Performance, Logical DB, Design Constraints, Software System Attributes).
+            </div>
+          </details>
+        </article>
+
+        <!-- LESSON 2.6: SOFTWARE DESIGN, COHESION, COUPLING & ARCHITECTURE -->
+        <article class="lesson-card" id="u2-l6" data-unit="u2" data-short="2.6 Software Design: Cohesion, Coupling, Architecture & UI">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 2.6 • System &amp; Component Design</span>
+              <h2>Software Design: Modularity, Cohesion, Coupling, Architecture &amp; UI/WebApp Design</h2>
+              <div class="lesson-sub">Translating requirements into a clean, maintainable technical blueprint</div>
+            </div>
+            <button class="understand-btn" data-lid="u2-l6">○ Mark Understood</button>
+          </div>
+          <p><strong>Design Principles:</strong> <em>Abstraction</em> (hiding lower-level implementation details), <em>Stepwise Refinement</em> (top-down decomposition), <em>Modularity</em> (dividing software into independently named modules), and <em>Information Hiding</em> (Parnas's principle: hiding volatile design decisions behind clean interfaces).</p>
+          <p><strong>Functional Independence</strong> is achieved by maximizing <strong>Cohesion</strong> (how tightly related elements <em>inside</em> one module are) and minimizing <strong>Coupling</strong> (how dependent <em>different</em> modules are on each other).</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Cohesion &amp; Coupling Spectrum Explorer</h3>
+              <span class="lab-tag">Slide to Inspect Code Examples</span>
+            </div>
+            <div class="ctrl-grid">
+              <div class="ctrl">
+                <label>Cohesion (1 = Worst → 7 = Best): <strong id="u2CohName">7. Functional</strong></label>
+                <input type="range" id="u2CohSl" min="1" max="7" value="7">
+              </div>
+              <div class="ctrl">
+                <label>Coupling (1 = Best → 5 = Worst): <strong id="u2CoupName">1. Data Coupling</strong></label>
+                <input type="range" id="u2CoupSl" min="1" max="5" value="1">
+              </div>
+            </div>
+            <div class="result-strip" id="u2ModOut"></div>
+          </div>
+
+          <h3>Architectural Styles, Component, UI &amp; WebApp Design</h3>
+          <ul>
+            <li><strong>Architectural Styles:</strong> <em>Layered Architecture</em> (Presentation → Business Logic → Data Access), <em>Client-Server</em>, <em>Pipe-and-Filter</em> (data streams through sequential filters, e.g., Unix pipelines/compilers), <em>MVC (Model-View-Controller)</em>, and <em>Data-Centered (Repository)</em>.</li>
+            <li><strong>Component-Level Design:</strong> Follows <strong>SOLID</strong> principles (Single Responsibility, Open-Closed, Liskov Substitution, Interface Segregation, Dependency Inversion) and Program Design Language (PDL).</li>
+            <li><strong>User Interface (UI) Design — Theo Mandel's 3 Golden Rules:</strong> (1) <em>Place the user in control</em> (allow undo, customizable shortcuts), (2) <em>Reduce the user's memory load</em> (meaningful defaults, recognition over recall), (3) <em>Make the interface consistent</em> across all screens.</li>
+            <li><strong>WebApp Design Pyramid:</strong> Content Design → Aesthetic Design → Architectural Design → Navigation Design → Component-Level Design.</li>
+          </ul>
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint: "Define Cohesion &amp; Coupling. Explain All Types from Best to Worst"</summary>
+            <div class="bp-body">
+              <strong>Memory Trick (Cohesion Worst → Best):</strong> <em>"Can Lazy Turtles Play Chess Silently Forever?"</em> → Coincidental, Logical, Temporal, Procedural, Communicational, Sequential, <strong>Functional</strong>.<br>
+              <strong>Memory Trick (Coupling Best → Worst):</strong> <em>"Do Students Care About Content?"</em> → <strong>Data</strong>, Stamp, Control, Common, Content.
+            </div>
+          </details>
+        </article>
+
+        <div class="unit-nav-foot">
+          <button class="btn" onclick="selectUnit('u1')">← Back to Unit I</button>
+          <button class="btn btn-primary" onclick="selectUnit('u3')">Continue to Unit III: Quality &amp; SQA Frameworks →</button>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           UNIT III: QUALITY CONCEPTS, REVIEWS & QUALITY FRAMEWORKS (CO3)
+           ================================================================== -->
+      <section class="unit-section" id="sec-u3" data-title="Unit III: Quality, Reviews & SQA Frameworks" data-co="CO3 • ~16 min read">
+        <div class="unit-hero">
+          <div class="hero-badges"><span class="hero-badge">UNIT III</span><span class="hero-badge">Course Outcome: CO3</span><span class="hero-badge">Pressman Ch. 14–16 &amp; Rajib Mall Ch. 11</span></div>
+          <h1>Software Quality Concepts, Reviews, SQA &amp; Quality Frameworks</h1>
+          <p>Understand the economics of defect prevention, Formal Technical Reviews, Verification vs. Validation, IEEE 730 SQA Plans, ISO 9001, SEI-CMM, and People CMM.</p>
+        </div>
+
+        <!-- LESSON 3.1 -->
+        <article class="lesson-card" id="u3-l1" data-unit="u3" data-short="3.1 Quality Concepts & Cost of Quality">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 3.1 • Economics of Quality</span>
+              <h2>Quality Concepts, Garvin's Dimensions &amp; Cost of Quality (1:10:100 Rule)</h2>
+              <div class="lesson-sub">Why finding a bug during requirements costs ₹100 while fixing it after release costs ₹10,000</div>
+            </div>
+            <button class="understand-btn" data-lid="u3-l1">○ Mark Understood</button>
+          </div>
+          <p><strong>Quality of Design</strong> refers to the characteristics designers specify for an item (grade of materials, tolerances, features), whereas <strong>Quality of Conformance</strong> is the degree to which the implemented product follows the design specifications. David Garvin defined <strong>8 Quality Dimensions</strong>: <em>Performance, Features, Reliability, Conformance, Durability, Serviceability, Aesthetics,</em> and <em>Perceived Quality</em>.</p>
+          <div class="grid-4">
+            <div class="info-tile"><strong>1. Prevention Costs</strong><p>Quality planning, FTRs, staff training, standard processes (cheapest investment).</p></div>
+            <div class="info-tile"><strong>2. Appraisal Costs</strong><p>Inspections, testing, calibration, and quality audits during development.</p></div>
+            <div class="info-tile"><strong>3. Internal Failure</strong><p>Rework, debugging, and re-testing defects caught <em>before</em> shipping to client.</p></div>
+            <div class="info-tile"><strong>4. External Failure</strong><p>Customer support, emergency patches, lawsuits, and lost reputation <em>after</em> release.</p></div>
+          </div>
+          <div class="box-example">
+            <span class="box-label">Real-World Example: The 1 : 10 : 100 Defect Amplification Rule</span>
+            If a missing tax rule is spotted during an SRS review (Prevention), editing one sentence takes 10 minutes (<strong>1× cost</strong>). If missed until coding/testing, developers rewrite modules and re-run test suites (<strong>10× cost</strong>). If it ships to 1 million users on tax filing day, emergency hotfixes, refunds, and SLA penalties explode to <strong>100× cost</strong>!
+          </div>
+        </article>
+
+        <!-- LESSON 3.2 -->
+        <article class="lesson-card" id="u3-l2" data-unit="u3" data-short="3.2 Review Techniques & Formal Technical Reviews (FTR)">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 3.2 • Defect Removal Filters</span>
+              <h2>Review Techniques: Walkthroughs vs. Formal Technical Reviews (FTR)</h2>
+              <div class="lesson-sub">How peer reviews catch 60–80% of defects before a single line of code is executed</div>
+            </div>
+            <button class="understand-btn" data-lid="u3-l2">○ Mark Understood</button>
+          </div>
+          <p>A <strong>Formal Technical Review (FTR)</strong> (such as a <em>Fagan Inspection</em>) is a structured SQA activity performed by software engineers to uncover errors in function, logic, or implementation in any work product (SRS, design diagram, or source code) and verify compliance with standards.</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Attribute</th><th>Informal Review</th><th>Walkthrough</th><th>Formal Technical Review / Inspection</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Led By</strong></td><td>Peer / Pair partner</td><td>Author of the artifact</td><td>Trained <strong>Moderator</strong> (not the author)</td></tr>
+                <tr><td><strong>Preparation</strong></td><td>None</td><td>Minimal</td><td>Mandatory pre-meeting checklist review</td></tr>
+                <tr><td><strong>Roles</strong></td><td>Informal</td><td>Author + Peers</td><td>Moderator, Author, Reader, Recorder, Inspectors</td></tr>
+                <tr><td><strong>Output</strong></td><td>Verbal suggestions</td><td>Informal notes</td><td>Formal Inspection Report + Sign-off decision</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Golden Rules of an FTR (Pressman):</strong> (1) Review the <em>product</em>, never the <em>producer</em>; (2) Set an agenda and maintain it; (3) Limit debate and rebuttal; (4) Enunciate problem areas, but don't attempt to solve every problem in the meeting; (5) Take written notes (Recorder); (6) Limit participants (3–5 people) and duration (&le;2 hours); (7) Develop a checklist for each work product.</p>
+        </article>
+
+        <!-- LESSON 3.3 -->
+        <article class="lesson-card" id="u3-l3" data-unit="u3" data-short="3.3 SQA, Verification vs Validation & Reliability">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 3.3 • Assurance &amp; Reliability</span>
+              <h2>Software Quality Assurance (SQA), Verification vs. Validation &amp; SQA Plans</h2>
+              <div class="lesson-sub">Boehm's V&amp;V distinction, Statistical SQA, and IEEE 730 SQA Plan</div>
+            </div>
+            <button class="understand-btn" data-lid="u3-l3">○ Mark Understood</button>
+          </div>
+          <div class="grid-2">
+            <div class="box-def" style="margin:0;">
+              <span class="box-label">Verification (Static — No Code Execution)</span>
+              <strong>"Are we building the product right?"</strong><br>
+              Checks whether work products conform to previous phase specifications using reviews, inspections, and walkthroughs.
+            </div>
+            <div class="box-example" style="margin:0;">
+              <span class="box-label">Validation (Dynamic — Executes Code)</span>
+              <strong>"Are we building the right product?"</strong><br>
+              Evaluates the actual running software against real user expectations via Unit, Integration, System, and Acceptance testing.
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive V&amp;V Classifier &amp; Software Reliability Calculator</h3>
+              <span class="lab-tag">Test Your Intuition</span>
+            </div>
+            <div id="u3VvGrid" style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:0.85rem;"></div>
+            <div class="result-strip" id="u3VvScore" style="margin-bottom:0.85rem;"></div>
+            <div class="ctrl-grid">
+              <div class="ctrl"><label>MTTF (Mean Time To Failure, hrs)</label><input type="number" id="u3Mttf" value="495" min="1"></div>
+              <div class="ctrl"><label>MTTR (Mean Time To Repair, hrs)</label><input type="number" id="u3Mttr" value="5" min="0.1" step="0.5"></div>
+            </div>
+            <div class="result-strip" id="u3RelOut"></div>
+          </div>
+          <p><strong>IEEE 730 SQA Plan Sections:</strong> (1) Purpose, (2) Reference Documents, (3) Management (SQA org &amp; independence), (4) Documentation (SRS, SDD, Test Plan), (5) Standards, Practices &amp; Metrics, (6) Reviews &amp; Audits, (7) Test &amp; Problem Reporting, (8) Tools &amp; Supplier Control.</p>
+        </article>
+
+        <!-- LESSON 3.4 -->
+        <article class="lesson-card" id="u3-l4" data-unit="u3" data-short="3.4 ISO 9001, SEI-CMM & People CMM">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 3.4 • International Quality Standards</span>
+              <h2>Software Quality Frameworks: ISO 9000, SEI-CMM &amp; People CMM</h2>
+              <div class="lesson-sub">Process certification vs. 5-level organizational &amp; workforce maturity</div>
+            </div>
+            <button class="understand-btn" data-lid="u3-l4">○ Mark Understood</button>
+          </div>
+          <p><strong>ISO 9001 (and ISO 9000-3 guidelines for software):</strong> An international quality management standard built on the <strong>PDCA Cycle (Plan → Do → Check → Act)</strong>. It requires an organization to <em>"Say what you do, do what you say, and prove it through audits."</em> Certification is binary (Pass/Fail) and ensures a baseline quality system, though it does not guarantee zero-defect software by itself.</p>
+          <p><strong>SEI Capability Maturity Model (CMM / CMMI):</strong> Developed by Carnegie Mellon's Software Engineering Institute, CMM evaluates how mature an organization's software processes are across <strong>5 progressive levels</strong>:</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive SEI-CMM &amp; People CMM (P-CMM) 5-Level Staircase</h3>
+              <span class="lab-tag">Click Any Maturity Level</span>
+            </div>
+            <div class="cmm-stairs" id="u3CmmStairs">
+              <div class="cmm-bar active" data-l="1" style="height:64px;"><strong>Level 1</strong><span>Initial</span></div>
+              <div class="cmm-bar" data-l="2" style="height:86px;"><strong>Level 2</strong><span>Repeatable</span></div>
+              <div class="cmm-bar" data-l="3" style="height:108px;"><strong>Level 3</strong><span>Defined</span></div>
+              <div class="cmm-bar" data-l="4" style="height:132px;"><strong>Level 4</strong><span>Managed</span></div>
+              <div class="cmm-bar" data-l="5" style="height:155px;"><strong>Level 5</strong><span>Optimizing</span></div>
+            </div>
+            <div class="result-strip" id="u3CmmDetail"></div>
+          </div>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Comparison Dimension</th><th>ISO 9001</th><th>SEI-CMM / CMMI</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Origin &amp; Scope</strong></td><td>ISO (Geneva); generic across all industries</td><td>SEI (Carnegie Mellon); tailored for software/systems</td></tr>
+                <tr><td><strong>Assessment Outcome</strong></td><td>Binary Pass/Fail Certification</td><td>5 Progressive Maturity Levels (Level 1 to Level 5)</td></tr>
+                <tr><td><strong>Primary Focus</strong></td><td>Minimum acceptable quality system &amp; documentation</td><td>Continuous process improvement roadmap</td></tr>
+                <tr><td><strong>Workforce Extension</strong></td><td>General training clause</td><td>Dedicated <strong>People CMM (P-CMM)</strong> framework</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint (10 Marks): "Explain SEI-CMM Levels and Compare ISO 9001 with SEI-CMM"</summary>
+            <div class="bp-body">
+              <strong>Diagram:</strong> Draw the 5-step CMM Staircase (Initial → Repeatable → Defined → Managed → Optimizing) and write 2 Key Process Areas (KPAs) beside each step, followed by the 4-row ISO vs. CMM comparison table.
+            </div>
+          </details>
+        </article>
+
+        <div class="unit-nav-foot">
+          <button class="btn" onclick="selectUnit('u2')">← Back to Unit II</button>
+          <button class="btn btn-primary" onclick="selectUnit('u4')">Continue to Unit IV: Testing, Verification &amp; Metrics →</button>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           UNIT IV: TESTING, VERIFICATION, SCM & PRODUCT METRICS (CO4)
+           ================================================================== -->
+      <section class="unit-section" id="sec-u4" data-title="Unit IV: Testing, Verification, SCM & Metrics" data-co="CO4 • ~24 min read">
+        <div class="unit-hero">
+          <div class="hero-badges"><span class="hero-badge">UNIT IV</span><span class="hero-badge">Course Outcome: CO4</span><span class="hero-badge">Pressman Ch. 17–20, 22 &amp; Rajib Mall Ch. 10</span></div>
+          <h1>Software Testing, Verification, SCM &amp; Product Metrics</h1>
+          <p>Master the V-Model testing roadmap, Top-Down vs. Bottom-Up integration with Stubs &amp; Drivers, White-Box Cyclomatic Complexity, Black-Box BVA &amp; ECP, OO/WebApp testing, SCM, and Function Points.</p>
+        </div>
+
+        <!-- LESSON 4.1 -->
+        <article class="lesson-card" id="u4-l1" data-unit="u4" data-short="4.1 Testing Objectives & V-Model Roadmap">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 4.1 • Testing Philosophy</span>
+              <h2>Testing Objectives, Principles &amp; The V-Model Roadmap</h2>
+              <div class="lesson-sub">Why a successful test is one that uncovers an undiscovered error</div>
+            </div>
+            <button class="understand-btn" data-lid="u4-l1">○ Mark Understood</button>
+          </div>
+          <p><strong>Glenford Myers's Core Principle:</strong> <em>"Testing is the process of executing a program with the intent of finding an error."</em> A good test case has a high probability of finding a yet-undiscovered bug. <strong>Edsger Dijkstra's Famous Axiom:</strong> <em>"Program testing can be used to show the presence of bugs, but never to show their absence."</em></p>
+          <p><strong>Key Testing Principles:</strong> (1) All tests should be traceable to customer requirements; (2) Tests should be planned long before testing begins; (3) The <strong>Pareto Principle</strong> applies (~80% of errors come from ~20% of modules); (4) Begin "in the small" (Unit) and progress "in the large" (System); (5) Exhaustive testing is impossible; (6) <strong>Pesticide Paradox:</strong> repeating the exact same test cases eventually stops finding new bugs—test suites must evolve.</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive V-Model Infographic: Linking SDLC Phases to Testing Levels</h3>
+              <span class="lab-tag">Click Any Testing Level</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 660 220" width="660" height="220">
+                <line x1="80" y1="30" x2="330" y2="195" stroke="var(--primary)" stroke-width="3"/>
+                <line x1="330" y1="195" x2="580" y2="30" stroke="var(--accent)" stroke-width="3"/>
+                <line x1="150" y1="42" x2="510" y2="42" stroke="currentColor" stroke-dasharray="4,4" opacity="0.5"/>
+                <line x1="200" y1="92" x2="460" y2="92" stroke="currentColor" stroke-dasharray="4,4" opacity="0.5"/>
+                <line x1="250" y1="142" x2="410" y2="142" stroke="currentColor" stroke-dasharray="4,4" opacity="0.5"/>
+                <g style="cursor:pointer" onclick="inspectV('acc')"><rect x="20" y="24" width="145" height="32" rx="5" fill="var(--primary)"/><text x="92" y="44" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Requirements (SRS)</text><rect x="495" y="24" width="145" height="32" rx="5" fill="var(--accent)"/><text x="567" y="44" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Acceptance Testing</text></g>
+                <g style="cursor:pointer" onclick="inspectV('sys')"><rect x="65" y="76" width="145" height="32" rx="5" fill="var(--primary)"/><text x="137" y="96" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">System Architecture</text><rect x="450" y="76" width="145" height="32" rx="5" fill="var(--accent)"/><text x="522" y="96" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">System Testing</text></g>
+                <g style="cursor:pointer" onclick="inspectV('int')"><rect x="115" y="128" width="145" height="32" rx="5" fill="var(--primary)"/><text x="187" y="148" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Component Design</text><rect x="400" y="128" width="145" height="32" rx="5" fill="var(--accent)"/><text x="472" y="148" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Integration Testing</text></g>
+                <g style="cursor:pointer" onclick="inspectV('unit')"><rect x="260" y="178" width="140" height="32" rx="5" fill="#244033"/><text x="330" y="198" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Code → Unit Testing</text></g>
+              </svg>
+              <div class="svg-caption" id="vModelCaption">Click any horizontal level of the V-Model to see how verification on the left validates against testing on the right.</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- LESSON 4.2 -->
+        <article class="lesson-card" id="u4-l2" data-unit="u4" data-short="4.2 Integration Strategies: Top-Down, Bottom-Up, Drivers & Stubs">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 4.2 • Levels &amp; Integration</span>
+              <h2>Unit, Integration, Regression, Performance &amp; Acceptance Testing</h2>
+              <div class="lesson-sub">How modules are assembled incrementally using Test Drivers and Test Stubs</div>
+            </div>
+            <button class="understand-btn" data-lid="u4-l2">○ Mark Understood</button>
+          </div>
+          <ul>
+            <li><strong>Unit Testing:</strong> Verifies individual functions/modules in isolation. Because a module rarely runs standalone, we build a <strong>Test Driver</strong> (a dummy main program that passes test inputs to the module) and <strong>Test Stubs</strong> (dummy subprograms that simulate lower modules called by the unit under test).</li>
+            <li><strong>Integration Testing:</strong> Avoid <em>Big-Bang Integration</em> (connecting everything at once causes chaotic debugging). Instead use <strong>Top-Down Integration</strong> (starts at main control module, uses <em>Stubs</em>), <strong>Bottom-Up Integration</strong> (starts at leaf worker modules, uses <em>Drivers</em>), or <strong>Sandwich/Hybrid Integration</strong>.</li>
+            <li><strong>Regression Testing:</strong> Re-executing a subset of existing tests whenever code is modified to ensure bug fixes did not break previously working features.</li>
+            <li><strong>System &amp; Performance Testing:</strong> <em>Recovery Testing</em> (forcing crashes to verify failover), <em>Security Testing</em>, <em>Stress Testing</em> (abnormal peak loads), and <em>Performance Testing</em> (response time &amp; throughput).</li>
+            <li><strong>Acceptance Testing:</strong> <strong>Alpha Testing</strong> is performed by end-users at the <em>developer's controlled site</em>; <strong>Beta Testing</strong> is performed by real customers in their <em>own live environment</em> without developers present.</li>
+          </ul>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Integration Testing Simulator: Top-Down (Stubs) vs. Bottom-Up (Drivers)</h3>
+              <span class="lab-tag">Step-by-Step Tree</span>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;align-items:center;">
+              <select id="u4IntMode" style="padding:0.42rem 0.65rem;border-radius:6px;border:1px solid var(--border-strong);background:var(--card);color:var(--ink);">
+                <option value="td">Top-Down Integration (Uses Test Stubs)</option>
+                <option value="bu">Bottom-Up Integration (Uses Test Drivers)</option>
+              </select>
+              <button class="btn" id="u4IntPrev">← Prev</button>
+              <button class="btn btn-primary" id="u4IntNext">Next Step →</button>
+              <span class="sh-pill" id="u4IntStepLbl">Step 1 of 4</span>
+            </div>
+            <div class="svg-box">
+              <svg id="u4IntSvg" viewBox="0 0 620 215" width="620" height="215"></svg>
+              <div class="svg-caption" id="u4IntNote"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- LESSON 4.3: WHITE-BOX TESTING -->
+        <article class="lesson-card" id="u4-l3" data-unit="u4" data-short="4.3 White-Box Testing & McCabe's Cyclomatic Complexity">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 4.3 • Structural Testing</span>
+              <h2>White-Box (Structural) Testing &amp; McCabe's Cyclomatic Complexity</h2>
+              <div class="lesson-sub">Testing internal logic, Control Flow Graphs (CFG), and Basis Path Testing</div>
+            </div>
+            <button class="understand-btn" data-lid="u4-l3">○ Mark Understood</button>
+          </div>
+          <p><strong>White-Box (Glass-Box) Testing</strong> uses the internal control structure of the procedural design to derive test cases. Coverage hierarchy (weakest to strongest): <strong>Statement Coverage &lt; Branch/Decision Coverage &lt; Condition Coverage &lt; Path Coverage</strong>.</p>
+          <div class="box-def">
+            <span class="box-label">McCabe's Cyclomatic Complexity — 3 Equivalent Exam Formulas</span>
+            Cyclomatic Complexity <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>G</mi><mo stretchy="false">&#x00029;</mo></mrow></math> measures the logical complexity of a program and defines the exact number of <strong>independent paths</strong> in the Basis Set (upper bound on tests needed for 100% branch coverage):<br>
+            1. <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>G</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x02212;</mo><mi>N</mi><mo>&#x0002B;</mo><mn>2</mn></mrow></math> &nbsp;(where <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi></mrow></math> = number of CFG edges, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math> = number of CFG nodes)<br>
+            2. <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>G</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>P</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math> &nbsp;(where <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math> = number of predicate/decision nodes like <code>if</code>, <code>while</code>, <code>for</code>)<br>
+            3. <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>G</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mtext>Number&#x000A0;of&#x000A0;enclosed&#x000A0;regions</mtext><mo>&#x0002B;</mo><mn>1</mn></mrow></math> (total planar regions including the outer region)
+          </div>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Control Flow Graph (CFG) &amp; Cyclomatic Complexity Lab</h3>
+              <span class="lab-tag">Worked Numerical Lab</span>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+              <button class="btn active u4-cfg-btn" data-idx="0">Example 1: Simple If-Else</button>
+              <button class="btn u4-cfg-btn" data-idx="1">Example 2: Loop + Condition</button>
+              <button class="btn u4-cfg-btn" data-idx="2">Example 3: Grade Classifier (3 Decisions)</button>
+            </div>
+            <div class="grid-2">
+              <div>
+                <pre id="u4CfgCode"></pre>
+                <div class="result-strip" id="u4CfgCalc"></div>
+              </div>
+              <div class="svg-box" style="margin:0;">
+                <svg id="u4CfgSvg" viewBox="0 0 300 220" width="300" height="220"></svg>
+                <div class="svg-caption" id="u4CfgPaths"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- LESSON 4.4: BLACK-BOX TESTING -->
+        <article class="lesson-card" id="u4-l4" data-unit="u4" data-short="4.4 Black-Box Testing: ECP & Boundary Value Analysis">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 4.4 • Functional Testing</span>
+              <h2>Black-Box (Functional) Testing: ECP &amp; Boundary Value Analysis (BVA)</h2>
+              <div class="lesson-sub">Testing input/output behavior without looking inside source code</div>
+            </div>
+            <button class="understand-btn" data-lid="u4-l4">○ Mark Understood</button>
+          </div>
+          <p><strong>Black-Box Testing</strong> focuses strictly on functional requirements—verifying that valid inputs produce expected outputs and invalid inputs are gracefully rejected.</p>
+          <ul>
+            <li><strong>Equivalence Class Partitioning (ECP):</strong> Divides the input domain into classes of data where every value in a class is expected to behave identically. Picking 1 representative per class avoids redundant test cases.</li>
+            <li><strong>Boundary Value Analysis (BVA):</strong> Bugs cluster at the <em>edges</em> of input ranges (e.g., using <code>&lt;</code> instead of <code>&le;</code>). For <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> variables in range <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mtext>Min</mtext><mo>&#x0002C;</mo><mtext>Max</mtext><mo stretchy="false">]</mo></mrow></math>, <strong>Standard BVA</strong> tests <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007B;</mo><mtext>Min</mtext><mo>&#x0002C;</mo><mtext>Min</mtext><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mtext>Nom</mtext><mo>&#x0002C;</mo><mtext>Max</mtext><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mtext>Max</mtext><mo stretchy="false">&#x0007D;</mo></mrow></math> yielding <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math></strong> test cases. <strong>Robust BVA</strong> adds <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>Min</mtext><mo>&#x02212;</mo><mn>1</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>Max</mtext><mo>&#x0002B;</mo><mn>1</mn></mrow></math> yielding <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math></strong> test cases.</li>
+          </ul>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive BVA &amp; ECP Test Case Generator</h3>
+              <span class="lab-tag">Instant Test Suite</span>
+            </div>
+            <div class="ctrl-grid">
+              <div class="ctrl"><label>Min Valid Value</label><input type="number" id="u4BvaMin" value="18"></div>
+              <div class="ctrl"><label>Max Valid Value</label><input type="number" id="u4BvaMax" value="60"></div>
+              <div class="ctrl"><label>BVA Variant</label><select id="u4BvaType"><option value="std">Standard BVA (4n + 1 = 5 cases)</option><option value="rob">Robust BVA (6n + 1 = 7 cases)</option></select></div>
+            </div>
+            <div class="tbl-wrap" id="u4BvaTbl"></div>
+          </div>
+        </article>
+
+        <!-- LESSON 4.5: OO, WEBAPP, FORMAL VERIFICATION, SCM & METRICS -->
+        <article class="lesson-card" id="u4-l5" data-unit="u4" data-short="4.5 OO/WebApp Testing, Formal Verification, SCM & Function Points">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 4.5 • Specialized Testing, SCM &amp; Metrics</span>
+              <h2>OO &amp; WebApp Testing, Formal Verification, SCM &amp; Product Metrics</h2>
+              <div class="lesson-sub">Adapting testing to OOP/Web, Cleanroom verification, Change Control, and Function Points</div>
+            </div>
+            <button class="understand-btn" data-lid="u4-l5">○ Mark Understood</button>
+          </div>
+          <ul>
+            <li><strong>Object-Oriented Testing:</strong> Encapsulation binds data and methods together, making the <strong>Class</strong> (not a standalone function) the smallest testable unit. Inheritance requires re-testing inherited methods in subclass contexts; Polymorphism requires testing all dynamic bindings. Integration uses <em>Thread-based</em> and <em>Use-based</em> testing.</li>
+            <li><strong>WebApp Testing:</strong> Covers Content testing, Interface &amp; Navigation testing, Component testing, Configuration testing (browsers/OS/mobile), Security testing (SQL Injection, XSS, CSRF), and Load/Stress testing.</li>
+            <li><strong>Formal Modeling &amp; Verification:</strong> Uses mathematical notation (like <strong>Z-notation</strong>, Hoare triples <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007B;</mo><mi>P</mi><mo stretchy="false">&#x0007D;</mo><mspace width="0.167em" /><mi>S</mi><mspace width="0.167em" /><mo stretchy="false">&#x0007B;</mo><mi>Q</mi><mo stretchy="false">&#x0007D;</mo></mrow></math>, and loop invariants) and <strong>Cleanroom Software Engineering</strong> to mathematically prove correctness without relying solely on trial-and-error debugging.</li>
+            <li><strong>Software Configuration Management (SCM):</strong> Controls change across the SDLC via 4 elements: (1) <em>Identification</em> of Configuration Items (CIs), (2) <em>Version Control</em> &amp; <em>Baselines</em> (formally approved freeze points), (3) <em>Change Control</em> (Engineering Change Request → <strong>Change Control Board (CCB)</strong> approval → Engineering Change Order), and (4) <em>Configuration Audits &amp; Status Reporting</em>.</li>
+          </ul>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Function Point (FP) Metric Calculator</h3>
+              <span class="lab-tag">Albrecht's FP Formula</span>
+            </div>
+            <p style="font-size:0.85rem;margin-bottom:0.5rem;">Formula: <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>UFP</mtext><mo>&#x0003D;</mo><mo>&#x02211;</mo><mo stretchy="false">&#x00028;</mo><mtext>Count</mtext><mo>&#x000D7;</mo><mtext>Weight</mtext><mo stretchy="false">&#x00029;</mo></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>FP</mtext><mo>&#x0003D;</mo><mtext>UFP</mtext><mo>&#x000D7;</mo><mo stretchy="false">[</mo><mn>0.65</mn><mo>&#x0002B;</mo><mn>0.01</mn><mo>&#x000D7;</mo><mo>&#x02211;</mo><msub><mi>F</mi><mi>i</mi></msub><mo stretchy="false">]</mo></mrow></math>:</p>
+            <div class="ctrl-grid">
+              <div class="ctrl"><label>External Inputs (EI × 4)</label><input type="number" id="u4FpEi" value="6" min="0"></div>
+              <div class="ctrl"><label>External Outputs (EO × 5)</label><input type="number" id="u4FpEo" value="4" min="0"></div>
+              <div class="ctrl"><label>External Inquiries (EQ × 4)</label><input type="number" id="u4FpEq" value="3" min="0"></div>
+              <div class="ctrl"><label>Internal Logical Files (ILF × 10)</label><input type="number" id="u4FpIlf" value="2" min="0"></div>
+              <div class="ctrl"><label>Ext. Interface Files (EIF × 7)</label><input type="number" id="u4FpEif" value="1" min="0"></div>
+              <div class="ctrl"><label>&Sigma;Fi (14 VAFs, 0–70): <strong id="u4FpFiVal">35</strong></label><input type="range" id="u4FpFi" min="0" max="70" value="35"></div>
+            </div>
+            <div class="result-strip" id="u4FpOut"></div>
+          </div>
+        </article>
+
+        <div class="unit-nav-foot">
+          <button class="btn" onclick="selectUnit('u3')">← Back to Unit III</button>
+          <button class="btn btn-primary" onclick="selectUnit('u5')">Continue to Unit V: Project Management, Risk &amp; Maintenance →</button>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           UNIT V: PROJECT MANAGEMENT, ESTIMATION, RISK & MAINTENANCE (CO5)
+           ================================================================== -->
+      <section class="unit-section" id="sec-u5" data-title="Unit V: Project Management, Risk & Maintenance" data-co="CO5 • ~20 min read">
+        <div class="unit-hero">
+          <div class="hero-badges"><span class="hero-badge">UNIT V</span><span class="hero-badge">Course Outcome: CO5</span><span class="hero-badge">Pressman Ch. 24–29 &amp; Rajib Mall Ch. 3, 13</span></div>
+          <h1>Project Management, COCOMO Estimation, Scheduling, Risk &amp; Maintenance</h1>
+          <p>Lead software teams effectively using the 4 P's &amp; W5HH, estimate effort with Boehm's COCOMO, find Critical Paths with PERT/CPM, mitigate risks with an RMMM plan, and re-engineer legacy systems.</p>
+        </div>
+
+        <!-- LESSON 5.1 -->
+        <article class="lesson-card" id="u5-l1" data-unit="u5" data-short="5.1 PM Concepts (4 P's, W5HH) & Process/Project Metrics">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 5.1 • Management Foundations</span>
+              <h2>Project Management Concepts (4 P's &amp; W5HH) &amp; Process/Project Metrics</h2>
+              <div class="lesson-sub">People-first management, team structures, and Defect Removal Efficiency (DRE)</div>
+            </div>
+            <button class="understand-btn" data-lid="u5-l1">○ Mark Understood</button>
+          </div>
+          <p>Effective software project management focuses on the <strong>4 P's</strong> (in order of importance): <strong>People</strong> (most critical—talented people rescue weak processes, not vice versa), <strong>Product</strong> (scope &amp; objectives), <strong>Process</strong> (SDLC framework), and <strong>Project</strong> (planning &amp; tracking). Barry Boehm's <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>W</mi><mn>5</mn></msup><mi>H</mi><mi>H</mi></mrow></math> Principle</strong> guides project planning via 7 questions: <em>Why</em> is the system being developed? <em>What</em> will be done? <em>When</em> will it be done? <em>Who</em> is responsible? <em>Where</em> are they organizationally located? <em>How</em> will the job be done technically/managerially? <em>How much</em> of each resource is needed?</p>
+          <p><strong>Team Organizations:</strong> <em>Democratic Decentralized (DD)</em> (no permanent leader, consensus-driven—best for difficult, creative research problems), <em>Controlled Decentralized (CD)</em> (defined leader coordinates sub-teams), and <em>Controlled Centralized (CC)</em> (top-down decision making—best for straightforward, well-understood tasks).</p>
+          <div class="box-def">
+            <span class="box-label">Defect Removal Efficiency (DRE) — Key Quality &amp; Process Metric</span>
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>DRE</mtext><mo>&#x0003D;</mo><mfrac><mrow><mi>E</mi></mrow><mrow><mi>E</mi><mo>&#x0002B;</mo><mi>D</mi></mrow></mfrac><mo>&#x000D7;</mo><mn>100</mn><mi>&#x00025;</mi></mrow></math> &nbsp;where <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi></mrow></math> = errors found <em>before</em> delivery to end-user, and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math> = defects found <em>after</em> delivery. Ideal DRE approaches 100%.
+          </div>
+        </article>
+
+        <!-- LESSON 5.2: COCOMO ESTIMATION -->
+        <article class="lesson-card" id="u5-l2" data-unit="u5" data-short="5.2 Software Project Estimation & COCOMO Model">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 5.2 • Cost &amp; Effort Estimation</span>
+              <h2>Software Project Estimation &amp; Boehm's COCOMO Model</h2>
+              <div class="lesson-sub">Predicting Person-Months, Development Time, and Team Size mathematically</div>
+            </div>
+            <button class="understand-btn" data-lid="u5-l2">○ Mark Understood</button>
+          </div>
+          <p><strong>COCOMO (Constructive Cost Model)</strong> by Barry Boehm is an empirical estimation model built from historical data of 63 software projects. It classifies projects into <strong>3 Modes</strong>:</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>COCOMO Mode</th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>b</mi></msub></mrow></math></th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>b</mi></msub></mrow></math></th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>b</mi></msub></mrow></math></th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>b</mi></msub></mrow></math></th><th>Project Environment &amp; Example</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Organic</strong></td><td>2.4</td><td>1.05</td><td>2.5</td><td>0.38</td><td>Small, experienced team, familiar domain (e.g., Payroll/Inventory app).</td></tr>
+                <tr><td><strong>Semi-Detached</strong></td><td>3.0</td><td>1.12</td><td>2.5</td><td>0.35</td><td>Medium size, mixed team experience (e.g., University ERP / Compiler).</td></tr>
+                <tr><td><strong>Embedded</strong></td><td>3.6</td><td>1.20</td><td>2.5</td><td>0.32</td><td>Tight hardware/real-time constraints, high complexity (e.g., Flight Control).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Three Hierarchy Levels:</strong> <em>Basic COCOMO</em> estimates effort solely from KLOC (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi><mo>&#x0003D;</mo><msub><mi>a</mi><mi>b</mi></msub><mo stretchy="false">&#x00028;</mo><mtext>KLOC</mtext><msup><mo stretchy="false">&#x00029;</mo><mrow><msub><mi>b</mi><mi>b</mi></msub></mrow></msup></mrow></math>); <em>Intermediate COCOMO</em> multiplies Basic Effort by an <strong>Effort Adjustment Factor (EAF)</strong> derived from 15 Cost Drivers; <em>Detailed COCOMO</em> applies phase-sensitive multipliers. <strong>COCOMO II</strong> updates the model for modern Object Points, Early Design, and Post-Architecture stages.</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive COCOMO Calculator with Step-by-Step University Exam Derivation</h3>
+              <span class="lab-tag">Exam Solution Generator</span>
+            </div>
+            <div class="ctrl-grid">
+              <div class="ctrl"><label>Project Mode</label><select id="u5CocMode"><option value="organic">Organic (a=2.4, b=1.05, c=2.5, d=0.38)</option><option value="semi">Semi-Detached (a=3.0, b=1.12, c=2.5, d=0.35)</option><option value="embedded">Embedded (a=3.6, b=1.20, c=2.5, d=0.32)</option></select></div>
+              <div class="ctrl"><label>Estimated Size (KLOC): <strong id="u5CocKLbl">32</strong></label><input type="range" id="u5CocK" min="2" max="150" value="32"></div>
+            </div>
+            <div class="result-strip" id="u5CocDerivation"></div>
+          </div>
+        </article>
+
+        <!-- LESSON 5.3: SCHEDULING, PERT/CPM & EVA -->
+        <article class="lesson-card" id="u5-l3" data-unit="u5" data-short="5.3 Scheduling, PERT/CPM Critical Path & Earned Value Analysis">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 5.3 • Time &amp; Progress Control</span>
+              <h2>Project Scheduling: WBS, PERT/CPM Critical Path &amp; Earned Value Analysis</h2>
+              <div class="lesson-sub">Finding zero-slack bottleneck tasks and measuring schedule/budget health</div>
+            </div>
+            <button class="understand-btn" data-lid="u5-l3">○ Mark Understood</button>
+          </div>
+          <p>Scheduling begins by decomposing the product into a hierarchical <strong>Work Breakdown Structure (WBS)</strong>, mapping task dependencies into a <strong>Task Network (DAG)</strong>, and visualizing timelines on a <strong>Gantt Chart</strong>.</p>
+          <ul>
+            <li><strong>PERT (Program Evaluation &amp; Review Technique):</strong> Handles uncertain durations using 3 estimates—Optimistic (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>o</mi></msub></mrow></math>), Most Likely (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>m</mi></msub></mrow></math>), and Pessimistic (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>p</mi></msub></mrow></math>): <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>Expected&#x000A0;Time&#x000A0;</mtext><msub><mi>t</mi><mi>e</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>t</mi><mi>o</mi></msub><mo>&#x0002B;</mo><mn>4</mn><msub><mi>t</mi><mi>m</mi></msub><mo>&#x0002B;</mo><msub><mi>t</mi><mi>p</mi></msub></mrow><mrow><mn>6</mn></mrow></mfrac></mrow></math> and Standard Deviation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>t</mi><mi>p</mi></msub><mo>&#x02212;</mo><msub><mi>t</mi><mi>o</mi></msub></mrow><mrow><mn>6</mn></mrow></mfrac></mrow></math>.</li>
+            <li><strong>CPM (Critical Path Method):</strong> Computes Earliest Start/Finish (Forward Pass) and Latest Start/Finish (Backward Pass). <strong>Total Slack (Float) = <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>LS</mtext><mo>&#x02212;</mo><mtext>ES</mtext></mrow></math></strong>. The <strong>Critical Path</strong> is the longest path through the network where every task has <strong>Slack = 0</strong>.</li>
+            <li><strong>Earned Value Analysis (EVA):</strong> Tracks objective progress using Planned Value (PV), Earned Value (EV), and Actual Cost (AC): <strong>Schedule Performance Index <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>SPI</mtext><mo>&#x0003D;</mo><mtext>EV</mtext><mo>&#x0002F;</mo><mtext>PV</mtext></mrow></math></strong> (&ge;1 on schedule) and <strong>Cost Performance Index <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>CPI</mtext><mo>&#x0003D;</mo><mtext>EV</mtext><mo>&#x0002F;</mo><mtext>AC</mtext></mrow></math></strong> (&ge;1 under budget).</li>
+          </ul>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive PERT/CPM Network &amp; Critical Path Explorer</h3>
+              <span class="lab-tag">Click Tasks to Inspect ES/EF/LS/LF/Slack</span>
+            </div>
+            <div class="svg-box">
+              <svg id="u5CpmSvg" viewBox="0 0 680 215" width="680" height="215"></svg>
+              <div class="svg-caption" id="u5CpmNote">Critical Path (Terracotta): <strong>A → C → E → F (Total Duration = 16 Weeks)</strong>. Click any task node to inspect its Forward/Backward Pass times!</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- LESSON 5.4: RISK MANAGEMENT & RMMM -->
+        <article class="lesson-card" id="u5-l4" data-unit="u5" data-short="5.4 Risk Management & RMMM Plan">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 5.4 • Uncertainty Control</span>
+              <h2>Risk Management &amp; The RMMM Plan</h2>
+              <div class="lesson-sub">Proactive risk identification, Risk Exposure calculation, and Mitigation vs. Contingency</div>
+            </div>
+            <button class="understand-btn" data-lid="u5-l4">○ Mark Understood</button>
+          </div>
+          <p><strong>Reactive Risk Management</strong> waits until a crisis hits and scrambles ("firefighting"). <strong>Proactive Risk Management</strong> identifies threats early across <em>Project Risks</em> (budget, schedule, staffing), <em>Technical Risks</em> (design, interface, ambiguity), and <em>Business Risks</em> (market, management changes).</p>
+          <p><strong>Risk Projection (Estimation):</strong> Ranks each risk by <strong>Risk Exposure (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mtext>RE</mtext><mo>&#x0003D;</mo><mi>P</mi><mo>&#x000D7;</mo><mi>C</mi></mrow></math>)</strong>, where <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math> is probability (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn></mrow></math> to <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn></mrow></math>) and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math> is cost impact if the risk occurs. Everything is documented in an <strong>RMMM Plan</strong>: (1) <strong>Risk Mitigation</strong> (proactive steps to reduce probability <em>before</em> it happens), (2) <strong>Risk Monitoring</strong> (tracking early warning indicators), and (3) <strong>Risk Management &amp; Contingency</strong> (fallback plan if mitigation fails).</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Risk Exposure &amp; RMMM Simulator</h3>
+              <span class="lab-tag">Select a Project Risk</span>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.7rem;" id="u5RiskBtns">
+              <button class="btn active" data-r="0">Risk 1: Lead Developer Resigns</button>
+              <button class="btn" data-r="1">Risk 2: Late Client Scope Creep</button>
+              <button class="btn" data-r="2">Risk 3: Third-Party Payment API Fails</button>
+              <button class="btn" data-r="3">Risk 4: Database Performance Bottleneck</button>
+            </div>
+            <div class="result-strip" id="u5RiskOut"></div>
+          </div>
+        </article>
+
+        <!-- LESSON 5.5: MAINTENANCE & RE-ENGINEERING -->
+        <article class="lesson-card" id="u5-l5" data-unit="u5" data-short="5.5 Software Maintenance (4 Types) & Re-engineering">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-num">Lesson 5.5 • Post-Deployment Evolution</span>
+              <h2>Software Maintenance (4 Categories) &amp; Software Re-engineering</h2>
+              <div class="lesson-sub">Why maintenance consumes 60–70% of total lifecycle cost and how legacy systems are reborn</div>
+            </div>
+            <button class="understand-btn" data-lid="u5-l5">○ Mark Understood</button>
+          </div>
+          <p>Software maintenance begins the moment a system is deployed and accounts for <strong>60% to 70%</strong> of total software lifecycle expenditure (governed by <strong>Lehman's Laws of Software Evolution</strong>, which state that real-world software must continually adapt or become progressively less useful, and its complexity increases unless work is done to reduce it).</p>
+
+          <div class="lab-panel">
+            <div class="lab-title">
+              <h3>Interactive Infographic: 4 Categories of Software Maintenance &amp; Effort Distribution</h3>
+              <span class="lab-tag">Click Any Category</span>
+            </div>
+            <div style="margin:0.5rem 0 0.85rem;">
+              <div class="bar-item" style="cursor:pointer" onclick="showMaint(0)"><div class="bar-lbl"><span>1. Perfective Maintenance (New features &amp; performance)</span><span>~50%</span></div><div class="bar-bg"><div class="bar-fg" style="width:50%;background:var(--primary)"></div></div></div>
+              <div class="bar-item" style="cursor:pointer" onclick="showMaint(1)"><div class="bar-lbl"><span>2. Adaptive Maintenance (New OS, cloud, hardware, laws)</span><span>~25%</span></div><div class="bar-bg"><div class="bar-fg" style="width:25%;background:var(--accent)"></div></div></div>
+              <div class="bar-item" style="cursor:pointer" onclick="showMaint(2)"><div class="bar-lbl"><span>3. Corrective Maintenance (Fixing post-release bugs)</span><span>~20%</span></div><div class="bar-bg"><div class="bar-fg" style="width:20%;background:var(--info)"></div></div></div>
+              <div class="bar-item" style="cursor:pointer" onclick="showMaint(3)"><div class="bar-lbl"><span>4. Preventive Maintenance (Refactoring &amp; re-engineering)</span><span>~5%</span></div><div class="bar-bg"><div class="bar-fg" style="width:5%;background:var(--ok)"></div></div></div>
+            </div>
+            <div class="result-strip" id="u5MaintDetail">Click any bar above to see a real-world example of that maintenance type.</div>
+          </div>
+
+          <h3>Software Re-engineering Process Model</h3>
+          <p>When a legacy application becomes too fragile and expensive to maintain, we apply <strong>Software Re-engineering</strong>—examining and altering a system to reconstitute it in a new form without losing its core business logic:</p>
+          <ol>
+            <li><strong>Inventory Analysis:</strong> Rank all legacy applications by business criticality, longevity, and maintenance cost.</li>
+            <li><strong>Document Restructuring:</strong> Update weak or missing documentation selectively.</li>
+            <li><strong>Reverse Engineering:</strong> Analyze legacy source code to extract design models, data structures, and specifications (<em>moving backward from code to design</em>).</li>
+            <li><strong>Code Restructuring:</strong> Refactor spaghetti code into clean, modular structured code without changing external behavior.</li>
+            <li><strong>Data Restructuring:</strong> Clean, normalize, and migrate legacy flat files into modern relational/cloud databases.</li>
+            <li><strong>Forward Engineering:</strong> Rebuild the modernized software using extracted specifications plus new features and modern UI/architecture.</li>
+          </ol>
+          <details class="exam-blueprint">
+            <summary>University Exam Answer Blueprint (7–10 Marks): "Explain Types of Maintenance &amp; Software Re-engineering Process"</summary>
+            <div class="bp-body">
+              <strong>Key Distinction to Highlight:</strong> <em>Reverse Engineering</em> extracts design from code (analysis); <em>Restructuring</em> transforms code/data at the same abstraction level; <em>Forward Engineering</em> builds a new implementation from design/specs. Draw the 6-step cyclic Re-engineering diagram!
+            </div>
+          </details>
+        </article>
+
+        <div class="unit-nav-foot">
+          <button class="btn" onclick="selectUnit('u4')">← Back to Unit IV</button>
+          <span style="font-size:0.86rem;font-weight:700;color:var(--ok);">✓ You have reached the end of the CSEC501 Interactive Textbook!</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     VANILLA JAVASCRIPT ENGINE (100% OFFLINE STANDALONE)
+     ========================================================================== -->
+<script>
+(function() {
+  'use strict';
+
+  /* ========================================================================
+     1. STATE PERSISTENCE, THEME & FONT SIZE CONTROLS
+     ======================================================================== */
+  const STORAGE_KEY = 'csec501_textbook_v3';
+  let state = { theme: 'light', fontSize: 16, understood: {}, activeUnit: 'u1' };
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = Object.assign(state, JSON.parse(saved));
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeLabel').textContent = t === 'dark' ? 'Light' : 'Dark';
+    state.theme = t;
+    save();
+  }
+  applyTheme(state.theme);
+  document.getElementById('themeToggle').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+
+  function applyFont(px) {
+    state.fontSize = Math.min(20, Math.max(14, px));
+    document.documentElement.style.setProperty('--font-size', state.fontSize + 'px');
+    save();
+  }
+  applyFont(state.fontSize);
+  document.getElementById('fontDec').addEventListener('click', () => applyFont(state.fontSize - 1));
+  document.getElementById('fontReset').addEventListener('click', () => applyFont(16));
+  document.getElementById('fontInc').addEventListener('click', () => applyFont(state.fontSize + 1));
+
+  /* ========================================================================
+     2. SIDEBAR UNIT TREE, NAVIGATION & PROGRESS TRACKING
+     ======================================================================== */
+  const UNITS = [
+    { id: 'u1', label: 'Unit I: Intro & SDLC', co: 'CO1' },
+    { id: 'u2', label: 'Unit II: RE & Design', co: 'CO2' },
+    { id: 'u3', label: 'Unit III: Quality & SQA', co: 'CO3' },
+    { id: 'u4', label: 'Unit IV: Testing & Metrics', co: 'CO4' },
+    { id: 'u5', label: 'Unit V: PM, Risk & Maint.', co: 'CO5' }
+  ];
+  const allLessons = Array.from(document.querySelectorAll('.lesson-card'));
+
+  function buildSidebar() {
+    const tree = document.getElementById('sbTree');
+    tree.innerHTML = UNITS.map(u => {
+      const uLessons = allLessons.filter(l => l.dataset.unit === u.id);
+      return `<div class="unit-group ${u.id === state.activeUnit ? 'open' : ''}" id="grp-${u.id}">
+        <button class="unit-btn ${u.id === state.activeUnit ? 'active' : ''}" data-u="${u.id}">
+          <span>${u.label}</span>
+          <span class="unit-meta"><span class="unit-badge" id="ubadge-${u.id}">0/${uLessons.length}</span></span>
+        </button>
+        <div class="lesson-links">
+          ${uLessons.map(l => `<button class="lesson-link" id="slink-${l.id}" data-u="${u.id}" data-lid="${l.id}">
+            <span>${l.dataset.short}</span><strong id="schk-${l.id}">○</strong>
+          </button>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    tree.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => window.selectUnit(btn.dataset.u));
+    });
+    tree.querySelectorAll('.lesson-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.selectUnit(btn.dataset.u, btn.dataset.lid);
+        closeMobileDrawer();
+      });
+    });
+  }
+
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('backdrop');
+  const closeMobileDrawer = () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); };
+  document.getElementById('mobMenuBtn').addEventListener('click', () => {
+    sidebar.classList.toggle('open'); backdrop.classList.toggle('open');
+  });
+  backdrop.addEventListener('click', closeMobileDrawer);
+
+  window.selectUnit = function(unitId, lessonId) {
+    state.activeUnit = unitId;
+    save();
+    document.querySelectorAll('.unit-section').forEach(sec => sec.classList.remove('active'));
+    const activeSec = document.getElementById('sec-' + unitId);
+    if (activeSec) {
+      activeSec.classList.add('active');
+      document.getElementById('hdrUnitTitle').textContent = activeSec.dataset.title;
+      document.getElementById('hdrCoBadge').textContent = activeSec.dataset.co;
+    }
+    document.querySelectorAll('.unit-group').forEach(g => {
+      const isMe = g.id === 'grp-' + unitId;
+      g.classList.toggle('open', isMe);
+      g.querySelector('.unit-btn').classList.toggle('active', isMe);
+    });
+    if (lessonId) {
+      setTimeout(() => {
+        const el = document.getElementById(lessonId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  function refreshProgress() {
+    let totalDone = 0;
+    UNITS.forEach(u => {
+      const uLessons = allLessons.filter(l => l.dataset.unit === u.id);
+      let uDone = 0;
+      uLessons.forEach(l => {
+        const done = !!state.understood[l.id];
+        if (done) { uDone++; totalDone++; }
+        l.classList.toggle('understood', done);
+        const btn = l.querySelector('.understand-btn');
+        if (btn) { btn.classList.toggle('done', done); btn.textContent = done ? '✓ Understood' : '○ Mark Understood'; }
+        const slink = document.getElementById('slink-' + l.id);
+        const schk = document.getElementById('schk-' + l.id);
+        if (slink) slink.classList.toggle('done', done);
+        if (schk) schk.textContent = done ? '✓' : '○';
+      });
+      const ub = document.getElementById('ubadge-' + u.id);
+      if (ub) ub.textContent = `${uDone}/${uLessons.length}`;
+    });
+    document.getElementById('hdrMasteryTxt').textContent = `${totalDone}/${allLessons.length} Done`;
+    document.getElementById('hdrMasteryBar').style.width = Math.round((totalDone / allLessons.length) * 100) + '%';
+  }
+
+  document.querySelectorAll('.understand-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lid = btn.dataset.lid;
+      state.understood[lid] = !state.understood[lid];
+      save();
+      refreshProgress();
+    });
+  });
+
+  buildSidebar();
+  refreshProgress();
+  window.selectUnit(state.activeUnit);
+
+  /* ========================================================================
+     3. GLOBAL LIVE SEARCH ACROSS ALL 5 UNITS ('/' SHORTCUT)
+     ======================================================================== */
+  const sbSearch = document.getElementById('sbSearch');
+  const searchBanner = document.getElementById('searchBanner');
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      sbSearch.focus();
+    }
+  });
+
+  sbSearch.addEventListener('input', () => {
+    const q = sbSearch.value.trim().toLowerCase();
+    if (!q) {
+      searchBanner.classList.remove('active');
+      allLessons.forEach(l => l.classList.remove('search-hit-card'));
+      return;
+    }
+    let matches = [];
+    allLessons.forEach(l => {
+      const hit = l.textContent.toLowerCase().includes(q);
+      l.classList.toggle('search-hit-card', hit);
+      if (hit) matches.push(l);
+    });
+    searchBanner.classList.add('active');
+    if (matches.length) {
+      const first = matches[0];
+      if (state.activeUnit !== first.dataset.unit) window.selectUnit(first.dataset.unit);
+      document.getElementById('searchSummary').innerHTML = `Found <strong>${matches.length}</strong> matching lesson(s) for "<em>${q.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</em>": ` +
+        matches.slice(0, 4).map(m => `<button class="btn" style="padding:0.2rem 0.5rem;margin-left:0.35rem;" onclick="selectUnit('${m.dataset.unit}','${m.id}')">${m.dataset.short}</button>`).join('');
+    } else {
+      document.getElementById('searchSummary').textContent = `No lessons matched "${q}".`;
+    }
+  });
+
+  document.getElementById('clearSearchBtn').addEventListener('click', () => {
+    sbSearch.value = '';
+    searchBanner.classList.remove('active');
+    allLessons.forEach(l => l.classList.remove('search-hit-card'));
+  });
+
+  /* ========================================================================
+     4. UNIT I INTERACTIVES (FAILURE CURVE, LAYERS, SDLC EXPLORER & LAB)
+     ======================================================================== */
+  let swChanges = 2;
+  function drawFailureCurve() {
+    const showHw = document.getElementById('chkHwCurve').checked;
+    let swPath = 'M 65 45 Q 105 162 175 166';
+    let cx = 175, cy = 166;
+    const step = Math.min(85, Math.floor(430 / Math.max(1, swChanges)));
+    for (let i = 1; i <= swChanges; i++) {
+      const sx = cx + Math.round(step * 0.45);
+      const sy = Math.max(32, cy - 46);
+      const ex = Math.min(625, cx + step);
+      const ey = Math.max(58, cy - 14);
+      swPath += ` L ${sx} ${cy} L ${sx + 6} ${sy} L ${ex} ${ey}`;
+      cx = ex; cy = ey;
+    }
+    if (cx < 625) swPath += ` L 625 ${cy}`;
+
+    document.getElementById('failureSvg').innerHTML = `
+      <line x1="55" y1="210" x2="640" y2="210" stroke="currentColor" stroke-width="2"/>
+      <line x1="55" y1="210" x2="55" y2="20" stroke="currentColor" stroke-width="2"/>
+      <text x="345" y="238" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Time →</text>
+      <text x="18" y="115" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(-90 18 115)">Failure Rate</text>
+      ${showHw ? '<path d="M 65 38 Q 105 165 180 168 L 470 168 Q 560 162 618 38" fill="none" stroke="#B84233" stroke-width="2.8"/><text x="580" y="32" fill="#B84233" font-size="11" font-weight="700">HW Wear-Out</text>' : ''}
+      <path d="M 65 45 Q 105 162 175 166 L 625 166" fill="none" stroke="#2D6A4F" stroke-width="2.2" stroke-dasharray="6,4"/>
+      <text x="545" y="184" fill="#2D6A4F" font-size="11" font-weight="700">Idealized SW Curve</text>
+      <path d="${swPath}" fill="none" stroke="#C26D3A" stroke-width="3.2"/>
+      <text x="455" y="${Math.max(24, cy - 12)}" fill="#C26D3A" font-size="11" font-weight="700">Actual SW (Change Spikes)</text>
+    `;
+    document.getElementById('failureCaption').textContent = `Changes Released: ${swChanges} | Notice how each modification introduces side-effect spikes and raises the baseline failure rate (Software Deterioration).`;
+  }
+  document.getElementById('btnAddChange').addEventListener('click', () => { if (swChanges < 7) { swChanges++; drawFailureCurve(); } });
+  document.getElementById('btnResetCurve').addEventListener('click', () => { swChanges = 2; drawFailureCurve(); });
+  document.getElementById('chkHwCurve').addEventListener('change', drawFailureCurve);
+  drawFailureCurve();
+
+  window.inspectLayer = function(k) {
+    const map = {
+      quality: '<strong>Layer 1 — Quality Focus:</strong> Every engineering approach must rest on an organizational commitment to quality (Total Quality Management & continuous improvement).',
+      process: '<strong>Layer 2 — Process:</strong> The glue that holds technology layers together—defines framework activities (Communication, Planning, Modeling, Construction, Deployment) and deliverables.',
+      methods: '<strong>Layer 3 — Methods:</strong> Technical "how-to\'s" for building software: requirement analysis, architectural/component design, coding, and testing.',
+      tools: '<strong>Layer 4 — Tools:</strong> Automated/semi-automated support for process and methods (IDEs, Git, UML modelers, automated test runners).'
+    };
+    document.getElementById('layerDesc').innerHTML = map[k];
+  };
+
+  // Interactive SDLC Model Explorer (Lesson 1.5)
+  window.inspectSdlcPhase = function(txt) { document.getElementById('sdlcPhaseTip').innerHTML = txt; };
+  const SDLC_MODELS = {
+    waterfall: {
+      svg: `
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>1. Requirements Analysis:</strong> All system goals &amp; constraints are captured in a frozen SRS document.')"><rect x="20" y="18" width="115" height="34" rx="5" fill="var(--primary)"/><text x="77" y="39" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">1. Requirements</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>2. System Design:</strong> Translates SRS into software architecture, database schema, and module interfaces.')"><rect x="145" y="58" width="115" height="34" rx="5" fill="var(--primary)"/><text x="202" y="79" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">2. System Design</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>3. Implementation:</strong> Developers write and unit-test individual code modules.')"><rect x="270" y="98" width="115" height="34" rx="5" fill="var(--primary)"/><text x="327" y="119" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">3. Coding &amp; Unit</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>4. Integration &amp; System Testing:</strong> Modules are combined and tested against the SRS.')"><rect x="395" y="138" width="115" height="34" rx="5" fill="var(--accent)"/><text x="452" y="159" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">4. Testing</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>5. Deployment &amp; Maintenance:</strong> Delivered to customer; corrective/adaptive changes follow.')"><rect x="520" y="178" width="135" height="34" rx="5" fill="#244033"/><text x="587" y="199" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">5. Maintenance</text></g>
+        <path d="M135 35 H202 V58 M260 75 H327 V98 M385 115 H452 V138 M510 155 H587 V178" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M395 155 H202 V92" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="260" y="172" fill="var(--accent)" font-size="10" font-weight="700">Iterative Feedback Loop</text>
+      `,
+      body: `<strong>How It Works:</strong> Sequential linear flow where each phase must complete and sign off before the next begins (Iterative Waterfall adds feedback arrows to fix defects discovered in later phases).<br>
+             <strong>Real-World Analogy:</strong> Constructing a house—you don't lay the roof before pouring the foundation.<br>
+             <strong>Pros:</strong> Simple to manage, clear milestones &amp; documentation. <strong>Cons:</strong> Working software is not seen until late; accommodates requirement changes poorly.`
+    },
+    prototype: {
+      svg: `
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>1. Quick Plan &amp; Modeling:</strong> Gather basic high-level requirements and sketch rapid UI/workflow.')"><rect x="30" y="88" width="130" height="44" rx="6" fill="var(--primary)"/><text x="95" y="114" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">1. Quick Design</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>2. Build Prototype:</strong> Construct a fast working mock-up focusing on visible user interactions.')"><rect x="210" y="30" width="140" height="44" rx="6" fill="var(--accent)"/><text x="280" y="56" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">2. Build Prototype</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>3. Customer Evaluation:</strong> Users test-drive the prototype and refine their true requirements.')"><rect x="210" y="146" width="140" height="44" rx="6" fill="var(--info)"/><text x="280" y="172" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">3. User Feedback</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>4. Engineer Production System:</strong> Once requirements stabilize, build the clean, scalable final product.')"><rect x="440" y="88" width="190" height="44" rx="6" fill="#244033"/><text x="535" y="114" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">4. Final Engineered Product</text></g>
+        <path d="M160 100 L210 60 M280 74 V146 M210 165 L160 120 M350 110 H440" fill="none" stroke="currentColor" stroke-width="2"/>
+      `,
+      body: `<strong>How It Works:</strong> Instead of freezing a huge SRS upfront, developers rapidly build an interactive mock-up (<em>Throwaway Prototype</em> discarded after learning, or <em>Evolutionary Prototype</em> refined into the final app).<br>
+             <strong>Real-World Analogy:</strong> A fashion designer stitching a rough muslin trial garment for fitting before cutting expensive silk.<br>
+             <strong>Pros:</strong> Eliminates requirement misunderstandings early. <strong>Cons:</strong> Customers may mistake a quick prototype for a finished product and demand immediate shipping.`
+    },
+    spiral: {
+      svg: `
+        <line x1="340" y1="12" x2="340" y2="222" stroke="currentColor" stroke-dasharray="4,4" opacity="0.5"/>
+        <line x1="120" y1="117" x2="560" y2="117" stroke="currentColor" stroke-dasharray="4,4" opacity="0.5"/>
+        <path d="M340 117 C340 97 368 97 368 117 C368 145 308 145 308 117 C308 77 400 77 400 117 C400 170 276 170 276 117 C276 50 434 50 434 117" fill="none" stroke="var(--primary)" stroke-width="3"/>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Q1: Determine Objectives:</strong> Identify objectives, alternatives, and constraints for this spiral loop.')"><rect x="135" y="20" width="165" height="34" rx="5" fill="var(--primary)"/><text x="217" y="41" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Q1: Objectives &amp; Plan</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Q2: Risk Analysis &amp; Reduction:</strong> Identify technical/cost risks and resolve them using prototypes/simulations.')"><rect x="380" y="20" width="165" height="34" rx="5" fill="var(--accent)"/><text x="462" y="41" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Q2: Risk Analysis</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Q3: Development &amp; Validation:</strong> Design, code, and test the next-level product increment.')"><rect x="380" y="180" width="165" height="34" rx="5" fill="var(--ok)"/><text x="462" y="201" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Q3: Engineering &amp; Test</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Q4: Customer Evaluation:</strong> Review results with stakeholders and plan the next spiral cycle.')"><rect x="135" y="180" width="165" height="34" rx="5" fill="var(--info)"/><text x="217" y="201" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Q4: Customer Eval</text></g>
+      `,
+      body: `<strong>How It Works:</strong> Barry Boehm's meta-model combines prototyping with waterfall control, driven by <strong>explicit Risk Analysis</strong> in every outward spiral loop (radius = cumulative cost, angular progress = phase completion).<br>
+             <strong>Real-World Analogy:</strong> Developing a new spacecraft—testing thrusters, heat shields, and navigation in escalating risk-checked prototypes.<br>
+             <strong>Pros:</strong> Best risk management of any model. <strong>Cons:</strong> Requires expert risk-assessment skills; too costly for small projects.`
+    },
+    evolutionary: {
+      svg: `
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Increment 1 (Core Product):</strong> Delivers essential core features immediately so users can start working.')"><rect x="30" y="30" width="600" height="44" rx="6" fill="var(--primary)"/><text x="330" y="56" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Increment 1: Core Working System (Analysis → Design → Code → Test → Deploy)</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Increment 2 (Enhanced Features):</strong> Adds secondary modules based on real feedback from Increment 1.')"><rect x="130" y="92" width="500" height="44" rx="6" fill="var(--accent)"/><text x="380" y="118" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Increment 2: Supplementary Features &amp; Integrations</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Increment 3 (Full Product):</strong> Delivers advanced analytics, optimizations, and remaining requirements.')"><rect x="230" y="154" width="400" height="44" rx="6" fill="#244033"/><text x="430" y="180" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Increment 3: Full-Scale Release &amp; Polish</text></g>
+      `,
+      body: `<strong>How It Works:</strong> Breaks the system into multiple functional increments. Increment 1 delivers a working core product quickly; subsequent increments add planned features in staggered waves.<br>
+             <strong>Real-World Analogy:</strong> Launching a word processor first with basic typing/saving (Inc 1), then spell-check (Inc 2), then cloud collaboration (Inc 3).<br>
+             <strong>Pros:</strong> Early operational value, lower initial staffing, easier testing. <strong>Cons:</strong> Requires clean modular architecture upfront.`
+    },
+    iterative: {
+      svg: `
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Iteration 1 (Baseline):</strong> Minimal end-to-end working version covering primary workflow.')"><rect x="35" y="75" width="160" height="75" rx="8" fill="var(--primary)"/><text x="115" y="108" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Release 1</text><text x="115" y="126" fill="#fff" font-size="10" text-anchor="middle">Basic End-to-End</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Iteration 2 (Refinement):</strong> Expands depth, error handling, performance, and UI polish.')"><rect x="255" y="55" width="170" height="115" rx="8" fill="var(--accent)"/><text x="340" y="108" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Release 2</text><text x="340" y="126" fill="#fff" font-size="10" text-anchor="middle">Refined Depth &amp; UX</text></g>
+        <g style="cursor:pointer" onclick="inspectSdlcPhase('<strong>Iteration 3 (Mature System):</strong> Complete functionality, edge-case hardening, and full optimization.')"><rect x="485" y="35" width="165" height="155" rx="8" fill="#244033"/><text x="567" y="108" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Release 3</text><text x="567" y="126" fill="#fff" font-size="10" text-anchor="middle">Complete &amp; Hardened</text></g>
+        <path d="M195 112 H255 M425 112 H485" stroke="currentColor" stroke-width="2.5"/>
+      `,
+      body: `<strong>How It Works:</strong> Starts with a simple, skeletal implementation of the entire system and repeatedly enhances both breadth and depth across successive iterations.<br>
+             <strong>Real-World Analogy:</strong> Painting a portrait—first sketching the whole outline, then blocking base colors, then adding fine shading.<br>
+             <strong>Pros:</strong> Rapid feedback on system integration from Day 1. <strong>Cons:</strong> Architecture may need refactoring if early assumptions change.`
+    }
+  };
+
+  function showSdlcModel(key) {
+    document.querySelectorAll('#sdlcModelTabs .btn').forEach(b => b.classList.toggle('active', b.dataset.m === key));
+    document.getElementById('sdlcSvg').innerHTML = SDLC_MODELS[key].svg;
+    document.getElementById('sdlcModelDetail').innerHTML = SDLC_MODELS[key].body;
+  }
+  document.querySelectorAll('#sdlcModelTabs .btn').forEach(b => b.addEventListener('click', () => showSdlcModel(b.dataset.m)));
+  showSdlcModel('waterfall');
+
+  // SDLC Decision Lab
+  function evalSdlcDecision() {
+    const stab = +document.getElementById('rngStab').value;
+    const risk = +document.getElementById('rngRisk').value;
+    const feed = +document.getElementById('rngFeed').value;
+    const urg = +document.getElementById('rngUrg').value;
+    document.getElementById('lblStab').textContent = stab;
+    document.getElementById('lblRisk').textContent = risk;
+    document.getElementById('lblFeed').textContent = feed;
+    document.getElementById('lblUrg').textContent = urg;
+
+    const scores = [
+      { name: 'Waterfall Model', sc: stab*4 + (11-risk)*3 + (11-feed)*2 + (11-urg), why: 'Requirements are highly stable, risk is low, and linear documentation works cleanly.' },
+      { name: 'Prototyping Model', sc: (11-stab)*4 + feed*4 + (11-risk)*2, why: 'Requirements are unclear/volatile, so building a quick mock-up prevents costly misunderstandings.' },
+      { name: 'Spiral Model (Boehm)', sc: risk*5 + feed*2 + (11-urg)*2 + (11-stab), why: 'High technical/financial risk demands explicit Risk Analysis in every iteration.' },
+      { name: 'Evolutionary (Incremental)', sc: urg*4 + feed*3 + stab*2 + (11-risk), why: 'High urgency to deploy a working core product quickly while adding features in increments.' },
+      { name: 'Iterative Enhancement', sc: feed*3 + urg*3 + (11-stab)*2 + risk*2, why: 'Progressive refinement lets the team harden a skeletal working system over multiple releases.' }
+    ].sort((a,b) => b.sc - a.sc);
+
+    const best = scores[0], worst = scores[scores.length - 1];
+    document.getElementById('sdlcDecisionOut').innerHTML = `
+      <div style="margin-bottom:0.55rem;"><strong>Recommended Model: <span style="color:var(--primary)">${best.name}</span></strong> (${best.sc}% suitability)<br>
+      <span style="font-size:0.86rem;"><strong>Exam Justification:</strong> ${best.why}</span></div>
+      <div style="font-size:0.83rem;color:var(--accent);margin-bottom:0.65rem;"><strong>Why NOT ${worst.name}?</strong> Poor fit for these constraints (${worst.sc}% suitability).</div>
+      ${scores.map(s => `<div class="bar-item"><div class="bar-lbl"><span>${s.name}</span><span>${s.sc}%</span></div><div class="bar-bg"><div class="bar-fg" style="width:${s.sc}%;${s===best?'background:var(--accent)':''}"></div></div></div>`).join('')}
+    `;
+  }
+  ['rngStab','rngRisk','rngFeed','rngUrg'].forEach(id => document.getElementById(id).addEventListener('input', evalSdlcDecision));
+  document.querySelectorAll('.sdlc-preset').forEach(btn => btn.addEventListener('click', () => {
+    document.getElementById('rngStab').value = btn.dataset.r;
+    document.getElementById('rngRisk').value = btn.dataset.k;
+    document.getElementById('rngFeed').value = btn.dataset.f;
+    document.getElementById('rngUrg').value = btn.dataset.u;
+    evalSdlcDecision();
+  }));
+  evalSdlcDecision();
+
+  /* ========================================================================
+     5. UNIT II INTERACTIVES (DFD DRILL-DOWN, DECISION TABLE, SRS, COH/COUP)
+     ======================================================================== */
+  window.setDfdTip = function(t) { document.getElementById('dfdNote').innerHTML = t; };
+  function drawDfdVisual(lvl) {
+    document.getElementById('btnDfdL0').classList.toggle('btn-primary', lvl === 0);
+    document.getElementById('btnDfdL1').classList.toggle('btn-primary', lvl === 1);
+    const svg = document.getElementById('dfdVisual');
+    const arrow = '<defs><marker id="dfdArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+    if (lvl === 0) {
+      svg.innerHTML = arrow + `
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>External Entity: Customer</strong> — Places Food Order; receives Order Receipt &amp; Live Status.')"><rect x="30" y="90" width="120" height="46" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/><text x="90" y="118" fill="var(--ink)" font-size="12" font-weight="700" text-anchor="middle">Customer</text></g>
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>Process 0: Campus Food Ordering System</strong> — Context bubble summarizing the entire system.')"><circle cx="340" cy="113" r="56" fill="var(--primary)"/><text x="340" y="109" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">0. Campus</text><text x="340" y="125" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Food System</text></g>
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>External Entity: Canteen Kitchen</strong> — Receives Kitchen Order Ticket (KOT); updates Ready Status.')"><rect x="530" y="90" width="120" height="46" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/><text x="590" y="118" fill="var(--ink)" font-size="12" font-weight="700" text-anchor="middle">Kitchen</text></g>
+        <line x1="150" y1="102" x2="284" y2="102" stroke="var(--primary)" stroke-width="2" marker-end="url(#dfdArrow)"/><text x="217" y="94" fill="currentColor" font-size="10.5" text-anchor="middle">Food Order →</text>
+        <line x1="284" y1="125" x2="150" y2="125" stroke="var(--accent)" stroke-width="2" marker-end="url(#dfdArrow)"/><text x="217" y="140" fill="currentColor" font-size="10.5" text-anchor="middle">← Receipt / Status</text>
+        <line x1="396" y1="113" x2="530" y2="113" stroke="var(--primary)" stroke-width="2" marker-end="url(#dfdArrow)"/><text x="463" y="104" fill="currentColor" font-size="10.5" text-anchor="middle">KOT / Ready</text>
+      `;
+    } else {
+      svg.innerHTML = arrow + `
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>External Entity: Customer</strong> — Balanced with Level 0.')"><rect x="15" y="88" width="90" height="42" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/><text x="60" y="113" fill="var(--ink)" font-size="11" font-weight="700" text-anchor="middle">Customer</text></g>
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>Process 1.0: Validate &amp; Price Order</strong> — Reads D1 Menu DB and writes to D2 Orders DB.')"><circle cx="205" cy="62" r="35" fill="var(--primary)"/><text x="205" y="59" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">1.0 Process</text><text x="205" y="72" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">Order</text></g>
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>Process 2.0: Dispatch KOT &amp; Receipt</strong> — Sends KOT to Kitchen and Receipt to Customer.')"><circle cx="205" cy="164" r="35" fill="var(--ok)"/><text x="205" y="161" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">2.0 Dispatch</text><text x="205" y="174" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">&amp; Notify</text></g>
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>Data Store D1: Menu &amp; Prices</strong> — Stores item prices and stock availability.')"><path d="M355 44 H495 M355 80 H495 M355 44 V80" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="425" y="66" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">D1: Menu DB</text></g>
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>Data Store D2: Active Orders</strong> — Stores paid orders and preparation status.')"><path d="M355 146 H495 M355 182 H495 M355 146 V182" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="425" y="168" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">D2: Orders DB</text></g>
+        <g style="cursor:pointer" onclick="setDfdTip('<strong>External Entity: Kitchen</strong> — Receives KOT from Process 2.0.')"><rect x="565" y="88" width="95" height="42" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/><text x="612" y="113" fill="var(--ink)" font-size="11" font-weight="700" text-anchor="middle">Kitchen</text></g>
+        <line x1="105" y1="98" x2="170" y2="70" stroke="var(--primary)" stroke-width="2" marker-end="url(#dfdArrow)"/>
+        <line x1="170" y1="156" x2="105" y2="118" stroke="var(--accent)" stroke-width="2" marker-end="url(#dfdArrow)"/>
+        <line x1="355" y1="62" x2="240" y2="62" stroke="currentColor" stroke-width="1.8" marker-end="url(#dfdArrow)"/>
+        <line x1="355" y1="164" x2="240" y2="164" stroke="currentColor" stroke-width="1.8" marker-end="url(#dfdArrow)"/>
+        <polyline points="232,142 300,113 565,113" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#dfdArrow)"/>
+        <line x1="236" y1="76" x2="355" y2="152" stroke="currentColor" stroke-width="1.8" marker-end="url(#dfdArrow)"/>
+      `;
+    }
+  }
+  document.getElementById('btnDfdL0').addEventListener('click', () => drawDfdVisual(0));
+  document.getElementById('btnDfdL1').addEventListener('click', () => drawDfdVisual(1));
+  drawDfdVisual(0);
+
+  // Decision Table Simulator (8 rules for 3 conditions)
+  const DT_RULES = [
+    { c:[1,1,1], a:[1,1,0], msg:'Rule R1: Prime Member + Order ≥ ₹500 + Valid Coupon → Free Express Shipping + 20% Combined Discount!' },
+    { c:[1,1,0], a:[1,1,0], msg:'Rule R2: Prime Member + Order ≥ ₹500 (No Coupon) → Free Express Shipping + 10% Member Discount.' },
+    { c:[1,0,1], a:[1,1,0], msg:'Rule R3: Prime Member + Order < ₹500 + Valid Coupon → Free Express Shipping + 10% Coupon Discount.' },
+    { c:[1,0,0], a:[1,0,0], msg:'Rule R4: Prime Member + Order < ₹500 → Free Express Shipping (No Discount).' },
+    { c:[0,1,1], a:[0,1,0], msg:'Rule R5: Guest + Order ≥ ₹500 + Valid Coupon → Free Standard Shipping + 10% Coupon Discount.' },
+    { c:[0,1,0], a:[0,0,0], msg:'Rule R6: Guest + Order ≥ ₹500 → Free Standard Shipping (No Discount).' },
+    { c:[0,0,1], a:[0,1,1], msg:'Rule R7: Guest + Order < ₹500 + Valid Coupon → 10% Coupon Discount, but ₹50 Shipping Fee applies.' },
+    { c:[0,0,0], a:[0,0,1], msg:'Rule R8: Guest + Order < ₹500 (No Coupon) → Full Price + ₹50 Standard Shipping Fee.' }
+  ];
+  function renderDT() {
+    const c1 = document.getElementById('dtC1').checked ? 1 : 0;
+    const c2 = document.getElementById('dtC2').checked ? 1 : 0;
+    const c3 = document.getElementById('dtC3').checked ? 1 : 0;
+    const hit = DT_RULES.findIndex(r => r.c[0]===c1 && r.c[1]===c2 && r.c[2]===c3);
+    const condNames = ['C1: Prime Member?', 'C2: Order ≥ ₹500?', 'C3: Valid Coupon?'];
+    const actNames = ['Free Express Shipping', 'Apply Discount (10–20%)', 'Charge ₹50 Shipping'];
+    let h = `<table><thead><tr><th>Quadrant Stub</th>${DT_RULES.map((_,i)=>`<th class="${i===hit?'dt-active':''}">R${i+1}</th>`).join('')}</tr></thead><tbody>`;
+    condNames.forEach((cn, ci) => {
+      h += `<tr><td>${cn}</td>${DT_RULES.map((r,ri)=>`<td class="${ri===hit?'dt-active':''}">${r.c[ci]?'Y':'N'}</td>`).join('')}</tr>`;
+    });
+    actNames.forEach((an, ai) => {
+      h += `<tr><td><strong>${an}</strong></td>${DT_RULES.map((r,ri)=>`<td class="${ri===hit?'dt-active':''}">${r.a[ai]?'X':'—'}</td>`).join('')}</tr>`;
+    });
+    h += '</tbody></table>';
+    document.getElementById('dtContainer').innerHTML = h;
+    document.getElementById('dtOutcome').innerHTML = `<strong>Active Column (R${hit+1}):</strong> ${DT_RULES[hit].msg}`;
+  }
+  ['dtC1','dtC2','dtC3'].forEach(id => document.getElementById(id).addEventListener('change', renderDT));
+  renderDT();
+
+  // IEEE 830 SRS Explorer
+  const SRS_SECTIONS = {
+    1: '<strong>Section 1: Introduction</strong><br><em>1.1 Purpose:</em> Specify functional &amp; non-functional requirements for the Smart Campus Canteen WebApp.<br><em>1.2 Scope:</em> Eliminates physical queue bottlenecks by allowing students to pre-order meals via UPI.<br><em>1.3 Definitions:</em> KOT (Kitchen Order Ticket), SLA (Service Level Agreement).',
+    2: '<strong>Section 2: Overall Description</strong><br><em>2.1 Product Perspective:</em> Cloud-hosted REST API backend + mobile browser frontend.<br><em>2.3 User Characteristics:</em> Students (mobile-savvy), Kitchen Staff (tablet touchscreen), Admin.<br><em>2.4 Constraints:</em> Must handle 1,200 concurrent orders between 12:30 PM and 1:15 PM.',
+    3: '<strong>Section 3: Specific Requirements</strong><br><em>3.1 External Interfaces:</em> Razorpay/UPI Payment Gateway API, College SSO Login.<br><em>3.2 Functional Requirements:</em> FR-1 Menu Browsing, FR-2 Cart &amp; Slot Booking, FR-3 Digital KOT Generation.<br><em>3.3 Performance &amp; Security:</em> API latency &lt; 400ms; TLS 1.3 encryption; role-based access.',
+    4: '<strong>Appendices &amp; Index</strong><br>Includes Level 0 &amp; Level 1 Data Flow Diagrams, Entity-Relationship Diagram (ERD), Decision Tables, and the Requirement Traceability Matrix (RTM).'
+  };
+  function showSrs(k) {
+    document.querySelectorAll('#srsBtns .btn').forEach(b => b.classList.toggle('active', b.dataset.s === String(k)));
+    document.getElementById('srsDetailBox').innerHTML = SRS_SECTIONS[k];
+  }
+  document.querySelectorAll('#srsBtns .btn').forEach(b => b.addEventListener('click', () => showSrs(b.dataset.s)));
+  showSrs(1);
+
+  // Cohesion & Coupling Spectrum Explorer
+  const COH = [
+    ['1. Coincidental (Worst)', 'Unrelated utilities thrown into one module.', 'def misc_bag(): calc_gpa(); compress_zip(); ping_server()'],
+    ['2. Logical', 'Operations grouped by category and chosen via a flag.', 'def io_handler(op): if op==1: read_db() else: print_pdf()'],
+    ['3. Temporal', 'Grouped because they execute at the same time (e.g., startup).', 'def boot(): clear_tmp(); check_license(); open_socket()'],
+    ['4. Procedural', 'Grouped because they follow a fixed sequence of steps.', 'def workflow(): validate_user(); load_cart(); log_visit()'],
+    ['5. Communicational', 'Functions operate on the exact same input/output data record.', 'def student_ops(stu): update_marks(stu); format_marksheet(stu)'],
+    ['6. Sequential', 'Output of one part serves as direct input to the next.', 'def etl(raw): return load_db(transform(clean(raw)))'],
+    ['7. Functional (Best)', 'Every element contributes to one single, well-defined task.', 'def compute_net_salary(basic, tax_rate): return basic * (1 - tax_rate)']
+  ];
+  const COUP = [
+    ['1. Data Coupling (Best)', 'Modules communicate strictly by passing primitive data parameters.', 'calculate_emi(principal, rate, months)'],
+    ['2. Stamp Coupling', 'Passing an entire composite object when only one field is needed.', 'print_city(entire_employee_record_object)'],
+    ['3. Control Coupling', 'One module passes a control flag dictating another module\'s internal branch.', 'save_record(data, is_admin_override_flag)'],
+    ['4. Common Coupling', 'Multiple modules read and mutate a shared global variable.', 'global ACTIVE_USERS; ACTIVE_USERS += 1'],
+    ['5. Content Coupling (Worst)', 'One module directly modifies internal data or branches inside another module.', 'auth_module._session_tokens.clear()']
+  ];
+  function updateModSpectrum() {
+    const ci = +document.getElementById('u2CohSl').value - 1;
+    const pi = +document.getElementById('u2CoupSl').value - 1;
+    document.getElementById('u2CohName').textContent = COH[ci][0];
+    document.getElementById('u2CoupName').textContent = COUP[pi][0];
+    const score = Math.round(((ci + 1) / 7 * 50) + ((5 - pi) / 5 * 50));
+    document.getElementById('u2ModOut').innerHTML = `
+      <strong>Design Quality Score: ${score}%</strong> (Goal: High Cohesion + Low Coupling)<br>
+      <div style="margin-top:0.35rem;"><strong>Cohesion:</strong> ${COH[ci][1]} <code>${COH[ci][2]}</code></div>
+      <div style="margin-top:0.3rem;"><strong>Coupling:</strong> ${COUP[pi][1]} <code>${COUP[pi][2]}</code></div>
+    `;
+  }
+  document.getElementById('u2CohSl').addEventListener('input', updateModSpectrum);
+  document.getElementById('u2CoupSl').addEventListener('input', updateModSpectrum);
+  updateModSpectrum();
+
+  /* ========================================================================
+     6. UNIT III INTERACTIVES (V&V CLASSIFIER, RELIABILITY, CMM STAIRCASE)
+     ======================================================================== */
+  const VV_CASES = [
+    ['Conducting a Formal Technical Review (FTR) of the SRS Document', 'Verification'],
+    ['Executing Beta Acceptance Testing with real campus students', 'Validation'],
+    ['Performing a Fagan Code Inspection using a checklist', 'Verification'],
+    ['Running JUnit / PyTest unit test cases on the payment class', 'Validation'],
+    ['Auditing the SQA Plan against ISO 9001 clauses', 'Verification'],
+    ['Load-testing the live canteen API with 1,200 simulated users', 'Validation']
+  ];
+  let vvPicks = {};
+  function renderVvUnit3() {
+    let right = 0;
+    document.getElementById('u3VvGrid').innerHTML = VV_CASES.map((c, i) => {
+      const p = vvPicks[i];
+      if (p === c[1]) right++;
+      const tag = !p ? '' : (p === c[1] ? '<span style="color:var(--ok);font-weight:700;">✓ Correct</span>' : `<span style="color:var(--err);font-weight:700;">✗ It is ${c[1]}</span>`);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;background:var(--card);padding:0.45rem 0.7rem;border-radius:6px;border:1px solid var(--border);flex-wrap:wrap;">
+        <span style="font-size:0.85rem;">${i+1}. ${c[0]}</span>
+        <div style="display:flex;gap:0.35rem;align-items:center;">
+          <button class="btn u3-vv-btn" data-i="${i}" data-v="Verification">Verification</button>
+          <button class="btn u3-vv-btn" data-i="${i}" data-v="Validation">Validation</button>
+          ${tag}
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('u3VvScore').innerHTML = `<strong>V&amp;V Score: ${right} / ${VV_CASES.length}</strong> — Remember: Static reviews = Verification; Executing code = Validation.`;
+    document.querySelectorAll('.u3-vv-btn').forEach(b => b.addEventListener('click', () => {
+      vvPicks[b.dataset.i] = b.dataset.v;
+      renderVvUnit3();
+    }));
+  }
+  renderVvUnit3();
+
+  function updateRelUnit3() {
+    const mttf = Math.max(1, +document.getElementById('u3Mttf').value || 1);
+    const mttr = Math.max(0.1, +document.getElementById('u3Mttr').value || 0.1);
+    const mtbf = mttf + mttr;
+    const avail = (mttf / mtbf) * 100;
+    document.getElementById('u3RelOut').innerHTML = `<strong>MTBF = MTTF + MTTR = ${mtbf.toFixed(1)} hrs</strong> | <strong>System Availability = ${avail.toFixed(3)}%</strong>`;
+  }
+  document.getElementById('u3Mttf').addEventListener('input', updateRelUnit3);
+  document.getElementById('u3Mttr').addEventListener('input', updateRelUnit3);
+  updateRelUnit3();
+
+  const CMM_LEVELS = {
+    1: ['Level 1: Initial (Ad-Hoc)', 'Processes are chaotic and undocumented; success depends entirely on individual "heroics" and late-night firefighting.', 'None (No formal KPAs)', 'P-CMM Level 1: Inconsistent staffing, skill gaps, and high developer burnout.'],
+    2: ['Level 2: Repeatable', 'Basic project management is established to track cost, schedule, and functionality so earlier successes can be repeated.', 'Requirements Management, Project Planning, Tracking, SQA, SCM', 'P-CMM Level 2 (Managed): Basic training, performance feedback, and work environment setup.'],
+    3: ['Level 3: Defined', 'The organization documents a standard software process for both engineering and management, tailored for each project.', 'Org Process Definition, Training Program, Peer Reviews, Integrated SW Mgmt', 'P-CMM Level 3 (Defined): Competency-based career paths and participatory culture.'],
+    4: ['Level 4: Quantitatively Managed', 'Detailed statistical metrics are collected to quantitatively control both software process performance and product quality.', 'Quantitative Process Management, Software Quality Management', 'P-CMM Level 4 (Predictable): Mentoring, empowered workgroups, and quantitative capability tracking.'],
+    5: ['Level 5: Optimizing', 'Focuses on continuous process improvement through quantitative feedback, root-cause defect prevention, and piloting new technologies.', 'Defect Prevention, Technology Change Mgmt, Process Change Mgmt', 'P-CMM Level 5 (Optimizing): Continuous workforce innovation and coaching.']
+  };
+  function showCmm3(l) {
+    document.querySelectorAll('#u3CmmStairs .cmm-bar').forEach(b => b.classList.toggle('active', b.dataset.l === String(l)));
+    const d = CMM_LEVELS[l];
+    document.getElementById('u3CmmDetail').innerHTML = `<strong>${d[0]}</strong><p style="margin:0.3rem 0;font-size:0.86rem;">${d[1]}</p><strong>Key Process Areas (KPAs):</strong> ${d[2]}<br><strong>People CMM (P-CMM) Equivalent:</strong> ${d[3]}`;
+  }
+  document.querySelectorAll('#u3CmmStairs .cmm-bar').forEach(b => b.addEventListener('click', () => showCmm3(b.dataset.l)));
+  showCmm3(1);
+
+  /* ========================================================================
+     7. UNIT IV INTERACTIVES (V-MODEL, INTEGRATION SIM, CFG, BVA, FP)
+     ======================================================================== */
+  window.inspectV = function(k) {
+    const map = {
+      acc: '<strong>Acceptance Testing ↔ Requirements (SRS):</strong> Validates that the complete system satisfies business needs and SRS criteria (Alpha &amp; Beta testing).',
+      sys: '<strong>System Testing ↔ System Architecture:</strong> Verifies end-to-end performance, security, recovery, and stress compliance across the entire system.',
+      int: '<strong>Integration Testing ↔ Component Design:</strong> Verifies interfaces and data exchange between collaborating modules using Drivers and Stubs.',
+      unit: '<strong>Unit Testing ↔ Source Code:</strong> White-box verification of individual functions/classes for logic, loops, and boundary conditions.'
+    };
+    document.getElementById('vModelCaption').innerHTML = map[k];
+  };
+
+  // Top-Down vs Bottom-Up Integration Simulator
+  let u4IntStep = 1;
+  function renderU4Integ() {
+    const mode = document.getElementById('u4IntMode').value;
+    document.getElementById('u4IntStepLbl').textContent = `Step ${u4IntStep} of 4`;
+    const nodes = [
+      { id:'M1 (Main)', x:310, y:32 },
+      { id:'M2 (Auth)', x:180, y:102 }, { id:'M3 (Order)', x:440, y:102 },
+      { id:'M4 (Login)', x:105, y:175 }, { id:'M5 (OTP)', x:255, y:175 },
+      { id:'M6 (Cart)', x:375, y:175 }, { id:'M7 (Pay)', x:515, y:175 }
+    ];
+    const edges = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]];
+    const getStyle = i => {
+      if (mode === 'td') {
+        if (u4IntStep === 1) return i===0 ? ['#355C4A','Testing M1'] : (i<=2 ? ['#C26D3A','Test Stub'] : ['#8B9690','Not Built']);
+        if (u4IntStep === 2) return i<=1 ? ['#355C4A','Integrated'] : (i===2||i===3||i===4 ? ['#C26D3A','Test Stub'] : ['#8B9690','Not Built']);
+        if (u4IntStep === 3) return i<=4 ? ['#355C4A','Integrated'] : ['#C26D3A','Test Stub'];
+        return ['#2D6A4F','All Integrated'];
+      } else {
+        if (u4IntStep === 1) return i>=3 ? ['#355C4A','Testing Leaf'] : (i>=1 ? ['#2B5B7A','Test Driver'] : ['#8B9690','Not Built']);
+        if (u4IntStep === 2) return i>=1 ? ['#355C4A','Integrated'] : ['#2B5B7A','Test Driver'];
+        if (u4IntStep === 3) return ['#355C4A','Testing Root'];
+        return ['#2D6A4F','All Integrated'];
+      }
+    };
+    document.getElementById('u4IntNote').innerHTML = mode === 'td'
+      ? '<strong>Top-Down Integration:</strong> Begins at root module <code>M1</code>. Unfinished child modules are simulated by <strong>Test Stubs</strong> (terracotta) returning dummy responses.'
+      : '<strong>Bottom-Up Integration:</strong> Begins at leaf worker modules <code>M4–M7</code>. Unfinished parent callers are simulated by <strong>Test Drivers</strong> (blue) passing test inputs.';
+    document.getElementById('u4IntSvg').innerHTML =
+      edges.map(([a,b]) => `<line x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}" stroke="currentColor" stroke-width="2" opacity="0.4"/>`).join('') +
+      nodes.map((n, i) => {
+        const [bg, lbl] = getStyle(i);
+        return `<rect x="${n.x-48}" y="${n.y-18}" width="96" height="36" rx="6" fill="${bg}"/><text x="${n.x}" y="${n.y-2}" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">${n.id}</text><text x="${n.x}" y="${n.y+11}" fill="#fff" font-size="9" opacity="0.92" text-anchor="middle">${lbl}</text>`;
+      }).join('');
+  }
+  document.getElementById('u4IntMode').addEventListener('change', () => { u4IntStep = 1; renderU4Integ(); });
+  document.getElementById('u4IntNext').addEventListener('click', () => { if (u4IntStep < 4) u4IntStep++; renderU4Integ(); });
+  document.getElementById('u4IntPrev').addEventListener('click', () => { if (u4IntStep > 1) u4IntStep--; renderU4Integ(); });
+  renderU4Integ();
+
+  // White-Box CFG & Cyclomatic Complexity Lab
+  const CFG_EX = [
+    {
+      code: '1. def check_eligibility(att):\n2.   if att >= 75:\n3.     return "Allowed"\n4.   else:\n5.     return "Detained"\n6. end',
+      E: 5, N: 5, P: 1,
+      paths: 'V(G) = 2 Independent Paths: Path 1 (1→2→3→6) & Path 2 (1→2→5→6)',
+      svg: `<circle cx="150" cy="24" r="14" fill="var(--primary)"/><text x="150" y="28" fill="#fff" font-size="10" text-anchor="middle">1</text>
+            <line x1="150" y1="38" x2="150" y2="62" stroke="currentColor" stroke-width="2"/>
+            <polygon points="150,62 175,80 150,98 125,80" fill="var(--accent)"/><text x="150" y="84" fill="#fff" font-size="10" text-anchor="middle">2 (if)</text>
+            <line x1="125" y1="80" x2="85" y2="125" stroke="currentColor" stroke-width="1.8"/><circle cx="85" cy="135" r="14" fill="var(--primary)"/><text x="85" y="139" fill="#fff" font-size="10" text-anchor="middle">3</text>
+            <line x1="175" y1="80" x2="215" y2="125" stroke="currentColor" stroke-width="1.8"/><circle cx="215" cy="135" r="14" fill="var(--primary)"/><text x="215" y="139" fill="#fff" font-size="10" text-anchor="middle">5</text>
+            <line x1="85" y1="149" x2="140" y2="185" stroke="currentColor" stroke-width="1.8"/><line x1="215" y1="149" x2="160" y2="185" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="150" cy="192" r="14" fill="var(--ok)"/><text x="150" y="196" fill="#fff" font-size="10" text-anchor="middle">6</text>`
+    },
+    {
+      code: '1. total = 0\n2. while items_left:\n3.   if price > 500:\n4.     total += price * 0.9\n5.   else: total += price\n6. return total',
+      E: 7, N: 6, P: 2,
+      paths: 'V(G) = 3 Independent Paths: (1) Loop 0x, (2) Loop with price>500, (3) Loop with price≤500',
+      svg: `<circle cx="150" cy="22" r="13" fill="var(--primary)"/><text x="150" y="26" fill="#fff" font-size="10" text-anchor="middle">1</text>
+            <line x1="150" y1="35" x2="150" y2="55" stroke="currentColor" stroke-width="1.8"/>
+            <polygon points="150,55 174,72 150,89 126,72" fill="var(--accent)"/><text x="150" y="76" fill="#fff" font-size="9.5" text-anchor="middle">2 while</text>
+            <polygon points="150,108 174,125 150,142 126,125" fill="var(--accent)"/><text x="150" y="129" fill="#fff" font-size="9.5" text-anchor="middle">3 if</text>
+            <line x1="150" y1="89" x2="150" y2="108" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="95" cy="162" r="13" fill="var(--primary)"/><text x="95" y="166" fill="#fff" font-size="10" text-anchor="middle">4</text>
+            <circle cx="205" cy="162" r="13" fill="var(--primary)"/><text x="205" y="166" fill="#fff" font-size="10" text-anchor="middle">5</text>
+            <line x1="126" y1="125" x2="95" y2="149" stroke="currentColor" stroke-width="1.6"/><line x1="174" y1="125" x2="205" y2="149" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M95 175 V182 H55 V72 H126 M205 175 V182 H55" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M 174 72 Q 255 72 255 204 L 164 204" fill="none" stroke="var(--info)" stroke-width="1.6"/>
+            <circle cx="150" cy="204" r="13" fill="var(--ok)"/><text x="150" y="208" fill="#fff" font-size="10" text-anchor="middle">6</text>`
+    },
+    {
+      code: '1. if marks >= 90: return "A"\n2. elif marks >= 75: return "B"\n3. elif marks >= 50: return "C"\n4. else: return "F"',
+      E: 10, N: 8, P: 3,
+      paths: 'V(G) = 4 Independent Paths: Grade A, Grade B, Grade C, Grade F',
+      svg: `<polygon points="150,14 174,30 150,46 126,30" fill="var(--accent)"/><text x="150" y="34" fill="#fff" font-size="9" text-anchor="middle">P1</text>
+            <polygon points="150,64 174,80 150,96 126,80" fill="var(--accent)"/><text x="150" y="84" fill="#fff" font-size="9" text-anchor="middle">P2</text>
+            <polygon points="150,114 174,130 150,146 126,130" fill="var(--accent)"/><text x="150" y="134" fill="#fff" font-size="9" text-anchor="middle">P3</text>
+            <line x1="150" y1="46" x2="150" y2="64" stroke="currentColor" stroke-width="1.8"/><line x1="150" y1="96" x2="150" y2="114" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="150" cy="190" r="14" fill="var(--ok)"/><text x="150" y="194" fill="#fff" font-size="10" text-anchor="middle">End</text>
+            <path d="M174 30 H235 V190 H164 M174 80 H215 V190 M174 130 H195 V190 M126 130 H95 V190 H136" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="235" cy="110" r="9" fill="var(--primary)"/><text x="235" y="113" fill="#fff" font-size="9" text-anchor="middle">A</text><circle cx="215" cy="135" r="9" fill="var(--primary)"/><text x="215" y="138" fill="#fff" font-size="9" text-anchor="middle">B</text><circle cx="195" cy="160" r="9" fill="var(--primary)"/><text x="195" y="163" fill="#fff" font-size="9" text-anchor="middle">C</text><circle cx="95" cy="160" r="9" fill="var(--primary)"/><text x="95" y="163" fill="#fff" font-size="9" text-anchor="middle">F</text>`
+    }
+  ];
+  function showCfgEx(idx) {
+    document.querySelectorAll('.u4-cfg-btn').forEach(b => b.classList.toggle('active', b.dataset.idx === String(idx)));
+    const ex = CFG_EX[idx];
+    document.getElementById('u4CfgCode').textContent = ex.code;
+    document.getElementById('u4CfgSvg').innerHTML = ex.svg;
+    document.getElementById('u4CfgPaths').textContent = ex.paths;
+    const vg = ex.E - ex.N + 2;
+    document.getElementById('u4CfgCalc').innerHTML = `<strong>Step-by-Step Calculation:</strong><br>Edges (<i>E</i>) = ${ex.E}, Nodes (<i>N</i>) = ${ex.N}, Predicate Nodes (<i>P</i>) = ${ex.P}<br>
+      <i>V(G)</i> = <i>E</i> − <i>N</i> + 2 = ${ex.E} − ${ex.N} + 2 = <strong>${vg}</strong> &nbsp;|&nbsp; <i>P</i> + 1 = ${ex.P} + 1 = <strong>${vg}</strong>`;
+  }
+  document.querySelectorAll('.u4-cfg-btn').forEach(b => b.addEventListener('click', () => showCfgEx(+b.dataset.idx)));
+  showCfgEx(0);
+
+  // BVA & ECP Generator
+  function renderU4Bva() {
+    const mn = +document.getElementById('u4BvaMin').value;
+    const mx = +document.getElementById('u4BvaMax').value;
+    const nom = Math.round((mn + mx) / 2);
+    const rob = document.getElementById('u4BvaType').value === 'rob';
+    const cases = [];
+    if (rob) cases.push(['TC-1', mn - 1, 'Min - 1 (Invalid Lower Equivalence Class)', 'Reject']);
+    cases.push(['TC-'+(cases.length+1), mn, 'Min (Lower Boundary — Valid)', 'Accept']);
+    cases.push(['TC-'+(cases.length+1), mn + 1, 'Min + 1 (Just Inside Lower Boundary)', 'Accept']);
+    cases.push(['TC-'+(cases.length+1), nom, 'Nominal (Midpoint of Valid Equivalence Class)', 'Accept']);
+    cases.push(['TC-'+(cases.length+1), mx - 1, 'Max - 1 (Just Inside Upper Boundary)', 'Accept']);
+    cases.push(['TC-'+(cases.length+1), mx, 'Max (Upper Boundary — Valid)', 'Accept']);
+    if (rob) cases.push(['TC-'+(cases.length+1), mx + 1, 'Max + 1 (Invalid Upper Equivalence Class)', 'Reject']);
+
+    document.getElementById('u4BvaTbl').innerHTML = `<table><thead><tr><th>Test ID</th><th>Input Value</th><th>Boundary / Equivalence Partition</th><th>Expected Output</th></tr></thead>
+      <tbody>${cases.map(c => `<tr><td>${c[0]}</td><td><strong>${c[1]}</strong></td><td>${c[2]}</td><td><strong style="color:${c[3]==='Accept'?'var(--ok)':'var(--err)'}">${c[3]}</strong></td></tr>`).join('')}</tbody></table>`;
+  }
+  ['u4BvaMin','u4BvaMax','u4BvaType'].forEach(id => document.getElementById(id).addEventListener('input', renderU4Bva));
+  renderU4Bva();
+
+  // Function Point Calculator
+  function calcU4Fp() {
+    const ei = +document.getElementById('u4FpEi').value || 0;
+    const eo = +document.getElementById('u4FpEo').value || 0;
+    const eq = +document.getElementById('u4FpEq').value || 0;
+    const ilf = +document.getElementById('u4FpIlf').value || 0;
+    const eif = +document.getElementById('u4FpEif').value || 0;
+    const fi = +document.getElementById('u4FpFi').value;
+    document.getElementById('u4FpFiVal').textContent = fi;
+    const ufp = ei*4 + eo*5 + eq*4 + ilf*10 + eif*7;
+    const vaf = 0.65 + 0.01 * fi;
+    const fp = ufp * vaf;
+    document.getElementById('u4FpOut').innerHTML = `<strong>Unadjusted FP (UFP):</strong> (${ei}×4)+(${eo}×5)+(${eq}×4)+(${ilf}×10)+(${eif}×7) = <strong>${ufp}</strong><br>
+      <strong>Value Adjustment Factor (VAF):</strong> 0.65 + 0.01(${fi}) = <strong>${vaf.toFixed(2)}</strong> &nbsp;→&nbsp; <strong>Final Function Points (FP) = ${fp.toFixed(1)}</strong>`;
+  }
+  ['u4FpEi','u4FpEo','u4FpEq','u4FpIlf','u4FpEif','u4FpFi'].forEach(id => document.getElementById(id).addEventListener('input', calcU4Fp));
+  calcU4Fp();
+
+  /* ========================================================================
+     8. UNIT V INTERACTIVES (COCOMO, PERT/CPM, RMMM, MAINTENANCE)
+     ======================================================================== */
+  function calcU5Cocomo() {
+    const mode = document.getElementById('u5CocMode').value;
+    const k = +document.getElementById('u5CocK').value;
+    document.getElementById('u5CocKLbl').textContent = k;
+    const tbl = { organic: [2.4, 1.05, 2.5, 0.38, 'Organic'], semi: [3.0, 1.12, 2.5, 0.35, 'Semi-Detached'], embedded: [3.6, 1.20, 2.5, 0.32, 'Embedded'] };
+    const [a, b, c, d, lbl] = tbl[mode];
+    const E = a * Math.pow(k, b);
+    const D = c * Math.pow(E, d);
+    const staff = E / D;
+    document.getElementById('u5CocDerivation').innerHTML = `
+      <strong>University Exam Step-by-Step Solution (${lbl} Mode, Size = ${k} KLOC):</strong><br>
+      1. <strong>Effort (<i>E</i>):</strong> <i>E</i> = a<sub>b</sub> × (KLOC)<sup>b<sub>b</sub></sup> = ${a} × ${k}<sup>${b}</sup> = <strong>${E.toFixed(2)} Person-Months</strong><br>
+      2. <strong>Development Time (<i>D</i>):</strong> <i>D</i> = c<sub>b</sub> × <i>E</i><sup>d<sub>b</sub></sup> = ${c} × ${E.toFixed(2)}<sup>${d}</sup> = <strong>${D.toFixed(2)} Months</strong><br>
+      3. <strong>Average Team Size (<i>N</i>):</strong> <i>N</i> = <i>E</i> / <i>D</i> = ${E.toFixed(2)} / ${D.toFixed(2)} = <strong>${staff.toFixed(1)} Persons</strong>
+    `;
+  }
+  document.getElementById('u5CocMode').addEventListener('change', calcU5Cocomo);
+  document.getElementById('u5CocK').addEventListener('input', calcU5Cocomo);
+  calcU5Cocomo();
+
+  // PERT/CPM Interactive Network
+  const CPM_TASKS = [
+    { id:'A', name:'Req. Analysis', dur:3, es:0, ef:3, ls:0, lf:3, sl:0, crit:true, x:70, y:105 },
+    { id:'B', name:'UI Design', dur:4, es:3, ef:7, ls:5, lf:9, sl:2, crit:false, x:220, y:45 },
+    { id:'C', name:'DB & API Arch', dur:6, es:3, ef:9, ls:3, lf:9, sl:0, crit:true, x:220, y:165 },
+    { id:'D', name:'Frontend Dev', dur:4, es:7, ef:11, ls:9, lf:13, sl:2, crit:false, x:390, y:45 },
+    { id:'E', name:'Backend Dev', dur:4, es:9, ef:13, ls:9, lf:13, sl:0, crit:true, x:390, y:165 },
+    { id:'F', name:'System Test', dur:3, es:13, ef:16, ls:13, lf:16, sl:0, crit:true, x:575, y:105 }
+  ];
+  window.inspectCpmTask = function(i) {
+    const t = CPM_TASKS[i];
+    document.getElementById('u5CpmNote').innerHTML = `<strong>Task ${t.id} (${t.name}, Duration = ${t.dur}w):</strong> ES=${t.es}, EF=${t.ef} | LS=${t.ls}, LF=${t.lf} | <strong>Slack = ${t.sl} weeks</strong> → ${t.crit ? '<span style="color:var(--accent);font-weight:700;">ON CRITICAL PATH (Zero Delay Allowed)</span>' : 'Non-Critical (Can slip by 2 weeks without delaying project)'}`;
+  };
+  (function drawCpm() {
+    const links = [[0,1,false],[0,2,true],[1,3,false],[2,4,true],[3,5,false],[4,5,true]];
+    document.getElementById('u5CpmSvg').innerHTML =
+      links.map(([a,b,cr]) => `<line x1="${CPM_TASKS[a].x}" y1="${CPM_TASKS[a].y}" x2="${CPM_TASKS[b].x}" y2="${CPM_TASKS[b].y}" stroke="${cr?'var(--accent)':'currentColor'}" stroke-width="${cr?3:1.8}" opacity="${cr?1:0.45}"/>`).join('') +
+      CPM_TASKS.map((t, i) => `
+        <g style="cursor:pointer" onclick="inspectCpmTask(${i})">
+          <rect x="${t.x-58}" y="${t.y-24}" width="116" height="48" rx="7" fill="${t.crit?'var(--accent)':'var(--primary)'}"/>
+          <text x="${t.x}" y="${t.y-4}" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">${t.id}: ${t.name}</text>
+          <text x="${t.x}" y="${t.y+12}" fill="#fff" font-size="9.5" text-anchor="middle">${t.dur}w | Slack: ${t.sl}</text>
+        </g>
+      `).join('');
+  })();
+
+  // RMMM Interactive Scenarios
+  const RISKS = [
+    ['Lead Developer Resigns Mid-Project (Technical/Project Risk)', '30%', '$20,000', '$6,000', 'Enforce pair programming, clean code documentation, and cross-training across modules.', 'Maintain a standby contractor pool and re-assign non-critical tasks.'],
+    ['Late Client Scope Creep After SRS Freeze (Project Risk)', '60%', '$15,000', '$9,000', 'Get formal SRS sign-off and route all change requests through the Change Control Board (CCB).', 'Defer non-essential features to Increment 2 / Phase 2 release.'],
+    ['Third-Party Payment Gateway Downtime (Technical Risk)', '25%', '$12,000', '$3,000', 'Design modular payment adapter interface with automated retry and webhook verification.', 'Activate secondary backup payment provider via config toggle.'],
+    ['Database Query Bottleneck at Peak Load (Technical Risk)', '40%', '$18,000', '$7,200', 'Normalize schema early, add composite indexes, and run load tests during Integration.', 'Deploy Redis read-cache and scale read-replicas before launch.']
+  ];
+  function showRisk(i) {
+    document.querySelectorAll('#u5RiskBtns .btn').forEach(b => b.classList.toggle('active', b.dataset.r === String(i)));
+    const r = RISKS[i];
+    document.getElementById('u5RiskOut').innerHTML = `
+      <strong>${r[0]}</strong><br>
+      <strong>Risk Exposure:</strong> Probability (${r[1]}) × Impact (${r[2]}) = <strong style="color:var(--accent)">${r[3]}</strong><br>
+      <div style="margin-top:0.35rem;"><strong>1. Risk Mitigation (Proactive Prevention):</strong> ${r[4]}</div>
+      <div style="margin-top:0.25rem;"><strong>2. Contingency Plan (If Risk Occurs):</strong> ${r[5]}</div>
+    `;
+  }
+  document.querySelectorAll('#u5RiskBtns .btn').forEach(b => b.addEventListener('click', () => showRisk(+b.dataset.r)));
+  showRisk(0);
+
+  // Maintenance Examples
+  window.showMaint = function(i) {
+    const m = [
+      '<strong>1. Perfective Maintenance (~50% of total effort):</strong> Adding new user-requested features and improving performance—e.g., adding "Dark Mode" and "UPI AutoPay" to an existing college fee portal.',
+      '<strong>2. Adaptive Maintenance (~25% of total effort):</strong> Modifying software to work in a changed technical or regulatory environment—e.g., updating a banking app for new RBI guidelines or Android 16.',
+      '<strong>3. Corrective Maintenance (~20% of total effort):</strong> Diagnosing and fixing residual defects discovered after deployment—e.g., fixing a rounding bug in GST invoice calculation.',
+      '<strong>4. Preventive Maintenance / Re-engineering (~5% of total effort):</strong> Refactoring legacy code and updating documentation today to make future changes easier and safer.'
+    ];
+    document.getElementById('u5MaintDetail').innerHTML = m[i];
+  };
+})();
+</script>
+</body>
+</html>

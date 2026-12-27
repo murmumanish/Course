@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Computing — Interactive Study Workbench</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (Academic Editorial Aesthetic)
+       ========================================================================== */
+    :root {
+      --bg-page: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #E2E8F0;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+      --text-faint: #64748B;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: #EEF2FF;
+      --accent: #0D9488;
+      --accent-soft: #CCFBF1;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --success: #059669;
+      --success-soft: #D1FAE5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --header-h: 64px;
+      --sidebar-w: 290px;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0F172A;
+      --bg-card: #1E293B;
+      --bg-subtle: #283548;
+      --bg-hover: #334155;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #F1F5F9;
+      --text-muted: #CBD5E1;
+      --text-faint: #94A3B8;
+      --primary: #818CF8;
+      --primary-hover: #6366F1;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --accent: #2DD4BF;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-faint);
+      font-weight: 500;
+    }
+
+    .search-wrap {
+      flex: 1 1 220px;
+      max-width: 340px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 8px 32px 8px 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-wrap input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-faint);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+      padding: 2px 6px;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .progress-track {
+      width: 84px;
+      height: 7px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--text-faint); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* View Tabs Bar */
+    .nav-tabs {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT (SIDEBAR + CONTENT)
+       ========================================================================== */
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      min-height: calc(100vh - 110px);
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 16px 14px 40px;
+      position: sticky;
+      top: 108px;
+      height: calc(100vh - 108px);
+      overflow-y: auto;
+      transition: transform 0.2s ease;
+    }
+    .sidebar.collapsed { display: none; }
+    .sidebar-unit {
+      margin-bottom: 16px;
+    }
+    .sidebar-unit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .sidebar-topic {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .sidebar-topic:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .sidebar-topic input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sidebar-topic.done span {
+      text-decoration: line-through;
+      color: var(--text-faint);
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px 64px;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* ==========================================================================
+       STUDY NOTES CARDS & TYPOGRAPHY
+       ========================================================================== */
+    .course-hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .course-hero h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .course-hero p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 14px; }
+    .co-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .co-chip {
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+    .co-chip strong { color: var(--primary); display: block; margin-bottom: 2px; }
+
+    .unit-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 28px 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .unit-banner h2 { font-size: 1.3rem; color: var(--text-main); }
+    .co-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .topic-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .topic-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .topic-header h3 { font-size: 1.08rem; color: var(--text-main); }
+    .topic-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .topic-check input { accent-color: var(--accent); cursor: pointer; }
+    .topic-card p { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 10px; }
+    .topic-card ul, .topic-card ol {
+      margin: 8px 0 12px 20px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .topic-card li { margin-bottom: 5px; }
+    .topic-card strong { color: var(--text-main); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .takeaway {
+      background: var(--primary-soft);
+      border-left: 3.5px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      margin-top: 12px;
+    }
+    .takeaway strong { color: var(--primary); }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      margin: 10px 0;
+      color: var(--text-main);
+    }
+
+    .diagram-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .diagram-box svg { max-width: 100%; height: auto; }
+    .diagram-caption {
+      font-size: 0.76rem;
+      color: var(--text-faint);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE LABS
+       ========================================================================== */
+    .labs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .lab-pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lab-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .lab-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lab-panel.active { display: block; }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      margin-top: 14px;
+    }
+    .control-group {
+      margin-bottom: 12px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+    .control-group select, .control-group input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.86rem;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-card {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+    .stat-card .label { font-size: 0.74rem; color: var(--text-faint); font-weight: 600; text-transform: uppercase; }
+    .stat-card .val { font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+
+    /* Shared Responsibility Stack */
+    .stack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .stack-customer {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .stack-provider {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Load Balancer Nodes */
+    .node-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .vm-node {
+      border: 2px solid var(--accent);
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .vm-node:hover { transform: translateY(-2px); }
+    .vm-node.down {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      opacity: 0.85;
+    }
+    .load-bar-bg {
+      height: 8px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .load-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s;
+    }
+
+    /* Code / Payload Inspector */
+    .code-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       FLASHCARDS
+       ========================================================================== */
+    .fc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .fc-stage {
+      perspective: 1100px;
+      max-width: 680px;
+      margin: 0 auto 18px;
+    }
+    .fc-card {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .fc-q { font-size: 1.2rem; font-weight: 700; text-align: center; margin: auto 0; }
+    .fc-a { font-size: 0.98rem; text-align: center; margin: auto 0; color: var(--text-main); }
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       EXAM QUIZ
+       ========================================================================== */
+    .quiz-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--text-main); font-weight: 600; }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--text-main); }
+    .quiz-explain {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: 0.87rem;
+      border-left: 3.5px solid var(--accent);
+    }
+
+    /* ==========================================================================
+       CHEAT SHEET & PRINT STYLES
+       ========================================================================== */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .cheat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      break-inside: avoid;
+    }
+    .cheat-card h3 {
+      font-size: 0.96rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .cheat-card ul { margin-left: 16px; font-size: 0.82rem; color: var(--text-muted); }
+    .cheat-card li { margin-bottom: 4px; }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 108px;
+        z-index: 90;
+        box-shadow: var(--shadow-md);
+      }
+      .main-content { padding: 18px 14px 48px; }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 11px; }
+      .topbar, .sidebar, .no-print { display: none !important; }
+      .main-content { padding: 0 !important; }
+      .view-section { display: none !important; }
+      #view-cheatsheet { display: block !important; }
+      .cheat-card, table, th, td { border-color: #999 !important; box-shadow: none !important; background: #fff !important; color: #000 !important; }
+      .cheat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY HEADER
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="btn btn-sm" id="btnToggleSidebar" title="Toggle Syllabus Sidebar" aria-label="Toggle Sidebar">☰</button>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Cloud Computing — Interactive Study Workbench</h1>
+          <small>Units I–V &bull; Course Outcomes CO1–CO5 &bull; Offline-Ready</small>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input type="text" id="globalSearch" placeholder="Search units, topics, protocols, terms..." aria-label="Search course topics" />
+        <button class="search-clear" id="searchClear" title="Clear search">&times;</button>
+      </div>
+
+      <div class="progress-pill" title="Overall Course Mastery Progress">
+        <span id="progressText">0% Mastered</span>
+        <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-sm" id="btnPrintCheat" title="Print Cheat Sheet">🖨️ Print Sheet</button>
+        <button class="btn btn-sm" id="btnTheme" title="Toggle Light/Dark Mode">🌙 Dark</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Workbench Views">
+      <button class="tab-btn active" data-view="notes">📘 Study Notes</button>
+      <button class="tab-btn" data-view="labs">🧪 Interactive Labs (7)</button>
+      <button class="tab-btn" data-view="flashcards">🗂️ Flashcards (30)</button>
+      <button class="tab-btn" data-view="quiz">📝 Exam Quiz (30)</button>
+      <button class="tab-btn" data-view="cheatsheet">📄 Cheat Sheet</button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       APP SHELL: SIDEBAR + MAIN CONTENT
+       ======================================================================== -->
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Course Syllabus Navigation">
+      <div id="sidebarContent"></div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- ====================================================================
+           VIEW 1: STUDY NOTES
+           ==================================================================== -->
+      <section id="view-notes" class="view-section active">
+        <div class="course-hero">
+          <h2>Course Overview &amp; Outcomes (CO1–CO5)</h2>
+          <p>Cloud Computing has transformed how computing resources are delivered, managed, and consumed—shifting IT from capital-intensive hardware ownership to elastic, metered utility services. Use the checkboxes on each topic to track your mastery across all five units.</p>
+          <div class="co-grid">
+            <div class="co-chip"><strong>CO1 (Unit I)</strong>Fundamentals, cloud types, NIST characteristics, CapEx/OpEx, TCO, SLAs &amp; licensing.</div>
+            <div class="co-chip"><strong>CO2 (Unit II)</strong>Cloud stack, composability, virtual appliances, protocols, IaaS, PaaS &amp; SaaS.</div>
+            <div class="co-chip"><strong>CO3 (Unit III)</strong>Cloud security challenges, SaaS security, identity protocols &amp; Azure identity standards.</div>
+            <div class="co-chip"><strong>CO4 (Unit IV)</strong>Virtualization, hypervisors, load balancing, Google Cloud, VM imaging &amp; capacity planning.</div>
+            <div class="co-chip"><strong>CO5 (Unit V)</strong>AWS, Azure &amp; GCP web services plus IDC, Software Park &amp; Multi-DC case studies.</div>
+          </div>
+        </div>
+
+        <div id="searchStatus" style="display:none; margin-bottom:14px; font-size:0.88rem; color:var(--primary); font-weight:600;"></div>
+
+        <!-- UNIT I -->
+        <div class="unit-block" data-unit="1">
+          <div class="unit-banner" id="unit-1">
+            <h2>UNIT I — Fundamentals of Cloud Computing</h2>
+            <span class="co-badge">CO1: Fundamentals, Value, Cost &amp; SLAs</span>
+          </div>
+
+          <article class="topic-card" id="u1-define" data-search="define cloud computing nist utility compute paradigm shift">
+            <div class="topic-header">
+              <h3>1.1 Define Cloud Computing</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-define" /> Mastered</label>
+            </div>
+            <p><strong>NIST Definition:</strong> Cloud computing is a model for enabling ubiquitous, convenient, on-demand network access to a shared pool of configurable computing resources (e.g., networks, servers, storage, applications, and services) that can be rapidly provisioned and released with minimal management effort or service provider interaction.</p>
+            <p><strong>Core Paradigm Shift:</strong> Traditionally, organizations purchased, racked, cooled, and maintained physical servers (owning the power plant). Cloud computing shifts IT to a <strong>utility computing model</strong>—just like electricity or water—where you consume compute, storage, and networking on demand and pay only for what you use.</p>
+            <div class="takeaway"><strong>Exam Takeaway:</strong> Always anchor your definition on the NIST model: <em>5 essential characteristics, 3 service models (IaaS/PaaS/SaaS), and 4 deployment models (Public/Private/Hybrid/Community)</em>.</div>
+          </article>
+
+          <article class="topic-card" id="u1-types" data-search="cloud types deployment models public private hybrid community iaas paas saas">
+            <div class="topic-header">
+              <h3>1.2 Cloud Types (Deployment &amp; Service Models)</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-types" /> Mastered</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Deployment Model</th><th>Ownership &amp; Tenancy</th><th>Best Use Case</th><th>Trade-off</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Public Cloud</strong></td><td>Third-party provider (AWS, Azure, GCP); multi-tenant</td><td>Startups, web apps, elastic workloads</td><td>Lowest CapEx, shared physical infrastructure</td></tr>
+                  <tr><td><strong>Private Cloud</strong></td><td>Single organization (on-prem or hosted); single-tenant</td><td>Banks, defense, strict regulatory compliance</td><td>Maximum control, higher CapEx &amp; ops overhead</td></tr>
+                  <tr><td><strong>Hybrid Cloud</strong></td><td>Public + Private linked via VPN/Direct Connect</td><td>Cloud bursting, keeping PII on-prem while scaling web tier</td><td>Best of both worlds, higher network/IAM complexity</td></tr>
+                  <tr><td><strong>Community Cloud</strong></td><td>Shared by organizations with common goals/compliance</td><td>Healthcare consortia, universities, software parks</td><td>Shared cost &amp; compliance, governance coordination</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 680 190" width="680" height="190" role="img" aria-label="Cloud Deployment vs Service Models Matrix">
+                <rect x="10" y="10" width="660" height="170" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.2"/>
+                <text x="340" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Cloud Taxonomy: 4 Deployment Models × 3 Service Models</text>
+                <!-- Deployment boxes -->
+                <rect x="25" y="48" width="145" height="44" rx="6" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="97" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">Public Cloud</text>
+                <text x="97" y="83" text-anchor="middle" font-size="9.5" fill="currentColor">Multi-tenant, Open</text>
+
+                <rect x="185" y="48" width="145" height="44" rx="6" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="257" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">Private Cloud</text>
+                <text x="257" y="83" text-anchor="middle" font-size="9.5" fill="currentColor">Single-tenant, Dedicated</text>
+
+                <rect x="345" y="48" width="145" height="44" rx="6" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="417" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">Hybrid Cloud</text>
+                <text x="417" y="83" text-anchor="middle" font-size="9.5" fill="currentColor">Private + Public Burst</text>
+
+                <rect x="505" y="48" width="150" height="44" rx="6" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="580" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">Community Cloud</text>
+                <text x="580" y="83" text-anchor="middle" font-size="9.5" fill="currentColor">Shared Mission / Sector</text>
+
+                <!-- Service boxes -->
+                <rect x="25" y="114" width="200" height="50" rx="6" fill="#0D9488" fill-opacity="0.14" stroke="#0D9488"/>
+                <text x="125" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#0D9488">IaaS (Infrastructure)</text>
+                <text x="125" y="151" text-anchor="middle" font-size="9.5" fill="currentColor">VMs, Storage, VPC (EC2, GCE)</text>
+
+                <rect x="240" y="114" width="200" height="50" rx="6" fill="#0D9488" fill-opacity="0.14" stroke="#0D9488"/>
+                <text x="340" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#0D9488">PaaS (Platform)</text>
+                <text x="340" y="151" text-anchor="middle" font-size="9.5" fill="currentColor">Runtimes, Managed DB (App Engine)</text>
+
+                <rect x="455" y="114" width="200" height="50" rx="6" fill="#0D9488" fill-opacity="0.14" stroke="#0D9488"/>
+                <text x="555" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#0D9488">SaaS (Software)</text>
+                <text x="555" y="151" text-anchor="middle" font-size="9.5" fill="currentColor">End-user Apps (Gmail, Salesforce)</text>
+              </svg>
+              <div class="diagram-caption">Figure 1.1: Deployment models define WHERE &amp; WHO owns the cloud; Service models define WHAT abstraction is delivered.</div>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u1-chars" data-search="characteristics nist on-demand self-service broad network access resource pooling rapid elasticity measured service">
+            <div class="topic-header">
+              <h3>1.3 Five Essential NIST Characteristics</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-chars" /> Mastered</label>
+            </div>
+            <ol>
+              <li><strong>On-Demand Self-Service:</strong> Users unilaterally provision compute/storage via API or web console without human intervention from the provider.</li>
+              <li><strong>Broad Network Access:</strong> Capabilities are available over the network and accessed through standard mechanisms (browsers, mobile apps, laptops, thin clients).</li>
+              <li><strong>Resource Pooling (Multi-Tenancy):</strong> Provider pools physical resources to serve multiple consumers dynamically; users generally have location independence (though they may specify region/country).</li>
+              <li><strong>Rapid Elasticity:</strong> Capabilities can be elastically provisioned and released—often automatically—to scale outward and inward commensurate with demand (appears infinite to the consumer).</li>
+              <li><strong>Measured Service:</strong> Cloud systems automatically control and optimize resource use by leveraging metering (GB stored, vCPU-hours, API calls), providing transparency for both provider and consumer.</li>
+            </ol>
+            <div class="takeaway"><strong>Mnemonic:</strong> <em>"O-B-R-R-M"</em> — On-demand, Broad network, Resource pooling, Rapid elasticity, Measured service.</div>
+          </article>
+
+          <article class="topic-card" id="u1-proscons" data-search="benefits disadvantages pros cons vendor lock-in latency compliance multi-tenant">
+            <div class="topic-header">
+              <h3>1.4 Benefits and Disadvantages of Cloud Systems</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-proscons" /> Mastered</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Key Benefits</th><th>Key Disadvantages &amp; Risks</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Agility &amp; Speed:</strong> Provision servers in seconds instead of weeks of hardware procurement.</td><td><strong>Vendor Lock-in:</strong> Proprietary APIs (e.g., DynamoDB, Lambda) and data egress fees make migrating costly.</td></tr>
+                  <tr><td><strong>Zero Upfront CapEx:</strong> Convert fixed hardware purchases into variable OpEx.</td><td><strong>Unpredictable Variable Bills:</strong> Runaway auto-scaling or misconfigured queries can cause bill shock.</td></tr>
+                  <tr><td><strong>Global Scale &amp; Resilience:</strong> Deploy across multiple geographic regions in minutes.</td><td><strong>Network Dependency &amp; Latency:</strong> Requires reliable internet; WAN latency affects real-time workloads.</td></tr>
+                  <tr><td><strong>Economies of Scale:</strong> Hyperscalers buy hardware/power far cheaper than single enterprises.</td><td><strong>Security, Compliance &amp; Multi-Tenancy:</strong> Shared hardware introduces noisy-neighbor and data-residency concerns.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u1-value" data-search="value proposition measuring cloud value roi payback period utilization time to market">
+            <div class="topic-header">
+              <h3>1.5 Assessing the Value Proposition &amp; Measuring Cloud's Value</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-value" /> Mastered</label>
+            </div>
+            <p>Moving to the cloud is not solely about cheaper servers—it is about <strong>business value</strong>: faster time-to-market, eliminating idle capacity (typical on-prem servers run at only 10–20% utilization), and shifting IT staff from "keeping the lights on" to product innovation.</p>
+            <div class="formula-box">
+              ROI (%) = ((Net Benefit − Total Cloud Cost) / Total Cloud Cost) × 100<br/>
+              Payback Period = Initial Migration Investment / Monthly Net Savings<br/>
+              Utilization Efficiency = Actual Compute Consumed / Total Provisioned Capacity
+            </div>
+            <div class="takeaway"><strong>Exam Takeaway:</strong> Cloud value is measured across <em>hard metrics</em> (TCO reduction, ROI, server utilization) and <em>soft/strategic metrics</em> (deployment velocity, reduced downtime, global reach).</div>
+          </article>
+
+          <article class="topic-card" id="u1-tco" data-search="capex opex capital expenditures operational expenditures tco total cost of ownership pue depreciation">
+            <div class="topic-header">
+              <h3>1.6 CapEx vs. OpEx &amp; Total Cost of Ownership (TCO)</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-tco" /> Mastered</label>
+            </div>
+            <p><strong>Capital Expenditures (CapEx):</strong> Upfront spending on physical assets (servers, SAN storage, switches, UPS, real estate) that are depreciated over 3–5 years. <strong>Operational Expenditures (OpEx):</strong> Ongoing pay-as-you-go expenses (cloud VMs, SaaS subscriptions, electricity) deducted immediately.</p>
+            <p><strong>Total Cost of Ownership (TCO)</strong> captures all direct and indirect costs over a lifecycle (typically 3–5 years):</p>
+            <ul>
+              <li><strong>On-Premises TCO:</strong> Hardware purchase + Software licenses + Power &amp; Cooling (factored by <strong>PUE = Total Facility Power / IT Equipment Power</strong>, typically 1.5–2.0 on-prem vs ~1.1 in hyperscale) + Rack/Floor Space + Maintenance/Spares + IT Admin Labor.</li>
+              <li><strong>Cloud TCO:</strong> Compute/Storage usage (On-Demand, Reserved Instances for 30–60% discount, Spot Instances for up to 90% discount) + Network Egress + Support Plans + Migration &amp; FinOps management.</li>
+            </ul>
+            <div class="takeaway"><strong>Interactive Practice:</strong> Try <em>Lab 1 (CapEx vs. OpEx &amp; 3-Year TCO Calculator)</em> in the Interactive Labs tab to see how server utilization and PUE shift the break-even point.</div>
+          </article>
+
+          <article class="topic-card" id="u1-sla" data-search="sla service level agreement sli slo availability nines rpo rto downtime credits">
+            <div class="topic-header">
+              <h3>1.7 Service Level Agreements (SLAs)</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-sla" /> Mastered</label>
+            </div>
+            <p>An <strong>SLA</strong> is a formal contract between provider and customer defining guaranteed service levels and remedies (usually service credits) if breached.</p>
+            <ul>
+              <li><strong>SLI (Indicator):</strong> The actual measured metric (e.g., 99.94% successful HTTP requests).</li>
+              <li><strong>SLO (Objective):</strong> The internal engineering target (e.g., &ge; 99.95% uptime).</li>
+              <li><strong>SLA (Agreement):</strong> The external legal promise with financial penalties (e.g., &ge; 99.9% uptime or 10% bill credit).</li>
+              <li><strong>RPO (Recovery Point Objective):</strong> Maximum tolerable data loss measured in time (e.g., 15 min backup interval).</li>
+              <li><strong>RTO (Recovery Time Objective):</strong> Maximum tolerable downtime to restore service after a failure.</li>
+            </ul>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Availability ("Nines")</th><th>Max Downtime / Year</th><th>Max Downtime / Month (30d)</th><th>Typical Use Case</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>99% ("Two 9s")</strong></td><td>3.65 days</td><td>7.2 hours</td><td>Dev/test, internal non-critical tools</td></tr>
+                  <tr><td><strong>99.9% ("Three 9s")</strong></td><td>8.76 hours</td><td>43.2 minutes</td><td>Standard web apps, single-AZ VMs</td></tr>
+                  <tr><td><strong>99.95%</strong></td><td>4.38 hours</td><td>21.6 minutes</td><td>Multi-instance production apps</td></tr>
+                  <tr><td><strong>99.99% ("Four 9s")</strong></td><td>52.56 minutes</td><td>4.32 minutes</td><td>Multi-AZ enterprise databases, e-commerce</td></tr>
+                  <tr><td><strong>99.999% ("Five 9s")</strong></td><td>5.26 minutes</td><td>25.9 seconds</td><td>Global financial systems, telecom core</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u1-licensing" data-search="licensing models perpetual subscription per-user per-core metered byol open source">
+            <div class="topic-header">
+              <h3>1.8 Cloud Licensing Models</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u1-licensing" /> Mastered</label>
+            </div>
+            <ul>
+              <li><strong>Perpetual License:</strong> One-time upfront fee (legacy on-prem model) + optional annual maintenance.</li>
+              <li><strong>Subscription (SaaS):</strong> Recurring monthly/annual fee, often <em>per-user/per-seat</em> (e.g., Microsoft 365, Salesforce).</li>
+              <li><strong>Per-Core / Per-vCPU:</strong> Priced by compute cores allocated (common for enterprise databases like Oracle, SQL Server).</li>
+              <li><strong>Consumption / Metered:</strong> Pay per API call, GB transferred, or compute-second (Serverless/AWS Lambda).</li>
+              <li><strong>BYOL (Bring Your Own License):</strong> Reuse existing on-prem software licenses on cloud VMs (often requires dedicated hosts to satisfy vendor compliance).</li>
+              <li><strong>Enterprise Site / Volume Licensing &amp; Freemium/Open-Source:</strong> Organization-wide flat agreements, or free open-source core with paid managed cloud support.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- UNIT II -->
+        <div class="unit-block" data-unit="2">
+          <div class="unit-banner" id="unit-2">
+            <h2>UNIT II — Cloud Architecture and Services</h2>
+            <span class="co-badge">CO2: Cloud Stack, Protocols &amp; Service Models</span>
+          </div>
+
+          <article class="topic-card" id="u2-stack" data-search="cloud computing stack physical virtualization iaas paas saas security management">
+            <div class="topic-header">
+              <h3>2.1 The Cloud Computing Stack</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u2-stack" /> Mastered</label>
+            </div>
+            <p>Cloud architecture is organized into layered abstractions. Each layer hides the complexity of the layer beneath it, while <strong>Security</strong> and <strong>Management/Orchestration</strong> span vertically across all layers.</p>
+            <div class="diagram-box">
+              <svg viewBox="0 0 680 230" width="680" height="230" role="img" aria-label="Cloud Computing Stack Diagram">
+                <!-- Left vertical bar: Security -->
+                <rect x="20" y="20" width="85" height="190" rx="6" fill="#DC2626" fill-opacity="0.12" stroke="#DC2626"/>
+                <text x="62" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">Security &amp;</text>
+                <text x="62" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">Governance</text>
+                <!-- Right vertical bar: Management -->
+                <rect x="575" y="20" width="85" height="190" rx="6" fill="#D97706" fill-opacity="0.12" stroke="#D97706"/>
+                <text x="617" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#D97706">Monitoring &amp;</text>
+                <text x="617" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#D97706">Orchestration</text>
+                <!-- Center Stack Layers -->
+                <rect x="120" y="20" width="440" height="32" rx="5" fill="#4F46E5" fill-opacity="0.2" stroke="#4F46E5"/>
+                <text x="340" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">SaaS — Applications (Gmail, Salesforce, M365)</text>
+
+                <rect x="120" y="60" width="440" height="32" rx="5" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="340" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">PaaS — Runtimes, Middleware, Managed DBs (App Engine)</text>
+
+                <rect x="120" y="100" width="440" height="32" rx="5" fill="#0D9488" fill-opacity="0.2" stroke="#0D9488"/>
+                <text x="340" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#0D9488">IaaS — Virtual Machines, Block/Object Storage, VPCs</text>
+
+                <rect x="120" y="140" width="440" height="32" rx="5" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488"/>
+                <text x="340" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#0D9488">Virtualization Layer — Hypervisors (KVM, ESXi, Hyper-V)</text>
+
+                <rect x="120" y="180" width="440" height="30" rx="5" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.4"/>
+                <text x="340" y="199" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Physical Infrastructure — Data Centers, Servers, Fiber, Power</text>
+              </svg>
+              <div class="diagram-caption">Figure 2.1: Layered Cloud Computing Stack with cross-cutting Security and Orchestration planes.</div>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u2-comp" data-search="composability modularity statelessness loose coupling soa microservices api">
+            <div class="topic-header">
+              <h3>2.2 Composability</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u2-comp" /> Mastered</label>
+            </div>
+            <p><strong>Composability</strong> is the architectural principle of assembling complex cloud applications from independent, reusable, modular building blocks (services/APIs) rather than building giant monoliths.</p>
+            <ul>
+              <li><strong>Modularity:</strong> Each service performs one well-defined business function (e.g., Auth, Billing, Search).</li>
+              <li><strong>Statelessness:</strong> Compute nodes do not store session state locally (state lives in Redis/DB), enabling any node to handle any request and scale horizontally.</li>
+              <li><strong>Loose Coupling:</strong> Services communicate over well-defined APIs or message queues (REST, gRPC, SQS), so changing one service does not break others.</li>
+            </ul>
+            <div class="takeaway"><strong>Exam Takeaway:</strong> Composability (SOA &rarr; Microservices) is what allows cloud apps to achieve independent scaling, fault isolation, and rapid CI/CD releases.</div>
+          </article>
+
+          <article class="topic-card" id="u2-appliances" data-search="infrastructure platforms virtual appliances ovf ova ami turnkey vm">
+            <div class="topic-header">
+              <h3>2.3 Infrastructure, Platforms, and Virtual Appliances</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u2-appliances" /> Mastered</label>
+            </div>
+            <p>A <strong>Virtual Appliance</strong> is a pre-configured, pre-hardened virtual machine image bundling a minimal OS, runtime dependencies, and a ready-to-run application (e.g., a WordPress stack, virtual firewall, or database appliance) packaged in standard formats like <strong>OVF/OVA</strong> (Open Virtualization Format) or <strong>AMI</strong> (Amazon Machine Image).</p>
+            <p><strong>Why they matter:</strong> Instead of manually installing Linux, Apache, PHP, and MySQL, teams launch a virtual appliance for instant, repeatable, turnkey deployment.</p>
+          </article>
+
+          <article class="topic-card" id="u2-protocols" data-search="communication protocols http https rest soap json xml websockets grpc xmpp amqp mqtt rss atom">
+            <div class="topic-header">
+              <h3>2.4 Communication Protocols and Applications</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u2-protocols" /> Mastered</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Protocol / Format</th><th>Characteristics</th><th>Primary Cloud Use Case</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>HTTP / HTTPS</strong></td><td>Stateless request/response; TLS-encrypted</td><td>Universal transport for web apps &amp; cloud APIs</td></tr>
+                  <tr><td><strong>REST (JSON)</strong></td><td>Resource-oriented, lightweight, cacheable</td><td>Modern cloud control planes &amp; public APIs</td></tr>
+                  <tr><td><strong>SOAP (XML)</strong></td><td>Strict contract (WSDL), WS-Security built-in</td><td>Legacy enterprise, banking, B2B integrations</td></tr>
+                  <tr><td><strong>gRPC (Protobuf)</strong></td><td>HTTP/2 binary, high-performance, streaming</td><td>Internal microservice-to-microservice RPC</td></tr>
+                  <tr><td><strong>WebSockets</strong></td><td>Full-duplex persistent TCP connection</td><td>Real-time chat, live dashboards, collaborative docs</td></tr>
+                  <tr><td><strong>AMQP / MQTT</strong></td><td>Message queuing / lightweight pub-sub</td><td>Async decoupling (RabbitMQ) &amp; IoT telemetry</td></tr>
+                  <tr><td><strong>XMPP &amp; RSS/Atom</strong></td><td>XML presence/messaging &amp; web syndication feeds</td><td>Instant messaging &amp; content/event feeds</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u2-connect" data-search="connecting to cloud thin client vpn direct connect expressroute cdn edge pop api gateway">
+            <div class="topic-header">
+              <h3>2.5 Connecting to the Cloud</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u2-connect" /> Mastered</label>
+            </div>
+            <ul>
+              <li><strong>End-User Clients:</strong> Web browsers, mobile apps, and <em>thin clients</em> (minimal local hardware relying on cloud compute).</li>
+              <li><strong>Site-to-Site VPN:</strong> Encrypted IPsec tunnel over the public internet—fast and cheap to set up, but subject to internet jitter.</li>
+              <li><strong>Dedicated Private Links:</strong> AWS Direct Connect, Azure ExpressRoute, Google Cloud Interconnect—private fiber bypassing the public internet for predictable low latency and high bandwidth.</li>
+              <li><strong>CDNs &amp; Edge PoPs:</strong> Cache static/dynamic content geographically close to users (CloudFront, Cloudflare) to slash latency.</li>
+              <li><strong>API Gateways:</strong> Single entry point handling TLS termination, rate limiting, authentication, and routing to backend microservices.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u2-models" data-search="iaas paas saas shared responsibility matrix ec2 app engine gmail salesforce">
+            <div class="topic-header">
+              <h3>2.6 IaaS, PaaS, and SaaS Deep Dive</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u2-models" /> Mastered</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Dimension</th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Target Audience</strong></td><td>SysAdmins, Cloud Architects</td><td>Software Developers</td><td>Business End-Users</td></tr>
+                  <tr><td><strong>You Manage</strong></td><td>OS, Middleware, Runtime, Data, Apps</td><td>Data &amp; Applications only</td><td>User config &amp; Data governance</td></tr>
+                  <tr><td><strong>Provider Manages</strong></td><td>Hardware, Network, Virtualization</td><td>Everything up to Runtime/OS</td><td>Entire stack end-to-end</td></tr>
+                  <tr><td><strong>Real Examples</strong></td><td>AWS EC2, Azure VMs, Google GCE</td><td>Google App Engine, Elastic Beanstalk, Azure App Service</td><td>Gmail, Salesforce, Microsoft 365, Zoom</td></tr>
+                  <tr><td><strong>Pros / Cons</strong></td><td>Max flexibility / High OS patching effort</td><td>Fast dev velocity / Platform lock-in</td><td>Zero maintenance / Limited customization</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="takeaway"><strong>Interactive Practice:</strong> Explore <em>Lab 3 (Cloud Stack &amp; Shared Responsibility Explorer)</em> to visually toggle all 9 layers across On-Prem, IaaS, PaaS, and SaaS.</div>
+          </article>
+        </div>
+
+        <!-- UNIT III -->
+        <div class="unit-block" data-unit="3">
+          <div class="unit-banner" id="unit-3">
+            <h2>UNIT III — Cloud Security</h2>
+            <span class="co-badge">CO3: Security Challenges, SaaS Security &amp; Identity</span>
+          </div>
+
+          <article class="topic-card" id="u3-challenges" data-search="cloud security challenges misconfiguration multi-tenancy vm escape api hijacking ddos edos gdpr hipaa">
+            <div class="topic-header">
+              <h3>3.1 Cloud Security Challenges</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u3-challenges" /> Mastered</label>
+            </div>
+            <ul>
+              <li><strong>Shared Responsibility Misconfigurations:</strong> #1 cause of cloud breaches (e.g., publicly exposed S3 storage buckets or overly permissive IAM roles).</li>
+              <li><strong>Multi-Tenancy &amp; Hypervisor Risks:</strong> Side-channel attacks (cache timing) or rare <em>VM Escape</em> vulnerabilities where a guest VM compromises the host hypervisor.</li>
+              <li><strong>Insecure Interfaces &amp; APIs:</strong> Cloud control planes are API-driven; weak authentication or exposed API keys grant attackers full infrastructure control.</li>
+              <li><strong>Account Hijacking &amp; Malicious Insiders:</strong> Phishing or credential stuffing without MFA; rogue admins at either customer or provider.</li>
+              <li><strong>DDoS &amp; EDoS (Economic Denial of Sustainability):</strong> Flooding an auto-scaling cloud app not just to take it offline, but to bankrupt the victim via massive cloud bills.</li>
+              <li><strong>Data Residency &amp; Compliance:</strong> Navigating GDPR (EU), HIPAA (US healthcare), PCI-DSS (payments), SOC 2, and ISO 27001 across global regions.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u3-saas-sec" data-search="saas security data segregation locality integrity owasp sqli xss csrf backup">
+            <div class="topic-header">
+              <h3>3.2 Software-as-a-Service (SaaS) Security</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u3-saas-sec" /> Mastered</label>
+            </div>
+            <p>In SaaS, the customer surrenders infrastructure and application control to the vendor, making these domains critical:</p>
+            <ul>
+              <li><strong>Data Segregation:</strong> Multiple tenants often share the same database schema (separated by <code>tenant_id</code>); bugs in query filtering can leak one customer's data to another.</li>
+              <li><strong>Data Security &amp; Encryption:</strong> TLS 1.3 in transit + AES-256 at rest (ideally with customer-managed keys / CMEK).</li>
+              <li><strong>Data Locality &amp; Integrity:</strong> Knowing exact legal jurisdictions where data/backups reside, and ensuring ACID transactions/checksums prevent corruption.</li>
+              <li><strong>Web Application Security (OWASP Top 10):</strong> Defending against <strong>SQL Injection (SQLi)</strong>, <strong>Cross-Site Scripting (XSS)</strong>, <strong>CSRF</strong>, and Broken Access Control.</li>
+              <li><strong>Backup, Availability &amp; Exit Strategy:</strong> Ensuring regular immutable backups and a clean way to export data if terminating the SaaS contract.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u3-access" data-search="end-user access sso mfa rbac abac zero trust idp sp identity federation">
+            <div class="topic-header">
+              <h3>3.3 End-User Access to Cloud Computing Overview</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u3-access" /> Mastered</label>
+            </div>
+            <ul>
+              <li><strong>Identity Federation &amp; SSO (Single Sign-On):</strong> Users authenticate once at an <strong>Identity Provider (IdP)</strong> (e.g., Okta, Entra ID) and seamlessly access multiple <strong>Service Providers (SPs)</strong> without separate passwords.</li>
+              <li><strong>MFA (Multi-Factor Authentication):</strong> Combining something you know (password), have (FIDO2 key/authenticator app), and are (biometrics).</li>
+              <li><strong>RBAC vs. ABAC:</strong> <em>Role-Based Access Control</em> assigns permissions to roles (Admin, Editor); <em>Attribute-Based Access Control</em> evaluates dynamic context (department, IP, device health, time of day).</li>
+              <li><strong>Zero Trust Architecture:</strong> "Never trust, always verify"—assume the network is breached; authenticate and authorize every request with least privilege.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u3-protocols" data-search="identity protocol standards saml oauth oidc openid connect jwt ws-federation kerberos ldap xacml scim">
+            <div class="topic-header">
+              <h3>3.4 Identity Protocol Standards</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u3-protocols" /> Mastered</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Standard</th><th>Primary Purpose</th><th>Token / Format</th><th>Best Use Case</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>SAML 2.0</strong></td><td>Federated Authentication (SSO)</td><td>XML Assertions</td><td>Enterprise B2B browser SSO (IdP &rarr; SP)</td></tr>
+                  <tr><td><strong>OAuth 2.0</strong></td><td>Delegated Authorization</td><td>Bearer Access Tokens</td><td>Granting an app limited API access without sharing passwords</td></tr>
+                  <tr><td><strong>OpenID Connect (OIDC)</strong></td><td>Authentication layer on OAuth 2.0</td><td>JSON Web Tokens (JWT)</td><td>Modern web/mobile SSO ("Sign in with Google/Microsoft")</td></tr>
+                  <tr><td><strong>WS-Federation / WS-Trust</strong></td><td>Enterprise Web Services SSO</td><td>XML / SOAP</td><td>Legacy Microsoft/.NET enterprise environments</td></tr>
+                  <tr><td><strong>Kerberos</strong></td><td>Ticket-based Authentication</td><td>Encrypted Tickets</td><td>On-premises Active Directory LANs</td></tr>
+                  <tr><td><strong>LDAP</strong></td><td>Directory Lookup</td><td>Hierarchical Tree</td><td>Querying user/group directories</td></tr>
+                  <tr><td><strong>XACML &amp; SCIM</strong></td><td>Access Policy &amp; User Provisioning</td><td>XML (XACML) / JSON (SCIM)</td><td>Fine-grained ABAC rules &amp; automated user sync</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="takeaway"><strong>Classic Exam Trap:</strong> <em>OAuth 2.0 is for Authorization (what you can access), NOT Authentication (who you are).</em> OpenID Connect (OIDC) adds the Identity/Authentication layer on top of OAuth 2.0.</div>
+          </article>
+
+          <article class="topic-card" id="u3-azure" data-search="windows azure identity standards claims-based sts entra id azure ad acs adfs wif">
+            <div class="topic-header">
+              <h3>3.5 Windows Azure Identity Standards</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u3-azure" /> Mastered</label>
+            </div>
+            <p>Microsoft's cloud identity architecture centers on the <strong>Claims-Based Identity Model</strong>: instead of applications verifying passwords directly, they trust cryptographically signed security tokens containing <em>claims</em> (e.g., email, role, tenant ID) issued by a <strong>Security Token Service (STS)</strong>.</p>
+            <ul>
+              <li><strong>Microsoft Entra ID (formerly Azure AD) &amp; Legacy AppFabric ACS:</strong> Cloud-based IdP/STS supporting SAML 2.0, OAuth 2.0, OIDC, and WS-Federation. (Historical Azure courses also reference <em>Access Control Service (ACS)</em> as the claims transformation broker).</li>
+              <li><strong>ADFS (Active Directory Federation Services):</strong> Bridges on-premises Windows Active Directory with Azure/cloud apps via hybrid federation.</li>
+              <li><strong>Windows Identity Foundation (WIF):</strong> .NET framework libraries enabling apps to parse and validate claims-based tokens seamlessly.</li>
+            </ul>
+            <div class="takeaway"><strong>Interactive Practice:</strong> Step through <em>Lab 4 (Identity Protocol Flow Simulator)</em> to compare SAML 2.0, OAuth 2.0, and Azure Claims-Based STS/OIDC packets live.</div>
+          </article>
+        </div>
+
+        <!-- UNIT IV -->
+        <div class="unit-block" data-unit="4">
+          <div class="unit-banner" id="unit-4">
+            <h2>UNIT IV — Virtualization and Capacity Planning</h2>
+            <span class="co-badge">CO4: Virtualization, Hypervisors, LB &amp; Capacity</span>
+          </div>
+
+          <article class="topic-card" id="u4-virt-tech" data-search="virtualization technologies full paravirtualization containers storage network sdn nfv vdi">
+            <div class="topic-header">
+              <h3>4.1 Virtualization Technologies</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-virt-tech" /> Mastered</label>
+            </div>
+            <ul>
+              <li><strong>Full Virtualization:</strong> Guest OS runs unmodified, unaware it is virtualized. Uses <em>binary translation</em> or <em>hardware-assisted virtualization</em> (Intel VT-x / AMD-V).</li>
+              <li><strong>Paravirtualization:</strong> Guest OS kernel is modified to make direct <em>hypercalls</em> to the hypervisor, reducing translation overhead (e.g., classic Xen).</li>
+              <li><strong>OS-Level Virtualization (Containers):</strong> Shares the host OS kernel while isolating processes via Linux namespaces and cgroups (Docker, containerd). Millisecond startup, minimal RAM overhead.</li>
+              <li><strong>Storage &amp; Network Virtualization:</strong> Abstracting physical disks into SAN/NAS/Object pools; abstracting switches/routers into VLANs, VXLANs, <strong>SDN</strong> (Software-Defined Networking), and <strong>NFV</strong>.</li>
+              <li><strong>Desktop (VDI) &amp; Application Virtualization:</strong> Streaming virtual desktops (Citrix, Azure Virtual Desktop) or isolated apps to thin clients.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u4-abs-vs-virt" data-search="abstraction versus virtualization comparison interface isolation">
+            <div class="topic-header">
+              <h3>4.2 Abstraction versus Virtualization</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-abs-vs-virt" /> Mastered</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Dimension</th><th>Abstraction</th><th>Virtualization</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Core Goal</strong></td><td>Simplify complexity by hiding implementation details behind a <em>new, higher-level interface</em>.</td><td>Replicate, partition, or aggregate resources while exposing an <em>identical/equivalent interface</em>.</td></tr>
+                  <tr><td><strong>Example</strong></td><td>SQL hides B-tree disk seeks; PaaS hides servers; Java JVM hides CPU ISA.</td><td>A Hypervisor turns 1 physical x86 server into 10 isolated virtual x86 servers.</td></tr>
+                  <tr><td><strong>Key Benefit</strong></td><td>Developer productivity &amp; portability.</td><td>Hardware consolidation, isolation &amp; multi-tenancy.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u4-lb" data-search="load balancing virtualization l4 l7 round robin least connections weighted health check sticky sessions">
+            <div class="topic-header">
+              <h3>4.3 Load Balancing and Virtualization</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-lb" /> Mastered</label>
+            </div>
+            <p>A <strong>Load Balancer (LB)</strong> distributes incoming network traffic across a pool of virtualized backend servers to maximize throughput, minimize latency, and eliminate single points of failure.</p>
+            <ul>
+              <li><strong>Layer 4 (Transport LB):</strong> Routes based on IP address and TCP/UDP port (ultra-fast, no payload inspection).</li>
+              <li><strong>Layer 7 (Application LB):</strong> Inspects HTTP headers, URLs (<code>/api</code> vs <code>/images</code>), and cookies for smart routing and SSL termination.</li>
+              <li><strong>Algorithms:</strong> <em>Round Robin</em> (sequential), <em>Weighted Round Robin</em> (proportional to VM size), <em>Least Connections</em> (routes to least busy node), <em>IP Hash</em> (sticky routing).</li>
+              <li><strong>Health Checks &amp; Failover:</strong> LB periodically pings nodes; unhealthy VMs are automatically drained and replaced by the auto-scaler.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u4-gcp" data-search="google cloud borg kubernetes gfs colossus bigtable spanner jupiter kvm live migration">
+            <div class="topic-header">
+              <h3>4.4 The Google Cloud Architecture</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-gcp" /> Mastered</label>
+            </div>
+            <p>Google Cloud Platform (GCP) externalizes the planet-scale internal infrastructure Google built for Search, Gmail, and YouTube:</p>
+            <ul>
+              <li><strong>Borg &rarr; Kubernetes:</strong> Google's internal cluster manager (Borg) inspired Kubernetes for container orchestration.</li>
+              <li><strong>Storage &amp; Data:</strong> <em>GFS / Colossus</em> (distributed file system), <em>Bigtable</em> (petabyte NoSQL), and <em>Cloud Spanner</em> (globally distributed, strongly consistent SQL using TrueTime atomic clocks).</li>
+              <li><strong>Jupiter Network &amp; KVM GCE:</strong> Software-defined global fiber backbone + KVM-based Compute Engine VMs supporting <strong>Live Migration</strong> (moving running VMs between hosts during hardware maintenance with zero downtime).</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u4-hypervisors" data-search="hypervisors type 1 bare metal type 2 hosted esxi hyper-v kvm xen virtualbox ring 0">
+            <div class="topic-header">
+              <h3>4.5 Hypervisors (Type 1 vs. Type 2)</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-hypervisors" /> Mastered</label>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 680 195" width="680" height="195" role="img" aria-label="Type 1 vs Type 2 Hypervisor Architecture">
+                <!-- Type 1 -->
+                <text x="170" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F46E5">Type 1: Bare-Metal Hypervisor</text>
+                <rect x="35" y="34" width="125" height="58" rx="5" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="97" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">VM 1 (App)</text>
+                <text x="97" y="74" text-anchor="middle" font-size="10" fill="currentColor">Guest OS</text>
+                <rect x="180" y="34" width="125" height="58" rx="5" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="242" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">VM 2 (App)</text>
+                <text x="242" y="74" text-anchor="middle" font-size="10" fill="currentColor">Guest OS</text>
+                <rect x="35" y="102" width="270" height="36" rx="5" fill="#0D9488" fill-opacity="0.22" stroke="#0D9488"/>
+                <text x="170" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#0D9488">Hypervisor (ESXi, KVM, Hyper-V, Xen)</text>
+                <rect x="35" y="146" width="270" height="34" rx="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.4"/>
+                <text x="170" y="167" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Physical Hardware (CPU/RAM/NIC)</text>
+
+                <!-- Type 2 -->
+                <text x="510" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#D97706">Type 2: Hosted Hypervisor</text>
+                <rect x="375" y="34" width="125" height="44" rx="5" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="437" y="53" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">VM 1 (Guest OS)</text>
+                <text x="437" y="68" text-anchor="middle" font-size="9.5" fill="currentColor">App</text>
+                <rect x="520" y="34" width="125" height="44" rx="5" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+                <text x="582" y="53" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">VM 2 (Guest OS)</text>
+                <text x="582" y="68" text-anchor="middle" font-size="9.5" fill="currentColor">App</text>
+                <rect x="375" y="84" width="270" height="28" rx="5" fill="#D97706" fill-opacity="0.18" stroke="#D97706"/>
+                <text x="510" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Hypervisor (VirtualBox, VMware Workstation)</text>
+                <rect x="375" y="118" width="270" height="24" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.35"/>
+                <text x="510" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Host Operating System (Windows / macOS / Linux)</text>
+                <rect x="375" y="148" width="270" height="32" rx="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.4"/>
+                <text x="510" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Physical Hardware</text>
+              </svg>
+              <div class="diagram-caption">Figure 4.1: Type 1 runs directly on hardware (Ring -1/0) for enterprise/cloud speed; Type 2 runs atop a Host OS for dev/test.</div>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u4-imaging" data-search="virtual machine imaging vmdk vhd qcow2 ova ovf ami golden image cow snapshot sprawl">
+            <div class="topic-header">
+              <h3>4.6 Virtual Machine Imaging</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-imaging" /> Mastered</label>
+            </div>
+            <ul>
+              <li><strong>Image Formats:</strong> <strong>VMDK</strong> (VMware), <strong>VHD/VHDX</strong> (Hyper-V/Azure), <strong>QCOW2</strong> (KVM/QEMU), <strong>OVF/OVA</strong> (vendor-neutral archive), <strong>AMI</strong> (AWS).</li>
+              <li><strong>Golden Images:</strong> Pre-patched, security-hardened base images used as templates to spin up identical VMs rapidly.</li>
+              <li><strong>Copy-on-Write (CoW) Snapshots:</strong> Freeze the base disk as read-only and record only changed blocks in a delta file—enabling instant rollbacks.</li>
+              <li><strong>VM / Image Sprawl:</strong> Uncontrolled proliferation of outdated, unpatched VM images consuming storage and creating security liabilities.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u4-porting" data-search="porting applications migration 6 rs rehost replatform refactor repurchase retire retain">
+            <div class="topic-header">
+              <h3>4.7 Porting Applications to the Cloud (The 6 R's)</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-porting" /> Mastered</label>
+            </div>
+            <ol>
+              <li><strong>Rehost (Lift-and-Shift):</strong> Move VMs as-is to cloud IaaS—fastest migration, least cloud-native optimization.</li>
+              <li><strong>Replatform (Lift-Tinker-and-Shift):</strong> Make targeted tweaks (e.g., swap self-managed DB for AWS RDS) without rewriting core code.</li>
+              <li><strong>Refactor / Re-architect:</strong> Rewrite into cloud-native microservices/serverless for maximum elasticity and cost efficiency.</li>
+              <li><strong>Repurchase:</strong> Replace a legacy custom app with a commercial SaaS product (e.g., custom CRM &rarr; Salesforce).</li>
+              <li><strong>Retire:</strong> Decommission obsolete apps that are no longer needed.</li>
+              <li><strong>Retain:</strong> Keep on-premises for now due to compliance, latency, or recent hardware investment.</li>
+            </ol>
+            <p><strong>Porting Pitfalls:</strong> Hardcoded IP addresses, local disk state (must move to object storage/DB), and chatty database queries over WAN latency.</p>
+          </article>
+
+          <article class="topic-card" id="u4-capacity" data-search="capacity planning baseline peak bottleneck headroom little's law vertical horizontal scaling">
+            <div class="topic-header">
+              <h3>4.8 Capacity Planning</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u4-capacity" /> Mastered</label>
+            </div>
+            <p><strong>Capacity Planning</strong> balances supply (compute/storage/network) against demand to prevent both <strong>Over-Provisioning</strong> (wasted money on idle servers) and <strong>Under-Provisioning</strong> (SLA breaches, dropped requests).</p>
+            <div class="formula-box">
+              Little's Law: L = &lambda; &times; W<br/>
+              (L = Avg concurrent requests in system; &lambda; = Arrival rate req/sec; W = Avg response time in sec)
+            </div>
+            <ul>
+              <li><strong>Workload Patterns:</strong> Steady/Predictable, Seasonal/Periodic (e.g., Black Friday), Bursty/Unpredictable (viral traffic), and Batch On/Off (nightly ETL).</li>
+              <li><strong>Scaling Strategies:</strong> <em>Vertical Scaling (Scale-Up)</em> adds CPU/RAM to one node (hits hardware ceiling); <em>Horizontal Scaling (Scale-Out)</em> adds more nodes behind a Load Balancer (cloud-native).</li>
+              <li><strong>Headroom &amp; Ceiling Analysis:</strong> Keep 20–30% buffer above baseline to absorb spikes while auto-scaling spins up new instances.</li>
+            </ul>
+            <div class="takeaway"><strong>Interactive Practice:</strong> Explore <em>Lab 5 (Load Balancer Simulator)</em> and <em>Lab 6 (Capacity Planning Visualizer)</em>.</div>
+          </article>
+        </div>
+
+        <!-- UNIT V -->
+        <div class="unit-block" data-unit="5">
+          <div class="unit-banner" id="unit-5">
+            <h2>UNIT V — Cloud Computing Applications</h2>
+            <span class="co-badge">CO5: AWS/Azure/GCP &amp; Enterprise Case Studies</span>
+          </div>
+
+          <article class="topic-card" id="u5-providers" data-search="web services amazon aws microsoft azure google gcp comparison ec2 s3 lambda">
+            <div class="topic-header">
+              <h3>5.1 Web Services: Amazon (AWS), Microsoft (Azure), Google (GCP)</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u5-providers" /> Mastered</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Service Category</th><th>Amazon Web Services (AWS)</th><th>Microsoft Azure</th><th>Google Cloud Platform (GCP)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Compute (IaaS)</strong></td><td>Amazon EC2</td><td>Azure Virtual Machines</td><td>Google Compute Engine (GCE)</td></tr>
+                  <tr><td><strong>PaaS / App Hosting</strong></td><td>Elastic Beanstalk</td><td>Azure App Service</td><td>Google App Engine</td></tr>
+                  <tr><td><strong>Serverless (FaaS)</strong></td><td>AWS Lambda</td><td>Azure Functions</td><td>Cloud Run / Cloud Functions</td></tr>
+                  <tr><td><strong>Object Storage</strong></td><td>Amazon S3</td><td>Azure Blob Storage</td><td>Cloud Storage</td></tr>
+                  <tr><td><strong>Managed Relational DB</strong></td><td>Amazon RDS / Aurora</td><td>Azure SQL Database</td><td>Cloud SQL / Cloud Spanner</td></tr>
+                  <tr><td><strong>Networking / VPC</strong></td><td>Amazon VPC, Direct Connect</td><td>Azure VNet, ExpressRoute</td><td>Google VPC, Cloud Interconnect</td></tr>
+                  <tr><td><strong>Identity (IAM)</strong></td><td>AWS IAM</td><td>Microsoft Entra ID (Azure AD)</td><td>Cloud IAM</td></tr>
+                  <tr><td><strong>Key Differentiator</strong></td><td>Broadest service catalog &amp; market maturity</td><td>Seamless Enterprise Windows / M365 / Hybrid integration</td><td>Data analytics (BigQuery), AI/ML, Kubernetes leadership</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="topic-card" id="u5-idc" data-search="case study internet data center idc colocation consolidation pue metering">
+            <div class="topic-header">
+              <h3>5.2 Case Study 1: Cloud as Infrastructure for an Internet Data Center (IDC)</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u5-idc" /> Mastered</label>
+            </div>
+            <p><strong>Challenge:</strong> Traditional IDCs rent physical rack space (colocation) and dedicated bare-metal servers. This suffers from low utilization (~15%), weeks-long manual provisioning, high cooling/power costs (poor PUE), and rigid billing.</p>
+            <p><strong>Cloud Transformation:</strong> By deploying a virtualization layer (Type 1 hypervisors + SDN + self-service portal), the IDC transforms into an elastic <strong>IaaS Cloud Provider</strong>:</p>
+            <ul>
+              <li><strong>Server Consolidation:</strong> 10:1 VM-to-host density slashes floor space, power, and cooling bills.</li>
+              <li><strong>Automated Self-Service &amp; Metering:</strong> Customers spin up VMs in minutes and pay per vCPU/GB-hour.</li>
+              <li><strong>Built-in Disaster Recovery:</strong> Automated VM snapshots and cross-rack replication replace manual tape backups.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u5-park" data-search="case study software parks community cloud startups sandbox opex">
+            <div class="topic-header">
+              <h3>5.3 Case Study 2: Cloud Computing for Software Parks</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u5-park" /> Mastered</label>
+            </div>
+            <p><strong>Scenario:</strong> A technology/software park hosts dozens of IT firms, SMEs, and startups. Each company buying its own servers, firewalls, and dev/test environments wastes capital and duplicates IT staff.</p>
+            <p><strong>Solution (Community / Shared Private Cloud):</strong> The software park authority operates a shared cloud infrastructure serving all resident companies:</p>
+            <ul>
+              <li><strong>On-Demand Dev/Test Sandboxes:</strong> Startups spin up isolated environments for sprints and tear them down afterward.</li>
+              <li><strong>Pooled Bandwidth &amp; Volume Licensing:</strong> Shared enterprise internet pipes, centralized security/firewalls, and pooled software licenses lower unit costs.</li>
+              <li><strong>OpEx Agility:</strong> Resident firms convert IT infrastructure into predictable monthly utility rent.</li>
+            </ul>
+          </article>
+
+          <article class="topic-card" id="u5-multidc" data-search="case study enterprise multiple data centers hybrid multi-cloud active-active dr sovereignty">
+            <div class="topic-header">
+              <h3>5.4 Case Study 3: Enterprise with Multiple Data Centers</h3>
+              <label class="topic-check"><input type="checkbox" data-topic="u5-multidc" /> Mastered</label>
+            </div>
+            <p><strong>Scenario:</strong> A global enterprise operates separate regional data centers (e.g., US, EU, Asia) that have become isolated silos with uneven utilization, inconsistent security policies, and slow disaster recovery.</p>
+            <p><strong>Solution (Federated Hybrid / Multi-Cloud):</strong> Unify the data centers under a single cloud management plane connected to public clouds:</p>
+            <ul>
+              <li><strong>Workload Portability &amp; Cloud Bursting:</strong> Shift workloads across regions or burst into AWS/Azure during seasonal peaks.</li>
+              <li><strong>Active-Active vs. Active-Passive DR:</strong> Active-Active serves live traffic from multiple DCs simultaneously (near-zero RPO/RTO); Active-Passive keeps a standby DC for failover (lower cost, higher RTO).</li>
+              <li><strong>Data Sovereignty Compliance:</strong> Pin EU citizen data inside the Frankfurt DC while running global analytics in aggregated anonymized form.</li>
+            </ul>
+            <div class="takeaway"><strong>Interactive Practice:</strong> Test your architectural judgment in <em>Lab 7 (Multi-Cloud &amp; Case Study Architecture Matcher)</em>.</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 2: 7 INTERACTIVE LABS
+           ==================================================================== -->
+      <section id="view-labs" class="view-section">
+        <div class="labs-nav" id="labsNav">
+          <button class="lab-pill active" data-lab="lab1">1. CapEx/OpEx &amp; TCO</button>
+          <button class="lab-pill" data-lab="lab2">2. SLA Nines &amp; Reliability</button>
+          <button class="lab-pill" data-lab="lab3">3. Shared Responsibility</button>
+          <button class="lab-pill" data-lab="lab4">4. Identity Protocol Flow</button>
+          <button class="lab-pill" data-lab="lab5">5. Load Balancer &amp; Failover</button>
+          <button class="lab-pill" data-lab="lab6">6. Capacity Planning</button>
+          <button class="lab-pill" data-lab="lab7">7. Case Study Matcher</button>
+        </div>
+
+        <!-- LAB 1: TCO CALCULATOR -->
+        <div class="lab-panel active" id="lab1">
+          <h3>Lab 1: CapEx vs. OpEx &amp; 3-Year TCO Calculator (Unit I)</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted);">Adjust on-premises hardware, PUE power overhead, IT labor, and utilization to compare 3-year On-Premises TCO against Cloud OpEx.</p>
+          <div class="lab-grid">
+            <div>
+              <div class="control-group"><label>Physical Servers <span id="tcoSrvVal">10</span></label><input type="range" id="tcoSrv" min="2" max="100" value="10" /></div>
+              <div class="control-group"><label>Hardware Cost / Server ($) <span id="tcoHwVal">$6,000</span></label><input type="range" id="tcoHw" min="2000" max="20000" step="500" value="6000" /></div>
+              <div class="control-group"><label>Power &amp; Cooling Overhead (PUE Factor) <span id="tcoPueVal">1.7x</span></label><input type="range" id="tcoPue" min="1.1" max="2.4" step="0.1" value="1.7" /></div>
+              <div class="control-group"><label>Annual IT Admin Labor ($) <span id="tcoStaffVal">$45,000</span></label><input type="range" id="tcoStaff" min="10000" max="150000" step="5000" value="45000" /></div>
+              <div class="control-group"><label>Avg Workload Utilization (%) <span id="tcoUtilVal">35%</span></label><input type="range" id="tcoUtil" min="10" max="100" step="5" value="35" /></div>
+              <div class="control-group"><label>Cloud VM Cost / Server-Month (100% util) <span id="tcoCloudVal">$320</span></label><input type="range" id="tcoCloud" min="100" max="800" step="20" value="320" /></div>
+            </div>
+            <div>
+              <div class="stat-grid">
+                <div class="stat-card"><div class="label">3-Yr On-Prem TCO</div><div class="val" id="outOnPrem">$0</div></div>
+                <div class="stat-card"><div class="label">3-Yr Cloud TCO</div><div class="val" id="outCloud">$0</div></div>
+                <div class="stat-card"><div class="label">3-Yr Savings</div><div class="val" id="outSave">$0</div></div>
+                <div class="stat-card"><div class="label">Break-Even</div><div class="val" id="outBreak">-</div></div>
+              </div>
+              <div class="diagram-box" style="margin-top:8px;">
+                <svg id="tcoSvg" viewBox="0 0 460 190" width="460" height="190"></svg>
+                <div class="diagram-caption">3-Year Cumulative Cost Comparison (On-Prem CapEx+OpEx vs. Elastic Cloud OpEx)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 2: SLA CALCULATOR -->
+        <div class="lab-panel" id="lab2">
+          <h3>Lab 2: SLA "Nines" &amp; Composite Availability Calculator (Unit I)</h3>
+          <div class="lab-grid">
+            <div>
+              <h4 style="margin-bottom:8px;">Single Service SLA Downtime</h4>
+              <div class="control-group">
+                <label>Select SLA Tier</label>
+                <select id="slaPreset">
+                  <option value="99">99% (Two Nines)</option>
+                  <option value="99.9" selected>99.9% (Three Nines)</option>
+                  <option value="99.95">99.95%</option>
+                  <option value="99.99">99.99% (Four Nines)</option>
+                  <option value="99.999">99.999% (Five Nines)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>Or Custom Availability (%)</label>
+                <input type="number" id="slaCustom" min="90" max="99.9999" step="0.01" value="99.9" />
+              </div>
+              <div class="stat-grid">
+                <div class="stat-card"><div class="label">Yearly Downtime</div><div class="val" id="slaYr">-</div></div>
+                <div class="stat-card"><div class="label">Monthly (30d)</div><div class="val" id="slaMo">-</div></div>
+                <div class="stat-card"><div class="label">Weekly</div><div class="val" id="slaWk">-</div></div>
+                <div class="stat-card"><div class="label">Daily</div><div class="val" id="slaDay">-</div></div>
+              </div>
+            </div>
+            <div>
+              <h4 style="margin-bottom:8px;">Composite System Availability</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">Compare chaining two components in <strong>Series</strong> (A1 &times; A2) vs. <strong>Parallel Redundancy</strong> (1 &minus; (1&minus;A1)(1&minus;A2)).</p>
+              <div class="control-group"><label>Component A Availability (%) <span id="compAVal">99.9%</span></label><input type="range" id="compA" min="95" max="99.99" step="0.05" value="99.9" /></div>
+              <div class="control-group"><label>Component B Availability (%) <span id="compBVal">99.5%</span></label><input type="range" id="compB" min="95" max="99.99" step="0.05" value="99.5" /></div>
+              <div class="stat-grid">
+                <div class="stat-card" style="border-left:3px solid var(--danger);"><div class="label">Serial (Single Chain)</div><div class="val" id="compSerial">-</div></div>
+                <div class="stat-card" style="border-left:3px solid var(--success);"><div class="label">Parallel (Redundant)</div><div class="val" id="compParallel">-</div></div>
+              </div>
+              <div class="takeaway"><strong>Key Insight:</strong> Adding serial dependencies <em>reduces</em> overall SLA, while parallel redundancy dramatically <em>increases</em> availability.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 3: SHARED RESPONSIBILITY -->
+        <div class="lab-panel" id="lab3">
+          <h3>Lab 3: Cloud Stack &amp; Shared Responsibility Explorer (Unit II)</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">Toggle between deployment models to see which layers you manage vs. which layers the Cloud Provider manages.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" id="srButtons">
+            <button class="btn btn-primary" data-model="onprem">On-Premises</button>
+            <button class="btn" data-model="iaas">IaaS</button>
+            <button class="btn" data-model="paas">PaaS</button>
+            <button class="btn" data-model="saas">SaaS</button>
+          </div>
+          <div class="lab-grid">
+            <div id="srStackContainer"></div>
+            <div>
+              <div class="stat-card" style="margin-bottom:12px;">
+                <div class="label">Selected Model</div>
+                <div class="val" id="srTitle">On-Premises</div>
+                <p id="srDesc" style="font-size:0.86rem; color:var(--text-muted); margin-top:6px;"></p>
+              </div>
+              <div class="takeaway" id="srTip"></div>
+              <div style="margin-top:12px; display:flex; gap:14px; font-size:0.8rem; font-weight:600;">
+                <span style="color:var(--primary);">&#9632; Customer Managed</span>
+                <span style="color:var(--accent);">&#9632; Cloud Provider Managed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 4: IDENTITY PROTOCOL FLOW -->
+        <div class="lab-panel" id="lab4">
+          <h3>Lab 4: Identity Protocol Flow Simulator (Unit III)</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:10px 0 14px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="idProtoBtns">
+              <button class="btn btn-primary btn-sm" data-proto="saml">SAML 2.0 SSO</button>
+              <button class="btn btn-sm" data-proto="oauth">OAuth 2.0 Auth Code</button>
+              <button class="btn btn-sm" data-proto="azure">Azure Claims STS / OIDC</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" id="idPrev">&larr; Prev</button>
+              <button class="btn btn-sm btn-accent" id="idNext">Next &rarr;</button>
+              <button class="btn btn-sm" id="idReset">Reset</button>
+            </div>
+          </div>
+          <div class="diagram-box">
+            <svg id="idFlowSvg" viewBox="0 0 660 210" width="660" height="210"></svg>
+          </div>
+          <div id="idStepTitle" style="font-weight:700; color:var(--primary); margin-top:8px;"></div>
+          <p id="idStepDesc" style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;"></p>
+          <div class="code-box" id="idPayload"></div>
+        </div>
+
+        <!-- LAB 5: LOAD BALANCER SIMULATOR -->
+        <div class="lab-panel" id="lab5">
+          <h3>Lab 5: Virtualized Load Balancer &amp; Failover Simulator (Unit IV)</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted);">Adjust incoming traffic, switch balancing algorithms, <strong>click any VM node</strong> to simulate a crash/recovery, or trigger a traffic spike to watch auto-scaling.</p>
+          <div class="lab-grid" style="margin-bottom:12px;">
+            <div class="control-group">
+              <label>Incoming Traffic (Req/sec) <span id="lbRpsVal">120 req/s</span></label>
+              <input type="range" id="lbRps" min="20" max="500" step="10" value="120" />
+            </div>
+            <div class="control-group">
+              <label>Balancing Algorithm</label>
+              <select id="lbAlgo">
+                <option value="rr">Round Robin (Equal Distribution)</option>
+                <option value="weighted">Weighted (Proportional to VM Weight)</option>
+                <option value="lc">Least Connections (Dynamic Load-Aware)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="btn btn-primary btn-sm" id="lbSpike">⚡ Trigger Traffic Spike (420 req/s)</button>
+            <button class="btn btn-sm" id="lbReset">↺ Reset Cluster</button>
+            <span id="lbStatus" style="font-size:0.83rem; font-weight:600; color:var(--accent); align-self:center; margin-left:6px;"></span>
+          </div>
+          <div class="node-grid" id="lbNodes"></div>
+        </div>
+
+        <!-- LAB 6: CAPACITY PLANNING VISUALIZER -->
+        <div class="lab-panel" id="lab6">
+          <h3>Lab 6: Capacity Planning Provisioning Visualizer (Unit IV)</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Compare Static On-Premises Provisioning vs. Elastic Cloud Auto-Scaling across 4 classic workload patterns.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+            <select id="capProfile" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-page); color:var(--text-main);">
+              <option value="steady">Steady / Predictable</option>
+              <option value="seasonal" selected>Seasonal Peak (E-Commerce)</option>
+              <option value="burst">Viral Burst (Unpredictable)</option>
+              <option value="batch">Batch On/Off (Nightly ETL)</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="capModeBtn">Mode: Static On-Premises (Click to Toggle Elastic)</button>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="label">Efficiency Score</div><div class="val" id="capEff">-</div></div>
+            <div class="stat-card"><div class="label">Over-Provisioned Waste</div><div class="val" id="capWaste" style="color:var(--warn);">-</div></div>
+            <div class="stat-card"><div class="label">SLA Breach Risk</div><div class="val" id="capBreach" style="color:var(--danger);">-</div></div>
+          </div>
+          <div class="diagram-box">
+            <svg id="capSvg" viewBox="0 0 640 220" width="640" height="220"></svg>
+            <div class="diagram-caption">Blue Line = Actual Demand &bull; Indigo Dashed = Provisioned Capacity &bull; Amber = Wasted Capacity &bull; Red = Under-Provisioned SLA Breach</div>
+          </div>
+        </div>
+
+        <!-- LAB 7: CASE STUDY MATCHER -->
+        <div class="lab-panel" id="lab7">
+          <h3>Lab 7: Multi-Cloud &amp; Case Study Architecture Matcher (Unit V)</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Select an enterprise scenario to inspect the recommended cloud deployment model, mapped AWS/Azure/GCP services, and DR strategy.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="csBtns">
+            <button class="btn btn-primary btn-sm" data-cs="idc">IDC Modernization</button>
+            <button class="btn btn-sm" data-cs="park">Software Park Cloud</button>
+            <button class="btn btn-sm" data-cs="bank">Multi-DC Global Bank</button>
+            <button class="btn btn-sm" data-cs="ecom">Bursting E-Commerce</button>
+          </div>
+          <div id="csOutput"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 3: FLASHCARDS (30 CARDS)
+           ==================================================================== -->
+      <section id="view-flashcards" class="view-section">
+        <div class="fc-toolbar">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label for="fcFilter" style="font-size:0.85rem; font-weight:600;">Filter Unit:</label>
+            <select id="fcFilter" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-card); color:var(--text-main);">
+              <option value="all">All Units (30 Cards)</option>
+              <option value="1">Unit I — Fundamentals (CO1)</option>
+              <option value="2">Unit II — Architecture &amp; Services (CO2)</option>
+              <option value="3">Unit III — Cloud Security (CO3)</option>
+              <option value="4">Unit IV — Virtualization &amp; Capacity (CO4)</option>
+              <option value="5">Unit V — Cloud Applications (CO5)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:12px; font-size:0.84rem; font-weight:600;">
+            <span style="color:var(--success);">Mastered: <span id="fcMasteredCount">0</span></span>
+            <span style="color:var(--warn);">Needs Review: <span id="fcReviewCount">0</span></span>
+          </div>
+        </div>
+
+        <div class="fc-stage">
+          <div class="fc-card" id="fcCard" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="fc-face fc-front">
+              <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-faint); font-weight:700;">
+                <span id="fcUnitTag">UNIT I</span>
+                <span id="fcIndexTag">1 / 30</span>
+              </div>
+              <div class="fc-q" id="fcQuestion">Question</div>
+              <div style="text-align:center; font-size:0.76rem; color:var(--text-faint);">Click card or press Space to flip</div>
+            </div>
+            <div class="fc-face fc-back">
+              <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--primary); font-weight:700;">
+                <span>ANSWER</span>
+                <span id="fcStatusTag"></span>
+              </div>
+              <div class="fc-a" id="fcAnswer">Answer</div>
+              <div style="text-align:center; font-size:0.76rem; color:var(--text-faint);">Use &larr; / &rarr; arrows to navigate</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-controls">
+          <button class="btn" id="fcPrev">&larr; Previous</button>
+          <button class="btn btn-primary" id="fcFlip">Flip Card</button>
+          <button class="btn" id="fcNext">Next &rarr;</button>
+          <button class="btn" id="fcMarkMastered" style="border-color:var(--success); color:var(--success);">✓ Mark Mastered</button>
+          <button class="btn" id="fcMarkReview" style="border-color:var(--warn); color:var(--warn);">↺ Needs Review</button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 4: EXAM QUIZ (30 QUESTIONS)
+           ==================================================================== -->
+      <section id="view-quiz" class="view-section">
+        <div class="quiz-box">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+            <div>
+              <h2 style="font-size:1.15rem;">Cloud Computing Exam Simulator</h2>
+              <small style="color:var(--text-faint);">Mapped to Course Outcomes CO1–CO5</small>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="quizFilter" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-page); color:var(--text-main); font-size:0.84rem;">
+                <option value="all">Full 30-Question Mock Exam</option>
+                <option value="1">Unit I Only (CO1 - 6 Qs)</option>
+                <option value="2">Unit II Only (CO2 - 6 Qs)</option>
+                <option value="3">Unit III Only (CO3 - 6 Qs)</option>
+                <option value="4">Unit IV Only (CO4 - 6 Qs)</option>
+                <option value="5">Unit V Only (CO5 - 6 Qs)</option>
+              </select>
+              <button class="btn btn-sm" id="quizRestart">Restart</button>
+            </div>
+          </div>
+
+          <div id="quizBody"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 5: PRINTABLE CHEAT SHEET
+           ==================================================================== -->
+      <section id="view-cheatsheet" class="view-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;" class="no-print">
+          <div>
+            <h2>Cloud Computing — High-Density Exam Cheat Sheet</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Optimized for clean, ink-friendly A4/Letter printing or Save as PDF.</p>
+          </div>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        </div>
+
+        <div class="cheat-grid">
+          <div class="cheat-card">
+            <h3>Unit I — NIST &amp; Economics (CO1)</h3>
+            <ul>
+              <li><strong>5 Characteristics (OBRRM):</strong> On-demand self-service, Broad network access, Resource pooling, Rapid elasticity, Measured service.</li>
+              <li><strong>4 Deployments:</strong> Public, Private, Hybrid, Community.</li>
+              <li><strong>CapEx vs OpEx:</strong> Upfront depreciated hardware vs Pay-as-you-go operational rent.</li>
+              <li><strong>Key Formulas:</strong><br/>
+                <code>PUE = Total Facility Power / IT Power</code><br/>
+                <code>ROI = ((Net Benefit - Cost) / Cost) &times; 100</code><br/>
+                <code>Serial Avail = A1 &times; A2</code><br/>
+                <code>Parallel Avail = 1 - (1-A1)(1-A2)</code>
+              </li>
+              <li><strong>SLA Nines:</strong> 99% (3.65d/yr), 99.9% (8.76h/yr), 99.99% (52.6m/yr), 99.999% (5.26m/yr).</li>
+              <li><strong>RPO vs RTO:</strong> Max data loss (time) vs Max recovery downtime.</li>
+            </ul>
+          </div>
+
+          <div class="cheat-card">
+            <h3>Unit II — Stack &amp; Service Models (CO2)</h3>
+            <ul>
+              <li><strong>Stack:</strong> Physical &rarr; Virtualization &rarr; IaaS &rarr; PaaS &rarr; SaaS (+ Security &amp; Management).</li>
+              <li><strong>IaaS:</strong> Customer manages OS, Runtime, Data, Apps (EC2, GCE, Azure VMs).</li>
+              <li><strong>PaaS:</strong> Customer manages Data &amp; Apps (App Engine, Elastic Beanstalk).</li>
+              <li><strong>SaaS:</strong> Provider manages full stack (Gmail, Salesforce, M365).</li>
+              <li><strong>Composability:</strong> Modular, stateless, loosely coupled APIs/microservices.</li>
+              <li><strong>Virtual Appliance:</strong> Pre-packaged OS + App VM image (OVF/OVA/AMI).</li>
+              <li><strong>Protocols:</strong> REST (JSON/HTTP), SOAP (XML), gRPC (HTTP/2), WebSockets (full-duplex), AMQP/MQTT (messaging/IoT).</li>
+            </ul>
+          </div>
+
+          <div class="cheat-card">
+            <h3>Unit III — Security &amp; Identity (CO3)</h3>
+            <ul>
+              <li><strong>Top Risks:</strong> Misconfigurations, multi-tenant VM escape, insecure APIs, EDoS, data residency (GDPR/HIPAA).</li>
+              <li><strong>SaaS Security:</strong> Data segregation, encryption (TLS/AES-256), OWASP (SQLi, XSS, CSRF), backups.</li>
+              <li><strong>SAML 2.0:</strong> XML assertions for enterprise browser SSO (Authentication).</li>
+              <li><strong>OAuth 2.0:</strong> Delegated <em>Authorization</em> via access tokens.</li>
+              <li><strong>OIDC:</strong> <em>Authentication</em> layer on OAuth 2.0 using JSON Web Tokens (JWT).</li>
+              <li><strong>Azure Identity:</strong> Claims-based model, STS, Entra ID (Azure AD), ADFS hybrid federation, WIF.</li>
+            </ul>
+          </div>
+
+          <div class="cheat-card">
+            <h3>Unit IV — Virtualization &amp; Capacity (CO4)</h3>
+            <ul>
+              <li><strong>Abstraction vs Virtualization:</strong> Abstraction hides details with a <em>new</em> interface (SQL/PaaS); Virtualization replicates an <em>identical</em> interface for isolation/sharing (VMs).</li>
+              <li><strong>Type 1 Hypervisor:</strong> Bare-metal (ESXi, KVM, Hyper-V, Xen) — production cloud.</li>
+              <li><strong>Type 2 Hypervisor:</strong> Hosted on OS (VirtualBox, VMware Workstation) — dev/test.</li>
+              <li><strong>VM Formats:</strong> VMDK, VHD/VHDX, QCOW2, OVA/OVF, AMI; CoW snapshots.</li>
+              <li><strong>6 R's Migration:</strong> Rehost, Replatform, Refactor, Repurchase, Retire, Retain.</li>
+              <li><strong>Little's Law:</strong> <code>L = &lambda; &times; W</code> (Concurrency = Arrival Rate &times; Latency).</li>
+              <li><strong>Google Cloud:</strong> Borg/Kubernetes, GFS/Colossus, Bigtable, Spanner, KVM live migration.</li>
+            </ul>
+          </div>
+
+          <div class="cheat-card" style="grid-column: 1 / -1;">
+            <h3>Unit V — Providers &amp; Enterprise Case Studies (CO5)</h3>
+            <div class="table-wrap" style="margin:6px 0;">
+              <table>
+                <thead><tr><th>Layer</th><th>AWS</th><th>Microsoft Azure</th><th>Google Cloud (GCP)</th></tr></thead>
+                <tbody>
+                  <tr><td>Compute / Serverless</td><td>EC2 / Lambda</td><td>Azure VMs / Functions</td><td>GCE / Cloud Run</td></tr>
+                  <tr><td>Storage / SQL DB</td><td>S3 / RDS &amp; Aurora</td><td>Blob Storage / Azure SQL</td><td>Cloud Storage / Cloud Spanner</td></tr>
+                  <tr><td>Identity / Private Link</td><td>IAM / Direct Connect</td><td>Entra ID / ExpressRoute</td><td>Cloud IAM / Interconnect</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><strong>IDC Modernization:</strong> Convert rigid colocation/bare-metal IDCs into virtualized IaaS clouds (10:1 consolidation, better PUE, metered billing).</li>
+              <li><strong>Software Parks:</strong> Community/shared private cloud for resident IT firms/startups—pooled bandwidth, on-demand dev/test sandboxes, OpEx savings.</li>
+              <li><strong>Multi-DC Enterprise:</strong> Federate siloed regional DCs into Hybrid/Multi-Cloud with Active-Active DR (low RPO/RTO), cloud bursting, and data sovereignty compliance.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+  (function () {
+    "use strict";
+
+    /* Safe localStorage helpers */
+    const storage = {
+      get(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) { return fallback; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+    };
+
+    /* ======================================================================
+       1. SYLLABUS STRUCTURE, SIDEBAR & PROGRESS TRACKING
+       ====================================================================== */
+    const SYLLABUS = [
+      { unit: 1, title: "Unit I: Fundamentals (CO1)", topics: [
+        { id: "u1-define", label: "1.1 Define Cloud Computing" },
+        { id: "u1-types", label: "1.2 Cloud Types" },
+        { id: "u1-chars", label: "1.3 5 NIST Characteristics" },
+        { id: "u1-proscons", label: "1.4 Benefits & Disadvantages" },
+        { id: "u1-value", label: "1.5 Value Proposition & ROI" },
+        { id: "u1-tco", label: "1.6 CapEx/OpEx & TCO" },
+        { id: "u1-sla", label: "1.7 Service Level Agreements" },
+        { id: "u1-licensing", label: "1.8 Licensing Models" }
+      ]},
+      { unit: 2, title: "Unit II: Architecture (CO2)", topics: [
+        { id: "u2-stack", label: "2.1 Cloud Computing Stack" },
+        { id: "u2-comp", label: "2.2 Composability" },
+        { id: "u2-appliances", label: "2.3 Virtual Appliances" },
+        { id: "u2-protocols", label: "2.4 Communication Protocols" },
+        { id: "u2-connect", label: "2.5 Connecting to the Cloud" },
+        { id: "u2-models", label: "2.6 IaaS, PaaS & SaaS" }
+      ]},
+      { unit: 3, title: "Unit III: Cloud Security (CO3)", topics: [
+        { id: "u3-challenges", label: "3.1 Security Challenges" },
+        { id: "u3-saas-sec", label: "3.2 SaaS Security" },
+        { id: "u3-access", label: "3.3 End-User Access & SSO" },
+        { id: "u3-protocols", label: "3.4 Identity Protocols" },
+        { id: "u3-azure", label: "3.5 Azure Identity Standards" }
+      ]},
+      { unit: 4, title: "Unit IV: Virtualization (CO4)", topics: [
+        { id: "u4-virt-tech", label: "4.1 Virtualization Tech" },
+        { id: "u4-abs-vs-virt", label: "4.2 Abstraction vs Virt." },
+        { id: "u4-lb", label: "4.3 Load Balancing" },
+        { id: "u4-gcp", label: "4.4 The Google Cloud" },
+        { id: "u4-hypervisors", label: "4.5 Hypervisors (T1 vs T2)" },
+        { id: "u4-imaging", label: "4.6 VM Imaging & Snapshots" },
+        { id: "u4-porting", label: "4.7 Porting Apps (6 R's)" },
+        { id: "u4-capacity", label: "4.8 Capacity Planning" }
+      ]},
+      { unit: 5, title: "Unit V: Applications (CO5)", topics: [
+        { id: "u5-providers", label: "5.1 AWS, Azure & GCP" },
+        { id: "u5-idc", label: "5.2 Case Study: IDC" },
+        { id: "u5-park", label: "5.3 Case Study: Software Park" },
+        { id: "u5-multidc", label: "5.4 Case Study: Multi-DC" }
+      ]}
+    ];
+
+    let masteredTopics = storage.get("cc_mastered_topics", {});
+
+    function renderSidebar() {
+      const container = document.getElementById("sidebarContent");
+      let html = "";
+      SYLLABUS.forEach(u => {
+        html += `<div class="sidebar-unit">
+          <div class="sidebar-unit-head" data-jump="unit-${u.unit}"><span>${u.title}</span></div>`;
+        u.topics.forEach(t => {
+          const checked = masteredTopics[t.id] ? "checked" : "";
+          const doneClass = masteredTopics[t.id] ? "done" : "";
+          html += `<div class="sidebar-topic ${doneClass}" data-jump="${t.id}">
+            <input type="checkbox" data-topic="${t.id}" ${checked} aria-label="Mark ${t.label} mastered" />
+            <span>${t.label}</span>
+          </div>`;
+        });
+        html += `</div>`;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll("[data-jump]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          if (e.target.tagName === "INPUT") return;
+          switchView("notes");
+          const target = document.getElementById(el.dataset.jump);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (window.innerWidth <= 900) document.getElementById("sidebar").classList.add("collapsed");
+        });
+      });
+
+      syncCheckboxes();
+    }
+
+    function syncCheckboxes() {
+      const allTopicIds = SYLLABUS.flatMap(u => u.topics.map(t => t.id));
+      let doneCount = 0;
+      allTopicIds.forEach(id => { if (masteredTopics[id]) doneCount++; });
+      const pct = Math.round((doneCount / allTopicIds.length) * 100);
+      document.getElementById("progressText").textContent = `${pct}% Mastered (${doneCount}/${allTopicIds.length})`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      document.querySelectorAll('input[type="checkbox"][data-topic]').forEach(cb => {
+        cb.checked = !!masteredTopics[cb.dataset.topic];
+        const parentRow = cb.closest(".sidebar-topic");
+        if (parentRow) parentRow.classList.toggle("done", cb.checked);
+      });
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target.matches('input[type="checkbox"][data-topic]')) {
+        const id = e.target.dataset.topic;
+        masteredTopics[id] = e.target.checked;
+        storage.set("cc_mastered_topics", masteredTopics);
+        syncCheckboxes();
+      }
+    });
+
+    /* ======================================================================
+       2. THEME, TABS, SIDEBAR TOGGLE & LIVE SEARCH
+       ====================================================================== */
+    const savedTheme = storage.get("cc_theme", "light");
+    if (savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      document.getElementById("btnTheme").textContent = "☀️ Light";
+    }
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        document.getElementById("btnTheme").textContent = "🌙 Dark";
+        storage.set("cc_theme", "light");
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("btnTheme").textContent = "☀️ Light";
+        storage.set("cc_theme", "dark");
+      }
+    });
+
+    document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+
+    document.getElementById("btnPrintCheat").addEventListener("click", () => {
+      switchView("cheatsheet");
+      setTimeout(() => window.print(), 100);
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === `view-${viewName}`));
+    }
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    /* Live Search */
+    const searchInput = document.getElementById("globalSearch");
+    const searchClear = document.getElementById("searchClear");
+    const searchStatus = document.getElementById("searchStatus");
+
+    function runSearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      searchClear.style.display = q ? "block" : "none";
+      if (q) switchView("notes");
+      let matches = 0;
+      document.querySelectorAll(".topic-card").forEach(card => {
+        const text = (card.textContent + " " + (card.dataset.search || "")).toLowerCase();
+        const hit = !q || text.includes(q);
+        card.style.display = hit ? "" : "none";
+        if (hit) matches++;
+      });
+      document.querySelectorAll(".unit-block").forEach(ub => {
+        const visibleCards = ub.querySelectorAll('.topic-card:not([style*="display: none"])').length;
+        ub.style.display = visibleCards > 0 ? "" : "none";
+      });
+      if (q) {
+        searchStatus.style.display = "block";
+        searchStatus.textContent = `Showing ${matches} matching topic(s) for "${searchInput.value.trim()}"`;
+      } else {
+        searchStatus.style.display = "none";
+      }
+    }
+    searchInput.addEventListener("input", runSearch);
+    searchClear.addEventListener("click", () => { searchInput.value = ""; runSearch(); });
+
+    /* ======================================================================
+       3. INTERACTIVE LABS (LABS 1–7)
+       ====================================================================== */
+    document.querySelectorAll(".lab-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".lab-pill").forEach(p => p.classList.toggle("active", p === pill));
+        document.querySelectorAll(".lab-panel").forEach(pan => pan.classList.toggle("active", pan.id === pill.dataset.lab));
+      });
+    });
+
+    /* LAB 1: TCO Calculator */
+    function updateTCO() {
+      const srv = +document.getElementById("tcoSrv").value;
+      const hw = +document.getElementById("tcoHw").value;
+      const pue = +document.getElementById("tcoPue").value;
+      const staff = +document.getElementById("tcoStaff").value;
+      const util = +document.getElementById("tcoUtil").value / 100;
+      const cloudRate = +document.getElementById("tcoCloud").value;
+
+      document.getElementById("tcoSrvVal").textContent = srv;
+      document.getElementById("tcoHwVal").textContent = "$" + hw.toLocaleString();
+      document.getElementById("tcoPueVal").textContent = pue.toFixed(1) + "x";
+      document.getElementById("tcoStaffVal").textContent = "$" + staff.toLocaleString();
+      document.getElementById("tcoUtilVal").textContent = Math.round(util * 100) + "%";
+      document.getElementById("tcoCloudVal").textContent = "$" + cloudRate;
+
+      const capex = srv * hw;
+      const annualPower = srv * 450 * pue; // ~$450 base power/yr per server * PUE
+      const annualMaint = capex * 0.12;
+      const onPremMonthlyOp = (annualPower + annualMaint + staff) / 12;
+      const onPrem3Yr = capex + onPremMonthlyOp * 36;
+
+      // Cloud scales with utilization (minimum 20% baseline)
+      const effUtil = Math.max(0.2, util);
+      const cloudMonthly = srv * cloudRate * effUtil;
+      const cloud3Yr = cloudMonthly * 36;
+
+      const diff = onPrem3Yr - cloud3Yr;
+      document.getElementById("outOnPrem").textContent = "$" + Math.round(onPrem3Yr).toLocaleString();
+      document.getElementById("outCloud").textContent = "$" + Math.round(cloud3Yr).toLocaleString();
+      document.getElementById("outSave").textContent = (diff >= 0 ? "Cloud saves $" : "On-Prem saves $") + Math.abs(Math.round(diff)).toLocaleString();
+      document.getElementById("outSave").style.color = diff >= 0 ? "var(--success)" : "var(--warn)";
+
+      // Break-even month where cloud cumulative exceeds on-prem cumulative (if cloudMonthly > onPremMonthlyOp)
+      let beText = "Cloud Cheaper All 36m";
+      if (cloudMonthly > onPremMonthlyOp) {
+        const beMonth = Math.ceil(capex / (cloudMonthly - onPremMonthlyOp));
+        beText = beMonth <= 36 ? `Month ${beMonth}` : "> 36 Months";
+      }
+      document.getElementById("outBreak").textContent = beText;
+
+      // Render SVG Chart
+      const maxVal = Math.max(onPrem3Yr, cloud3Yr, 1);
+      const yMap = v => 160 - (v / maxVal) * 130;
+      const svg = document.getElementById("tcoSvg");
+      svg.innerHTML = `
+        <line x1="45" y1="160" x2="430" y2="160" stroke="currentColor" stroke-opacity="0.3"/>
+        <line x1="45" y1="25" x2="45" y2="160" stroke="currentColor" stroke-opacity="0.3"/>
+        <polyline fill="none" stroke="#4F46E5" stroke-width="3" points="45,${yMap(capex)} 173,${yMap(capex + onPremMonthlyOp*12)} 301,${yMap(capex + onPremMonthlyOp*24)} 425,${yMap(onPrem3Yr)}"/>
+        <polyline fill="none" stroke="#0D9488" stroke-width="3" stroke-dasharray="6,4" points="45,160 173,${yMap(cloudMonthly*12)} 301,${yMap(cloudMonthly*24)} 425,${yMap(cloud3Yr)}"/>
+        <text x="45" y="176" font-size="10" fill="currentColor">M0</text>
+        <text x="165" y="176" font-size="10" fill="currentColor">Yr 1</text>
+        <text x="293" y="176" font-size="10" fill="currentColor">Yr 2</text>
+        <text x="412" y="176" font-size="10" fill="currentColor">Yr 3</text>
+        <rect x="60" y="10" width="12" height="4" fill="#4F46E5"/><text x="77" y="16" font-size="10" fill="currentColor">On-Premises TCO</text>
+        <rect x="200" y="10" width="12" height="4" fill="#0D9488"/><text x="217" y="16" font-size="10" fill="currentColor">Cloud OpEx TCO</text>
+      `;
+    }
+    ["tcoSrv","tcoHw","tcoPue","tcoStaff","tcoUtil","tcoCloud"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateTCO);
+    });
+    updateTCO();
+
+    /* LAB 2: SLA & Composite Availability */
+    function fmtDuration(mins) {
+      if (mins >= 1440) return (mins / 1440).toFixed(2) + " days";
+      if (mins >= 60) return (mins / 60).toFixed(2) + " hrs";
+      if (mins >= 1) return mins.toFixed(2) + " min";
+      return (mins * 60).toFixed(1) + " sec";
+    }
+    function updateSLA() {
+      const pct = Math.min(99.9999, Math.max(50, parseFloat(document.getElementById("slaCustom").value) || 99.9));
+      const downFrac = 1 - pct / 100;
+      document.getElementById("slaYr").textContent = fmtDuration(downFrac * 525600);
+      document.getElementById("slaMo").textContent = fmtDuration(downFrac * 43200);
+      document.getElementById("slaWk").textContent = fmtDuration(downFrac * 10080);
+      document.getElementById("slaDay").textContent = fmtDuration(downFrac * 1440);
+
+      const a1 = parseFloat(document.getElementById("compA").value) / 100;
+      const a2 = parseFloat(document.getElementById("compB").value) / 100;
+      document.getElementById("compAVal").textContent = (a1 * 100).toFixed(2) + "%";
+      document.getElementById("compBVal").textContent = (a2 * 100).toFixed(2) + "%";
+      const serial = a1 * a2 * 100;
+      const parallel = (1 - (1 - a1) * (1 - a2)) * 100;
+      document.getElementById("compSerial").textContent = serial.toFixed(3) + "%";
+      document.getElementById("compParallel").textContent = parallel.toFixed(4) + "%";
+    }
+    document.getElementById("slaPreset").addEventListener("change", (e) => {
+      document.getElementById("slaCustom").value = e.target.value;
+      updateSLA();
+    });
+    ["slaCustom","compA","compB"].forEach(id => document.getElementById(id).addEventListener("input", updateSLA));
+    updateSLA();
+
+    /* LAB 3: Shared Responsibility Explorer */
+    const SR_LAYERS = ["Applications", "Data", "Runtime", "Middleware", "Operating System", "Virtualization", "Servers", "Storage", "Networking"];
+    const SR_MODELS = {
+      onprem: { title: "On-Premises (Traditional IT)", custCount: 9, desc: "You own, rack, cool, patch, and secure all 9 layers from physical fiber to application code.", tip: "Exam Tip: Maximum control and zero vendor lock-in, but highest CapEx and slowest time-to-market." },
+      iaas:   { title: "IaaS (Infrastructure as a Service)", custCount: 5, desc: "Provider manages physical hardware and virtualization; you manage OS patching, runtime, middleware, data, and apps (e.g., AWS EC2, Azure VMs).", tip: "Exam Tip: Best for lift-and-shift migrations and workloads needing custom OS kernels." },
+      paas:   { title: "PaaS (Platform as a Service)", custCount: 2, desc: "Provider manages OS, patching, and runtime; developers focus solely on writing application code and managing data (e.g., Google App Engine).", tip: "Exam Tip: Maximizes developer velocity while trading off low-level OS control." },
+      saas:   { title: "SaaS (Software as a Service)", custCount: 0, desc: "Provider delivers and manages the entire stack end-to-end; customer only configures users and governs their data (e.g., Gmail, Salesforce).", tip: "Exam Tip: Even in SaaS, the customer is ALWAYS responsible for user access (MFA/IAM) and data classification." }
+    };
+    function renderSR(modelKey) {
+      const m = SR_MODELS[modelKey];
+      document.getElementById("srTitle").textContent = m.title;
+      document.getElementById("srDesc").textContent = m.desc;
+      document.getElementById("srTip").innerHTML = `<strong>${m.tip.split(":")[0]}:</strong>${m.tip.split(":").slice(1).join(":")}`;
+      const container = document.getElementById("srStackContainer");
+      container.innerHTML = SR_LAYERS.map((layer, idx) => {
+        const isCust = idx < m.custCount;
+        return `<div class="stack-row ${isCust ? "stack-customer" : "stack-provider"}">
+          <span>${layer}</span>
+          <span>${isCust ? "Customer Managed" : "Provider Managed"}</span>
+        </div>`;
+      }).join("");
+    }
+    document.querySelectorAll("#srButtons button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#srButtons button").forEach(b => b.classList.remove("btn-primary"));
+        btn.classList.add("btn-primary");
+        renderSR(btn.dataset.model);
+      });
+    });
+    renderSR("onprem");
+
+    /* LAB 4: Identity Protocol Flow Simulator */
+    const ID_FLOWS = {
+      saml: [
+        { from: 0, to: 1, title: "Step 1: User accesses Service Provider (SP)", desc: "Browser requests a protected cloud app (e.g., Salesforce). SP sees no active session.", payload: "GET https://app.example.com/dashboard HTTP/1.1" },
+        { from: 1, to: 0, title: "Step 2: SP Redirects to Identity Provider (IdP)", desc: "SP generates a SAML AuthnRequest and redirects the browser to the corporate IdP.", payload: "<samlp:AuthnRequest ID=\"_8e8dc\" IssueInstant=\"2026-12-15T10:00Z\"\n  AssertionConsumerServiceURL=\"https://app.example.com/acs\"/>" },
+        { from: 0, to: 2, title: "Step 3: User Authenticates at IdP", desc: "User signs in with corporate credentials + MFA at the IdP.", payload: "POST /idp/sso  [User: alice@corp.edu | MFA: Verified]" },
+        { from: 2, to: 1, title: "Step 4: IdP Issues Signed XML SAML Assertion", desc: "IdP returns a digitally signed XML Assertion via browser POST to SP. SP validates signature and logs Alice in!", payload: "<saml:Assertion>\n  <saml:Subject><saml:NameID>alice@corp.edu</saml:NameID></saml:Subject>\n  <saml:Attribute Name=\"Role\"><saml:AttributeValue>CloudAdmin</saml:AttributeValue></saml:Attribute>\n  <ds:Signature>SHA256-RSA-VALID</ds:Signature>\n</saml:Assertion>" }
+      ],
+      oauth: [
+        { from: 0, to: 1, title: "Step 1: App Requests Delegated Access", desc: "User clicks 'Connect Google Drive' inside a third-party web app (Client).", payload: "GET /authorize?response_type=code&client_id=app123&scope=drive.readonly" },
+        { from: 0, to: 2, title: "Step 2: User Grants Consent at Auth Server", desc: "Authorization Server authenticates user and asks: 'Allow App123 to read Drive files?'", payload: "Consent: APPROVED (scope: drive.readonly)" },
+        { from: 2, to: 1, title: "Step 3: Auth Server Returns Short-Lived Auth Code", desc: "Browser redirects back to App with a one-time Authorization Code.", payload: "Redirect: https://client.app/cb?code=SplxlOBeZQQYbYS6WxSbIA" },
+        { from: 1, to: 2, title: "Step 4: Back-Channel Exchange for Access Token", desc: "App exchanges code + client_secret directly with Auth Server for a Bearer Access Token.", payload: "{\n  \"access_token\": \"ya29.a0AfH6SM...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600,\n  \"scope\": \"drive.readonly\"\n}" }
+      ],
+      azure: [
+        { from: 0, to: 1, title: "Step 1: Browser Hits Azure-Hosted App", desc: "Unauthenticated user visits an enterprise app protected by Microsoft Entra ID (Azure AD).", payload: "GET https://portal.enterprise.azurewebsites.net/" },
+        { from: 1, to: 2, title: "Step 2: Redirect to Entra ID / STS", desc: "App redirects to Microsoft Entra ID Security Token Service (STS) using OIDC/WS-Fed.", payload: "GET https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize?scope=openid+profile" },
+        { from: 2, to: 1, title: "Step 3: STS Issues Signed JWT (ID Token + Claims)", desc: "Entra ID verifies user (or federates via ADFS) and issues a cryptographically signed JWT containing claims.", payload: "// Decoded JWT Payload (OIDC Claims)\n{\n  \"iss\": \"https://login.microsoftonline.com/tenant-id/v2.0\",\n  \"sub\": \"alice-object-id\",\n  \"upn\": \"alice@enterprise.com\",\n  \"roles\": [\"Contributor\", \"BillingReader\"],\n  \"exp\": 1797300000\n}" }
+      ]
+    };
+    let curProto = "saml", curStep = 0;
+    function renderIdFlow() {
+      const steps = ID_FLOWS[curProto];
+      const s = steps[curStep];
+      const actors = curProto === "saml" ? ["User Browser", "Cloud App (SP)", "Identity Provider (IdP)"]
+                   : curProto === "oauth" ? ["Resource Owner", "Client App", "Authorization Server"]
+                   : ["User Browser", "Azure App (RP)", "Entra ID (STS)"];
+      const xs = [110, 330, 550];
+      const x1 = xs[s.from], x2 = xs[s.to];
+      const arrowDir = x2 > x1 ? -8 : 8;
+      document.getElementById("idFlowSvg").innerHTML = `
+        ${actors.map((a, i) => `
+          <rect x="${xs[i]-80}" y="14" width="160" height="34" rx="6" fill="#4F46E5" fill-opacity="0.14" stroke="#4F46E5"/>
+          <text x="${xs[i]}" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">${a}</text>
+          <line x1="${xs[i]}" y1="48" x2="${xs[i]}" y2="195" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="4,4"/>
+        `).join("")}
+        <line x1="${x1}" y1="115" x2="${x2}" y2="115" stroke="#0D9488" stroke-width="3.5"/>
+        <polygon points="${x2},115 ${x2+arrowDir},108 ${x2+arrowDir},122" fill="#0D9488"/>
+        <rect x="${(x1+x2)/2 - 90}" y="80" width="180" height="24" rx="4" fill="#0D9488"/>
+        <text x="${(x1+x2)/2}" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Step ${curStep+1} of ${steps.length}</text>
+      `;
+      document.getElementById("idStepTitle").textContent = s.title;
+      document.getElementById("idStepDesc").textContent = s.desc;
+      document.getElementById("idPayload").textContent = s.payload;
+    }
+    document.querySelectorAll("#idProtoBtns button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#idProtoBtns button").forEach(b => b.classList.remove("btn-primary"));
+        btn.classList.add("btn-primary");
+        curProto = btn.dataset.proto;
+        curStep = 0;
+        renderIdFlow();
+      });
+    });
+    document.getElementById("idNext").addEventListener("click", () => {
+      curStep = (curStep + 1) % ID_FLOWS[curProto].length;
+      renderIdFlow();
+    });
+    document.getElementById("idPrev").addEventListener("click", () => {
+      curStep = (curStep - 1 + ID_FLOWS[curProto].length) % ID_FLOWS[curProto].length;
+      renderIdFlow();
+    });
+    document.getElementById("idReset").addEventListener("click", () => { curStep = 0; renderIdFlow(); });
+    renderIdFlow();
+
+    /* LAB 5: Load Balancer & Auto-Scaling Simulator */
+    let lbNodes = [
+      { id: "VM-1", weight: 2, cap: 120, up: true, auto: false },
+      { id: "VM-2", weight: 1, cap: 100, up: true, auto: false },
+      { id: "VM-3", weight: 1, cap: 100, up: true, auto: false }
+    ];
+    function renderLB() {
+      const rps = +document.getElementById("lbRps").value;
+      const algo = document.getElementById("lbAlgo").value;
+      document.getElementById("lbRpsVal").textContent = rps + " req/s";
+
+      // Auto-scaling logic: if healthy capacity < rps, spin up auto nodes
+      let healthyCap = lbNodes.filter(n => n.up).reduce((s, n) => s + n.cap, 0);
+      if (rps > healthyCap * 0.85 && lbNodes.length < 5) {
+        lbNodes.push({ id: `VM-${lbNodes.length+1} (Auto)`, weight: 1, cap: 120, up: true, auto: true });
+      } else if (rps < 180 && lbNodes.length > 3) {
+        lbNodes = lbNodes.filter(n => !n.auto);
+      }
+
+      const healthy = lbNodes.filter(n => n.up);
+      const totalWeight = healthy.reduce((s, n) => s + n.weight, 0);
+      const totalCap = healthy.reduce((s, n) => s + n.cap, 0);
+
+      document.getElementById("lbStatus").textContent = healthy.length === 0
+        ? "⚠️ ALL NODES DOWN — 503 Service Unavailable!"
+        : `Healthy Nodes: ${healthy.length}/${lbNodes.length} | Total Capacity: ${totalCap} req/s`;
+
+      const container = document.getElementById("lbNodes");
+      container.innerHTML = lbNodes.map((n, idx) => {
+        let load = 0;
+        if (n.up && healthy.length > 0) {
+          if (algo === "rr") load = rps / healthy.length;
+          else if (algo === "weighted") load = rps * (n.weight / totalWeight);
+          else load = rps * (n.cap / totalCap); // least-connections / capacity-aware
+        }
+        const pct = Math.min(100, Math.round((load / n.cap) * 100));
+        const barColor = pct > 85 ? "var(--danger)" : pct > 65 ? "var(--warn)" : "var(--accent)";
+        return `<div class="vm-node ${n.up ? "" : "down"}" data-idx="${idx}" title="Click to toggle Healthy/Crashed">
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.86rem;">
+            <span>${n.id}</span>
+            <span style="color:${n.up ? "var(--success)" : "var(--danger)"};">${n.up ? "● UP" : "✕ DOWN"}</span>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-faint);">Weight: ${n.weight} &bull; Cap: ${n.cap} req/s</div>
+          <div class="load-bar-bg"><div class="load-bar-fill" style="width:${n.up ? pct : 0}%; background:${barColor};"></div></div>
+          <div style="font-size:0.78rem; font-weight:600;">${n.up ? `${Math.round(load)} req/s (${pct}%)` : "Health Check Failed"}</div>
+        </div>`;
+      }).join("");
+
+      container.querySelectorAll(".vm-node").forEach(el => {
+        el.addEventListener("click", () => {
+          const i = +el.dataset.idx;
+          lbNodes[i].up = !lbNodes[i].up;
+          renderLB();
+        });
+      });
+    }
+    document.getElementById("lbRps").addEventListener("input", renderLB);
+    document.getElementById("lbAlgo").addEventListener("change", renderLB);
+    document.getElementById("lbSpike").addEventListener("click", () => { document.getElementById("lbRps").value = 420; renderLB(); });
+    document.getElementById("lbReset").addEventListener("click", () => {
+      document.getElementById("lbRps").value = 120;
+      lbNodes = [
+        { id: "VM-1", weight: 2, cap: 120, up: true, auto: false },
+        { id: "VM-2", weight: 1, cap: 100, up: true, auto: false },
+        { id: "VM-3", weight: 1, cap: 100, up: true, auto: false }
+      ];
+      renderLB();
+    });
+    renderLB();
+
+    /* LAB 6: Capacity Planning Visualizer */
+    const CAP_PROFILES = {
+      steady:   [48, 52, 50, 54, 51, 49, 53, 55, 52, 50, 51, 53],
+      seasonal: [30, 32, 35, 45, 78, 92, 85, 50, 36, 34, 38, 42],
+      burst:    [22, 24, 25, 28, 95, 88, 35, 26, 24, 25, 23, 24],
+      batch:    [10, 10, 85, 90, 12, 10, 10, 88, 86, 12, 10, 10]
+    };
+    let capElastic = false;
+    function renderCap() {
+      const demand = CAP_PROFILES[document.getElementById("capProfile").value];
+      const prov = capElastic
+        ? demand.map(d => Math.min(100, d + 10))
+        : demand.map(() => 70); // Static fixed capacity at 70
+
+      let waste = 0, breach = 0, totalProv = 0;
+      demand.forEach((d, i) => {
+        totalProv += prov[i];
+        if (prov[i] > d) waste += (prov[i] - d);
+        if (d > prov[i]) breach += (d - prov[i]);
+      });
+      const eff = Math.max(0, Math.round((1 - (waste + breach) / totalProv) * 100));
+      document.getElementById("capEff").textContent = eff + "%";
+      document.getElementById("capWaste").textContent = Math.round(waste / demand.length) + " units avg";
+      document.getElementById("capBreach").textContent = breach > 0 ? `${breach} unit-hrs (SLA Risk!)` : "0 (Zero Breaches)";
+
+      const xStep = 560 / (demand.length - 1);
+      const yMap = v => 195 - (v / 100) * 165;
+      let bars = "";
+      demand.forEach((d, i) => {
+        const x = 40 + i * xStep;
+        if (prov[i] > d) {
+          bars += `<rect x="${x-10}" y="${yMap(prov[i])}" width="20" height="${yMap(d)-yMap(prov[i])}" fill="#D97706" fill-opacity="0.25"/>`;
+        } else if (d > prov[i]) {
+          bars += `<rect x="${x-10}" y="${yMap(d)}" width="20" height="${yMap(prov[i])-yMap(d)}" fill="#DC2626" fill-opacity="0.35"/>`;
+        }
+      });
+      const demPts = demand.map((d, i) => `${40 + i * xStep},${yMap(d)}`).join(" ");
+      const provPts = prov.map((p, i) => `${40 + i * xStep},${yMap(p)}`).join(" ");
+      document.getElementById("capSvg").innerHTML = `
+        <line x1="40" y1="195" x2="610" y2="195" stroke="currentColor" stroke-opacity="0.3"/>
+        <line x1="40" y1="25" x2="40" y2="195" stroke="currentColor" stroke-opacity="0.3"/>
+        ${bars}
+        <polyline fill="none" stroke="#0D9488" stroke-width="3" points="${demPts}"/>
+        <polyline fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-dasharray="6,4" points="${provPts}"/>
+        <text x="40" y="212" font-size="10" fill="currentColor">T1</text>
+        <text x="315" y="212" font-size="10" fill="currentColor">Time Horizon</text>
+        <text x="590" y="212" font-size="10" fill="currentColor">T12</text>
+      `;
+    }
+    document.getElementById("capProfile").addEventListener("change", renderCap);
+    document.getElementById("capModeBtn").addEventListener("click", (e) => {
+      capElastic = !capElastic;
+      e.target.textContent = capElastic
+        ? "Mode: Elastic Cloud Auto-Scaling (Click for Static)"
+        : "Mode: Static On-Premises (Click for Elastic)";
+      renderCap();
+    });
+    renderCap();
+
+    /* LAB 7: Case Study Architecture Matcher */
+    const CS_DATA = {
+      idc: {
+        title: "Internet Data Center (IDC) Modernization",
+        model: "Private / Public IaaS Transformation",
+        rpoRto: "RPO: 15 min (CoW Snapshots) | RTO: < 1 hour",
+        services: "Type 1 Hypervisors (KVM/ESXi), SDN/VXLAN, Self-Service Portal, Usage Metering",
+        tradeoff: "High initial virtualization/migration effort, repaid via 10:1 server consolidation, lower PUE power costs, and recurring metered IaaS revenue."
+      },
+      park: {
+        title: "Software Park Shared Cloud",
+        model: "Community Cloud",
+        rpoRto: "RPO: 1 hour | RTO: 2–4 hours",
+        services: "Multi-tenant VPCs, On-Demand Dev/Test VMs, Shared CI/CD, Centralized Firewall & Volume Licenses",
+        tradeoff: "Requires clear multi-tenant isolation and governance agreements, but slashes CapEx for resident startups and SMEs."
+      },
+      bank: {
+        title: "Multi-DC Global Bank",
+        model: "Federated Hybrid / Multi-Cloud",
+        rpoRto: "RPO: ~0 sec (Sync Replication) | RTO: < 5 min (Active-Active)",
+        services: "AWS Direct Connect / Azure ExpressRoute, Cloud Spanner / CockroachDB, Entra ID + ADFS, Regional Data Pinning",
+        tradeoff: "Highest architectural complexity and cross-region replication cost, but essential for strict financial compliance and 99.999% uptime."
+      },
+      ecom: {
+        title: "Bursting E-Commerce Platform",
+        model: "Hybrid Cloud (Private Core + Public Cloud Bursting)",
+        rpoRto: "RPO: 5 min | RTO: 15 min",
+        services: "L7 Load Balancer + CDN (CloudFront), Auto-Scaling EC2/GCE, Managed Redis Cache, S3 Object Storage",
+        tradeoff: "Avoids paying year-round for Black Friday hardware while keeping core inventory DB stable."
+      }
+    };
+    function renderCS(key) {
+      const c = CS_DATA[key];
+      document.getElementById("csOutput").innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-card"><div class="label">Scenario</div><div class="val" style="font-size:1rem;">${c.title}</div></div>
+          <div class="stat-card"><div class="label">Recommended Model</div><div class="val" style="font-size:1rem; color:var(--primary);">${c.model}</div></div>
+          <div class="stat-card"><div class="label">DR Strategy</div><div class="val" style="font-size:0.92rem; color:var(--accent);">${c.rpoRto}</div></div>
+        </div>
+        <p style="font-size:0.88rem; margin:10px 0;"><strong>Mapped Services &amp; Tech:</strong> ${c.services}</p>
+        <div class="takeaway"><strong>Architectural Trade-off:</strong> ${c.tradeoff}</div>
+      `;
+    }
+    document.querySelectorAll("#csBtns button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#csBtns button").forEach(b => b.classList.remove("btn-primary"));
+        btn.classList.add("btn-primary");
+        renderCS(btn.dataset.cs);
+      });
+    });
+    renderCS("idc");
+
+    /* ======================================================================
+       4. FLASHCARDS (30 HIGH-YIELD CARDS)
+       ====================================================================== */
+    const FLASHCARDS = [
+      // Unit I
+      { id: 1, unit: 1, q: "What are the 5 essential NIST characteristics of Cloud Computing?", a: "On-demand self-service, Broad network access, Resource pooling, Rapid elasticity, and Measured service (OBRRM)." },
+      { id: 2, unit: 1, q: "How does a Community Cloud differ from a Public Cloud?", a: "A Community Cloud is shared exclusively by organizations with common missions or compliance needs (e.g., hospitals, software parks), whereas a Public Cloud is open to the general public." },
+      { id: 3, unit: 1, q: "What is the difference between CapEx and OpEx?", a: "CapEx is upfront spending on physical assets depreciated over years; OpEx is ongoing pay-as-you-go operational spending deducted immediately." },
+      { id: 4, unit: 1, q: "What does PUE (Power Usage Effectiveness) measure?", a: "PUE = Total Facility Power / IT Equipment Power. Ideal is 1.0; hyperscale clouds achieve ~1.1 vs ~1.7+ in traditional data centers." },
+      { id: 5, unit: 1, q: "Distinguish between SLI, SLO, and SLA.", a: "SLI is the measured metric, SLO is the internal target, and SLA is the formal legal contract with penalties/credits if breached." },
+      { id: 6, unit: 1, q: "What is BYOL in cloud licensing?", a: "Bring Your Own License — reusing existing on-premises software licenses on cloud VMs to avoid paying twice for software." },
+      // Unit II
+      { id: 7, unit: 2, q: "What are the 5 horizontal layers of the Cloud Computing Stack?", a: "Physical Infrastructure → Virtualization → IaaS → PaaS → SaaS (with Security & Management spanning vertically)." },
+      { id: 8, unit: 2, q: "What is Composability in cloud architecture?", a: "Building applications from modular, stateless, loosely coupled services/APIs that can be independently scaled and recombined." },
+      { id: 9, unit: 2, q: "What is a Virtual Appliance?", a: "A pre-configured VM image bundling a minimal OS, runtime, and application (in OVF/OVA/AMI format) for instant turnkey deployment." },
+      { id: 10, unit: 2, q: "Compare REST and SOAP.", a: "REST is lightweight, resource-oriented, and typically uses JSON over HTTP; SOAP is a strict XML protocol with WSDL contracts and built-in WS-Security." },
+      { id: 11, unit: 2, q: "Why choose Direct Connect / ExpressRoute over a Site-to-Site VPN?", a: "Dedicated private fiber bypasses the public internet, offering predictable low latency, higher bandwidth, and stronger security." },
+      { id: 12, unit: 2, q: "In PaaS, what layers does the customer manage?", a: "Only the Application code and Data. The provider manages OS, patching, middleware, runtime, virtualization, and hardware." },
+      // Unit III
+      { id: 13, unit: 3, q: "What is an EDoS (Economic Denial of Sustainability) attack?", a: "A cloud-specific attack that floods an auto-scaling app with traffic to inflate the victim's cloud bill until it becomes financially unsustainable." },
+      { id: 14, unit: 3, q: "Why is Data Segregation critical in SaaS?", a: "Multiple tenants often share the same database tables; poor tenant isolation can leak one customer's sensitive records to another." },
+      { id: 15, unit: 3, q: "How does Zero Trust differ from perimeter security?", a: "Zero Trust assumes the network is already breached ('never trust, always verify'), authenticating and authorizing every request with least privilege." },
+      { id: 16, unit: 3, q: "What is the key difference between OAuth 2.0 and OpenID Connect (OIDC)?", a: "OAuth 2.0 handles delegated Authorization (access tokens), while OIDC adds an Authentication layer on top using JWT ID tokens." },
+      { id: 17, unit: 3, q: "What token format does SAML 2.0 use?", a: "Digitally signed XML Assertions exchanged between an Identity Provider (IdP) and a Service Provider (SP)." },
+      { id: 18, unit: 3, q: "What is the Claims-Based Identity Model in Windows Azure?", a: "Apps trust signed security tokens containing user 'claims' (email, role) issued by a Security Token Service (STS) like Entra ID or ADFS." },
+      // Unit IV
+      { id: 19, unit: 4, q: "Contrast Abstraction vs. Virtualization.", a: "Abstraction hides complexity behind a NEW interface (e.g., SQL, PaaS); Virtualization replicates an IDENTICAL interface to share/isolate resources (e.g., VMs)." },
+      { id: 20, unit: 4, q: "Difference between Type 1 and Type 2 Hypervisors?", a: "Type 1 (Bare-Metal: ESXi, KVM, Hyper-V) runs directly on hardware for production speed; Type 2 (Hosted: VirtualBox) runs atop a Host OS." },
+      { id: 21, unit: 4, q: "How do Containers differ from Virtual Machines?", a: "Containers share the host OS kernel (OS-level virtualization) for millisecond startup and low overhead, whereas VMs run a full Guest OS." },
+      { id: 22, unit: 4, q: "What is a Copy-on-Write (CoW) VM snapshot?", a: "A snapshot that freezes the base disk as read-only and stores only subsequent block changes in a delta file for fast rollbacks." },
+      { id: 23, unit: 4, q: "Name the 6 R's of cloud application migration.", a: "Rehost (Lift-and-Shift), Replatform, Refactor, Repurchase, Retire, and Retain." },
+      { id: 24, unit: 4, q: "State Little's Law in Capacity Planning.", a: "L = λ × W, where L is average concurrent requests, λ is arrival rate (req/sec), and W is average response time (sec)." },
+      // Unit V
+      { id: 25, unit: 5, q: "Map Object Storage across AWS, Azure, and GCP.", a: "AWS S3, Azure Blob Storage, and Google Cloud Storage." },
+      { id: 26, unit: 5, q: "Map Serverless Functions across AWS, Azure, and GCP.", a: "AWS Lambda, Azure Functions, and Google Cloud Run / Cloud Functions." },
+      { id: 27, unit: 5, q: "What is Google Cloud Spanner famous for?", a: "Being a globally distributed, horizontally scalable relational SQL database with strong consistency powered by TrueTime atomic clocks." },
+      { id: 28, unit: 5, q: "How does cloud virtualization modernize a traditional IDC?", a: "Increases server utilization via 10:1 consolidation, lowers PUE energy costs, enables self-service provisioning, and adds metered billing." },
+      { id: 29, unit: 5, q: "Which cloud deployment model best fits a Software Park?", a: "A Community / Shared Private Cloud providing pooled bandwidth, centralized security, and on-demand dev/test sandboxes for resident firms." },
+      { id: 30, unit: 5, q: "Contrast Active-Active vs. Active-Passive Multi-DC Disaster Recovery.", a: "Active-Active serves live traffic from multiple DCs simultaneously (near-zero RPO/RTO); Active-Passive keeps a standby DC (lower cost, higher RTO)." }
+    ];
+
+    let fcState = storage.get("cc_fc_state", {}); // { id: 'mastered' | 'review' }
+    let fcList = [...FLASHCARDS];
+    let fcIdx = 0;
+
+    function updateFcCounters() {
+      let m = 0, r = 0;
+      Object.values(fcState).forEach(v => { if (v === "mastered") m++; if (v === "review") r++; });
+      document.getElementById("fcMasteredCount").textContent = m;
+      document.getElementById("fcReviewCount").textContent = r;
+    }
+    function renderFC() {
+      const card = fcList[fcIdx];
+      document.getElementById("fcCard").classList.remove("flipped");
+      document.getElementById("fcUnitTag").textContent = `UNIT ${card.unit} (CO${card.unit})`;
+      document.getElementById("fcIndexTag").textContent = `${fcIdx + 1} / ${fcList.length}`;
+      document.getElementById("fcQuestion").textContent = card.q;
+      document.getElementById("fcAnswer").textContent = card.a;
+      const st = fcState[card.id];
+      document.getElementById("fcStatusTag").textContent = st === "mastered" ? "✓ MASTERED" : st === "review" ? "↺ NEEDS REVIEW" : "";
+      updateFcCounters();
+    }
+    document.getElementById("fcFilter").addEventListener("change", (e) => {
+      const val = e.target.value;
+      fcList = val === "all" ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.unit === +val);
+      fcIdx = 0;
+      renderFC();
+    });
+    document.getElementById("fcCard").addEventListener("click", () => document.getElementById("fcCard").classList.toggle("flipped"));
+    document.getElementById("fcFlip").addEventListener("click", () => document.getElementById("fcCard").classList.toggle("flipped"));
+    document.getElementById("fcNext").addEventListener("click", () => { fcIdx = (fcIdx + 1) % fcList.length; renderFC(); });
+    document.getElementById("fcPrev").addEventListener("click", () => { fcIdx = (fcIdx - 1 + fcList.length) % fcList.length; renderFC(); });
+    document.getElementById("fcMarkMastered").addEventListener("click", () => {
+      fcState[fcList[fcIdx].id] = "mastered"; storage.set("cc_fc_state", fcState); renderFC();
+    });
+    document.getElementById("fcMarkReview").addEventListener("click", () => {
+      fcState[fcList[fcIdx].id] = "review"; storage.set("cc_fc_state", fcState); renderFC();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("view-flashcards").classList.contains("active")) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.code === "Space") { e.preventDefault(); document.getElementById("fcCard").classList.toggle("flipped"); }
+      if (e.code === "ArrowRight") { fcIdx = (fcIdx + 1) % fcList.length; renderFC(); }
+      if (e.code === "ArrowLeft") { fcIdx = (fcIdx - 1 + fcList.length) % fcList.length; renderFC(); }
+    });
+    renderFC();
+
+    /* ======================================================================
+       5. EXAM QUIZ (30 QUESTIONS MAPPED TO CO1–CO5)
+       ====================================================================== */
+    const QUIZ_BANK = [
+      // Unit I (CO1)
+      { u: 1, q: "Which NIST characteristic allows a user to spin up servers via an API without human provider interaction?", opts: ["Resource Pooling", "On-Demand Self-Service", "Measured Service", "Broad Network Access"], ans: 1, exp: "On-demand self-service enables unilateral provisioning of compute/storage without human interaction." },
+      { u: 1, q: "An SLA of 99.99% ('Four Nines') allows approximately how much downtime per year?", opts: ["8.76 hours", "52.56 minutes", "5.26 minutes", "3.65 days"], ans: 1, exp: "0.01% of 525,600 minutes/year = 52.56 minutes." },
+      { u: 1, q: "Which metric defines the maximum tolerable amount of data loss measured in time?", opts: ["RTO", "PUE", "RPO", "SLI"], ans: 2, exp: "Recovery Point Objective (RPO) measures maximum tolerable data loss; RTO measures recovery downtime." },
+      { u: 1, q: "Shifting from buying physical servers to paying monthly for cloud VMs converts:", opts: ["OpEx to CapEx", "CapEx to OpEx", "Fixed labor to depreciation", "SaaS to IaaS"], ans: 1, exp: "Cloud utility billing converts upfront Capital Expenditure (CapEx) into variable Operational Expenditure (OpEx)." },
+      { u: 1, q: "Which deployment model is best for a consortium of hospitals sharing strict HIPAA compliance?", opts: ["Public Cloud", "Community Cloud", "Bare-Metal Colocation", "Personal Cloud"], ans: 1, exp: "Community clouds serve multiple organizations with shared regulatory or mission requirements." },
+      { u: 1, q: "In TCO analysis, what does a PUE of 1.8 indicate?", opts: ["80% of power is wasted on non-IT overhead like cooling", "Servers run at 180% CPU", "1.8x cloud discount", "18% hardware depreciation"], ans: 0, exp: "PUE = Total Facility Power / IT Power; 1.8 means for every 1W of IT power, 0.8W goes to cooling/power distribution." },
+      // Unit II (CO2)
+      { u: 2, q: "In which service model does the customer manage the OS and runtime, while the provider manages virtualization?", opts: ["SaaS", "PaaS", "IaaS", "FaaS"], ans: 2, exp: "In IaaS (e.g., EC2), the provider manages hardware and hypervisor; the customer manages OS and above." },
+      { u: 2, q: "Which architectural property allows any compute node to handle any request without local session storage?", opts: ["Tight Coupling", "Statelessness", "Monolithic Design", "Vertical Scaling"], ans: 1, exp: "Statelessness externalizes session data so horizontal scaling and failover work seamlessly." },
+      { u: 2, q: "A pre-configured VM image containing a minimal OS and ready-to-run app in OVA format is called a:", opts: ["Hypervisor", "Virtual Appliance", "API Gateway", "Container Registry"], ans: 1, exp: "Virtual appliances package OS + runtime + app for turnkey deployment." },
+      { u: 2, q: "Which protocol provides full-duplex, persistent communication ideal for real-time dashboards?", opts: ["SOAP", "REST", "WebSockets", "RSS"], ans: 2, exp: "WebSockets maintain a persistent bidirectional TCP connection." },
+      { u: 2, q: "Google App Engine and AWS Elastic Beanstalk are classic examples of:", opts: ["IaaS", "PaaS", "SaaS", "DaaS"], ans: 1, exp: "Both provide managed application runtimes (PaaS)." },
+      { u: 2, q: "Which connectivity option bypasses the public internet for predictable low-latency enterprise links?", opts: ["Browser HTTPS", "Site-to-Site VPN", "AWS Direct Connect / Azure ExpressRoute", "Public Wi-Fi"], ans: 2, exp: "Direct Connect and ExpressRoute provide dedicated private fiber links." },
+      // Unit III (CO3)
+      { u: 3, q: "What is the #1 most common cause of cloud data breaches?", opts: ["Quantum decryption", "Shared responsibility misconfigurations (e.g., public buckets)", "Physical server theft", "DNS caching"], ans: 1, exp: "Customer misconfigurations of storage permissions and IAM policies cause the majority of breaches." },
+      { u: 3, q: "Which protocol is strictly for delegated Authorization rather than Authentication?", opts: ["SAML 2.0", "OAuth 2.0", "OpenID Connect", "Kerberos"], ans: 1, exp: "OAuth 2.0 delegates API authorization; OIDC adds authentication on top." },
+      { u: 3, q: "OpenID Connect (OIDC) represents user identity claims using which token format?", opts: ["XML Assertions", "JSON Web Tokens (JWT)", "Binary Kerberos Tickets", "CSV Files"], ans: 1, exp: "OIDC uses compact, digitally signed JSON Web Tokens (JWT)." },
+      { u: 3, q: "In Microsoft Azure's Claims-Based Identity model, what component issues signed security tokens?", opts: ["Security Token Service (STS)", "Load Balancer", "Hypervisor", "CDN Edge"], ans: 0, exp: "An STS (like Microsoft Entra ID or ADFS) authenticates users and issues claims-based tokens." },
+      { u: 3, q: "Which attack exploits cloud auto-scaling to bankrupt a target via massive utility bills?", opts: ["SQL Injection", "EDoS (Economic Denial of Sustainability)", "CSRF", "ARP Spoofing"], ans: 1, exp: "EDoS turns elastic cloud billing into a financial weapon." },
+      { u: 3, q: "Which access control model evaluates dynamic context like IP address, device health, and time of day?", opts: ["RBAC", "ABAC", "DAC", "MAC"], ans: 1, exp: "Attribute-Based Access Control (ABAC) makes policy decisions based on rich contextual attributes." },
+      // Unit IV (CO4)
+      { u: 4, q: "How does Virtualization fundamentally differ from Abstraction?", opts: ["Virtualization creates a new simplified interface", "Virtualization replicates an identical interface to partition/share resources", "Abstraction requires a Type 1 hypervisor", "They are identical terms"], ans: 1, exp: "Virtualization exposes an equivalent interface (e.g., virtual x86); Abstraction hides details with a new interface (e.g., SQL)." },
+      { u: 4, q: "Which of the following is a Type 1 (Bare-Metal) Hypervisor?", opts: ["Oracle VirtualBox", "VMware Workstation", "VMware ESXi / KVM", "Parallels Desktop"], ans: 2, exp: "ESXi, KVM, Hyper-V, and Xen are Type 1 bare-metal hypervisors." },
+      { u: 4, q: "Which load balancer layer can route traffic based on HTTP URL paths like /api vs /static?", opts: ["Layer 2", "Layer 3", "Layer 4", "Layer 7"], ans: 3, exp: "Layer 7 (Application) load balancers inspect HTTP headers, URLs, and cookies." },
+      { u: 4, q: "Google's internal cluster manager that inspired Kubernetes is called:", opts: ["Spanner", "Borg", "Colossus", "Jupiter"], ans: 1, exp: "Borg is Google's internal container/cluster orchestration system that inspired Kubernetes." },
+      { u: 4, q: "In the 6 R's of cloud migration, moving VMs as-is with minimal changes is called:", opts: ["Refactor", "Rehost (Lift-and-Shift)", "Repurchase", "Retire"], ans: 1, exp: "Rehosting (Lift-and-Shift) moves workloads directly to cloud IaaS." },
+      { u: 4, q: "Using Little's Law (L = λ × W), if arrival rate λ = 50 req/s and avg latency W = 0.2s, what is concurrency L?", opts: ["10 requests", "250 requests", "50 requests", "25 requests"], ans: 0, exp: "L = 50 × 0.2 = 10 concurrent requests in the system." },
+      // Unit V (CO5)
+      { u: 5, q: "Which set correctly pairs Object Storage across AWS, Azure, and GCP?", opts: ["EC2 / VMs / GCE", "S3 / Blob Storage / Cloud Storage", "RDS / Cosmos / Bigtable", "Lambda / Functions / Spanner"], ans: 1, exp: "S3 (AWS), Blob Storage (Azure), and Cloud Storage (GCP) are the three object storage services." },
+      { u: 5, q: "Which GCP database offers globally distributed SQL with strong consistency using atomic clocks?", opts: ["Bigtable", "Cloud Spanner", "Firestore", "Cloud Storage"], ans: 1, exp: "Cloud Spanner uses TrueTime atomic clocks for global external consistency." },
+      { u: 5, q: "What is the primary benefit of transforming a traditional colocation IDC into a virtualized IaaS cloud?", opts: ["Eliminating all network cables", "10:1 server consolidation, lower PUE, and automated metered provisioning", "Removing the need for security", "Forcing customers to buy bare metal"], ans: 1, exp: "Virtualization drastically raises server utilization and enables self-service utility billing." },
+      { u: 5, q: "In a Software Park cloud case study, why do startups benefit most from the shared cloud?", opts: ["They must buy their own UPS", "On-demand dev/test sandboxes and pooled bandwidth convert CapEx to OpEx", "They get exclusive physical buildings", "No internet is required"], ans: 1, exp: "Shared community cloud infrastructure removes upfront hardware barriers for resident firms." },
+      { u: 5, q: "Which Multi-DC Disaster Recovery setup delivers near-zero RPO and RTO by serving live traffic from all DCs?", opts: ["Backup & Restore", "Pilot Light", "Active-Passive", "Active-Active"], ans: 3, exp: "Active-Active runs live workloads across multiple data centers simultaneously." },
+      { u: 5, q: "Pinning EU customer records inside a Frankfurt data center addresses which Multi-DC requirement?", opts: ["Cloud Bursting", "Data Sovereignty / Residency", "Vertical Scaling", "Paravirtualization"], ans: 1, exp: "Data sovereignty laws (like GDPR) require personal data to remain within specific legal jurisdictions." }
+    ];
+
+    let quizPool = [...QUIZ_BANK];
+    let qIdx = 0;
+    let qAnswers = {}; // index -> chosen option
+
+    function renderQuiz() {
+      const body = document.getElementById("quizBody");
+      if (qIdx >= quizPool.length) {
+        // Show final CO1-CO5 breakdown
+        const coStats = { 1:[0,0], 2:[0,0], 3:[0,0], 4:[0,0], 5:[0,0] };
+        let totalCorrect = 0;
+        quizPool.forEach((item, i) => {
+          coStats[item.u][1]++;
+          if (qAnswers[i] === item.ans) { coStats[item.u][0]++; totalCorrect++; }
+        });
+        const totalPct = Math.round((totalCorrect / quizPool.length) * 100);
+        let coHtml = "";
+        for (let u = 1; u <= 5; u++) {
+          if (coStats[u][1] === 0) continue;
+          const pct = Math.round((coStats[u][0] / coStats[u][1]) * 100);
+          coHtml += `<div class="stat-card">
+            <div class="label">CO${u} (Unit ${u})</div>
+            <div class="val" style="color:${pct >= 70 ? "var(--success)" : "var(--warn)"};">${pct}%</div>
+            <div style="font-size:0.75rem; color:var(--text-faint);">${coStats[u][0]} / ${coStats[u][1]} correct</div>
+          </div>`;
+        }
+        body.innerHTML = `
+          <div style="text-align:center; padding:10px 0 18px;">
+            <h3 style="font-size:1.4rem;">Quiz Complete!</h3>
+            <p style="font-size:1.1rem; font-weight:700; color:var(--primary); margin:6px 0;">Overall Score: ${totalCorrect} / ${quizPool.length} (${totalPct}%)</p>
+          </div>
+          <div class="stat-grid">${coHtml}</div>
+          <div style="text-align:center; margin-top:18px;">
+            <button class="btn btn-primary" id="quizRetryBtn">Retake Quiz</button>
+          </div>
+        `;
+        document.getElementById("quizRetryBtn").addEventListener("click", resetQuiz);
+        return;
+      }
+
+      const item = quizPool[qIdx];
+      const chosen = qAnswers[qIdx];
+      const answered = chosen !== undefined;
+
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; color:var(--text-faint); margin-bottom:10px;">
+          <span>QUESTION ${qIdx + 1} OF ${quizPool.length}</span>
+          <span class="co-badge">Unit ${item.u} &bull; CO${item.u}</span>
+        </div>
+        <h3 style="font-size:1.05rem; margin-bottom:14px;">${item.q}</h3>
+        <div>
+          ${item.opts.map((opt, idx) => {
+            let cls = "quiz-opt";
+            if (answered) {
+              if (idx === item.ans) cls += " correct";
+              else if (idx === chosen) cls += " wrong";
+            }
+            return `<button class="${cls}" data-opt="${idx}" ${answered ? "disabled" : ""}>${String.fromCharCode(65+idx)}. ${opt}</button>`;
+          }).join("")}
+        </div>
+        ${answered ? `<div class="quiz-explain"><strong>${chosen === item.ans ? "✓ Correct!" : "✕ Incorrect."}</strong> ${item.exp}</div>` : ""}
+        <div style="display:flex; justify-content:space-between; margin-top:16px;">
+          <button class="btn btn-sm" id="qPrev" ${qIdx === 0 ? "disabled" : ""}>&larr; Prev</button>
+          <button class="btn btn-primary btn-sm" id="qNext">${qIdx === quizPool.length - 1 ? "Finish &amp; Grade" : "Next Question &rarr;"}</button>
+        </div>
+      `;
+
+      body.querySelectorAll(".quiz-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          qAnswers[qIdx] = +btn.dataset.opt;
+          renderQuiz();
+        });
+      });
+      document.getElementById("qPrev").addEventListener("click", () => { if (qIdx > 0) { qIdx--; renderQuiz(); } });
+      document.getElementById("qNext").addEventListener("click", () => { qIdx++; renderQuiz(); });
+    }
+
+    function resetQuiz() {
+      const val = document.getElementById("quizFilter").value;
+      quizPool = val === "all" ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.u === +val);
+      qIdx = 0;
+      qAnswers = {};
+      renderQuiz();
+    }
+    document.getElementById("quizFilter").addEventListener("change", resetQuiz);
+    document.getElementById("quizRestart").addEventListener("click", resetQuiz);
+
+    /* Initialize */
+    renderSidebar();
+    renderQuiz();
+  })();
+  </script>
+</body>
+</html>

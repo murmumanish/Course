@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Security Essentials — Interactive Study Workbench</title>
+<style>
+/* ==========================================================================
+   DESIGN TOKENS & THEME VARIABLES (100% Offline, Zero External Dependencies)
+   ========================================================================== */
+:root {
+  --bg-page: #F9F8F4;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F2F0E9;
+  --bg-hover: #EAE6DC;
+  --bg-code: #F4F3EE;
+  --border: #E6E3DA;
+  --border-strong: #D1CCC0;
+  --text-main: #1A1D23;
+  --text-muted: #525866;
+  --text-faint: #7A8191;
+
+  --primary: #0F766E;
+  --primary-soft: #E6F4F1;
+  --primary-hover: #0B5D56;
+  --secondary: #3730A3;
+  --secondary-soft: #EEF2FF;
+  --warning: #B45309;
+  --warning-soft: #FEF3C7;
+  --danger: #B91C1C;
+  --danger-soft: #FEE2E2;
+  --success: #15803D;
+  --success-soft: #DCFCE7;
+
+  --shadow-sm: 0 1px 2px rgba(26, 29, 35, 0.05);
+  --shadow-md: 0 4px 12px rgba(26, 29, 35, 0.07);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --sidebar-w: 270px;
+  --topbar-h: 62px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+[data-theme="dark"] {
+  --bg-page: #111318;
+  --bg-card: #181B22;
+  --bg-subtle: #1F232C;
+  --bg-hover: #272C37;
+  --bg-code: #14171D;
+  --border: #2B303C;
+  --border-strong: #3C4353;
+  --text-main: #F1F3F7;
+  --text-muted: #A9B1C2;
+  --text-faint: #7C8598;
+
+  --primary: #2DD4BF;
+  --primary-soft: rgba(45, 212, 191, 0.14);
+  --primary-hover: #5EEAD4;
+  --secondary: #818CF8;
+  --secondary-soft: rgba(129, 140, 248, 0.14);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --success: #4ADE80;
+  --success-soft: rgba(74, 222, 128, 0.14);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   BASE & RESET
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { margin: 0 0 0.6rem 0; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.08rem; }
+h4 { font-size: 0.96rem; }
+p { margin: 0 0 0.75rem 0; }
+ul, ol { margin: 0 0 0.85rem 0; padding-left: 1.35rem; }
+li { margin-bottom: 0.35rem; }
+code, pre { font-family: var(--font-mono); font-size: 0.88em; }
+code {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  margin: 0.5rem 0 1rem;
+}
+button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* ==========================================================================
+   APP SHELL LAYOUT
+   ========================================================================== */
+.app-shell { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  transition: transform 0.22s ease;
+}
+.sidebar-header {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.brand { display: flex; align-items: center; gap: 0.65rem; }
+.brand-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.brand-title { font-weight: 700; font-size: 0.96rem; line-height: 1.2; }
+.brand-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+.sidebar-progress {
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+.progress-row { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.35rem; }
+.progress-track {
+  height: 7px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  transition: width 0.3s ease;
+  border-radius: 99px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.75rem 0.65rem;
+}
+.nav-group-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  font-weight: 700;
+  padding: 0.6rem 0.6rem 0.25rem;
+}
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.88rem;
+  margin-bottom: 2px;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-item:hover { background: var(--bg-subtle); color: var(--text-main); }
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+.nav-item-left { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.nav-item-left span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.nav-item.active .nav-badge { background: var(--primary); color: #fff; }
+
+.sidebar-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Main Area */
+.main-wrap {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.topbar {
+  height: var(--topbar-h);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  gap: 0.85rem;
+}
+.topbar-left { display: flex; align-items: center; gap: 0.75rem; flex: 1; max-width: 620px; position: relative; }
+.menu-btn {
+  display: none;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+}
+.search-box {
+  position: relative;
+  flex: 1;
+}
+.search-box input {
+  width: 100%;
+  padding: 0.5rem 0.85rem 0.5rem 2.2rem;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.search-box input:focus {
+  border-color: var(--primary);
+  background: var(--bg-card);
+}
+.search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  max-height: 360px;
+  overflow-y: auto;
+  display: none;
+  z-index: 50;
+}
+.search-results.open { display: block; }
+.search-res-item {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.search-res-item:last-child { border-bottom: none; }
+.search-res-item:hover { background: var(--bg-subtle); }
+.search-res-title { font-weight: 600; font-size: 0.88rem; color: var(--text-main); }
+.search-res-meta { font-size: 0.75rem; color: var(--text-muted); }
+
+.topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: background 0.15s, border-color 0.15s;
+}
+.icon-btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+
+.content {
+  padding: 1.75rem 2rem 3rem;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+}
+.view-section { display: none; animation: fadeIn 0.2s ease; }
+.view-section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ==========================================================================
+   COMMON COMPONENTS: CARDS, BADGES, BUTTONS, TABLES, CALLOUTS
+   ========================================================================== */
+.page-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.page-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  margin-bottom: 0.35rem;
+}
+.page-desc { color: var(--text-muted); font-size: 0.95rem; max-width: 78ch; margin-bottom: 0; }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+.card-title-wrap h3 { margin-bottom: 0.2rem; }
+.card-subtitle { font-size: 0.82rem; color: var(--text-muted); }
+
+/* Mastery Checkbox */
+.master-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.master-toggle input { accent-color: var(--primary); cursor: pointer; margin: 0; }
+.master-toggle.mastered {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+/* Badges & Pills */
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.badge-primary { background: var(--primary-soft); color: var(--primary); }
+.badge-secondary { background: var(--secondary-soft); color: var(--secondary); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.52rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--secondary); color: #fff; }
+.btn-outline { background: transparent; border-color: var(--border-strong); color: var(--text-main); }
+.btn-outline:hover { background: var(--bg-subtle); }
+.btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 0.65rem 0 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+th, td { padding: 0.65rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: var(--bg-subtle); font-weight: 700; color: var(--text-main); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+
+/* Callouts */
+.callout {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--primary);
+  background: var(--primary-soft);
+  margin: 0.75rem 0;
+  font-size: 0.88rem;
+}
+.callout.warn { border-left-color: var(--warning); background: var(--warning-soft); }
+.callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.callout.info { border-left-color: var(--secondary); background: var(--secondary-soft); }
+
+/* Mini Cards */
+.mini-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+}
+.mini-card h4 { margin-bottom: 0.35rem; color: var(--text-main); }
+
+/* Interactive Lab Container */
+.lab-box {
+  background: var(--bg-card);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.4rem;
+  margin: 1.4rem 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.lab-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--primary);
+  color: #fff;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+}
+
+/* Interactive Tabs / Pills */
+.pill-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+.pill-btn {
+  padding: 0.42rem 0.8rem;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pill-btn:hover { background: var(--bg-hover); }
+.pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* SVG Diagrams */
+.svg-wrap {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin: 0.85rem 0;
+  overflow-x: auto;
+  text-align: center;
+}
+.svg-wrap svg { max-width: 100%; height: auto; }
+.svg-clickable { cursor: pointer; transition: opacity 0.15s; }
+.svg-clickable:hover { opacity: 0.88; }
+
+/* Flashcards */
+.flashcard-stage {
+  perspective: 1000px;
+  max-width: 680px;
+  margin: 1.25rem auto;
+}
+.flashcard {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  cursor: pointer;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+.flashcard-back { transform: rotateY(180deg); background: var(--bg-subtle); }
+
+/* Quiz */
+.quiz-opt {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.quiz-opt:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--primary); }
+.quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--text-main); font-weight: 600; }
+.quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--text-main); }
+
+/* Phishing Inspector */
+.email-mock {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+.email-head { background: var(--bg-subtle); padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+.email-body { padding: 1rem 1.15rem; font-size: 0.9rem; }
+.phish-clue {
+  display: inline;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  border: 1px dashed transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.phish-clue:hover { background: var(--warning-soft); border-color: var(--warning); }
+.phish-clue.found { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); font-weight: 700; }
+
+/* Overlay for mobile sidebar */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 35;
+}
+
+/* ==========================================================================
+   RESPONSIVE & PRINT STYLES
+   ========================================================================== */
+@media (max-width: 960px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .main-wrap { margin-left: 0; }
+  .menu-btn { display: inline-flex; }
+  .content { padding: 1.25rem 1rem 2.5rem; }
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .topbar { padding: 0 0.75rem; }
+  .icon-btn span { display: none; }
+}
+
+@media print {
+  .sidebar, .topbar, .no-print { display: none !important; }
+  .main-wrap { margin-left: 0 !important; }
+  .content { max-width: 100% !important; padding: 0 !important; }
+  .card { box-shadow: none !important; break-inside: avoid; border: 1px solid #ccc; }
+  body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+<div class="app-shell">
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">Cyber Security</div>
+          <div class="brand-sub">Essentials Workbench</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-progress">
+      <div class="progress-row">
+        <span>Course Mastery</span>
+        <span id="sidebarMasteryPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="sidebarMasteryBar"></div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem;" id="sidebarMasteryCount">0 of 0 topics mastered</div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Course Navigation">
+      <div class="nav-group-label">Dashboard</div>
+      <button class="nav-item active" data-view="overview" onclick="navigate('overview')">
+        <span class="nav-item-left"><span>Overview & Syllabus</span></span>
+        <span class="nav-badge">CO1–5</span>
+      </button>
+
+      <div class="nav-group-label">Course Units</div>
+      <button class="nav-item" data-view="unit1" onclick="navigate('unit1')">
+        <span class="nav-item-left"><span>Unit 1: Foundations</span></span>
+        <span class="nav-badge" id="navBadgeU1">0%</span>
+      </button>
+      <button class="nav-item" data-view="unit2" onclick="navigate('unit2')">
+        <span class="nav-item-left"><span>Unit 2: Crime, Law & Ethics</span></span>
+        <span class="nav-badge" id="navBadgeU2">0%</span>
+      </button>
+      <button class="nav-item" data-view="unit3" onclick="navigate('unit3')">
+        <span class="nav-item-left"><span>Unit 3: Privacy & Social Media</span></span>
+        <span class="nav-badge" id="navBadgeU3">0%</span>
+      </button>
+      <button class="nav-item" data-view="unit4" onclick="navigate('unit4')">
+        <span class="nav-item-left"><span>Unit 4: E-Commerce & Payments</span></span>
+        <span class="nav-badge" id="navBadgeU4">0%</span>
+      </button>
+      <button class="nav-item" data-view="unit5" onclick="navigate('unit5')">
+        <span class="nav-item-left"><span>Unit 5: Emerging & Case Studies</span></span>
+        <span class="nav-badge" id="navBadgeU5">0%</span>
+      </button>
+
+      <div class="nav-group-label">Practice & Revision</div>
+      <button class="nav-item" data-view="labs" onclick="navigate('labs')">
+        <span class="nav-item-left"><span>Interactive Labs Hub</span></span>
+        <span class="nav-badge">5 Labs</span>
+      </button>
+      <button class="nav-item" data-view="flashcards" onclick="navigate('flashcards')">
+        <span class="nav-item-left"><span>Flashcards Studio</span></span>
+        <span class="nav-badge">30</span>
+      </button>
+      <button class="nav-item" data-view="quiz" onclick="navigate('quiz')">
+        <span class="nav-item-left"><span>Practice Quiz Engine</span></span>
+        <span class="nav-badge">30 Qs</span>
+      </button>
+      <button class="nav-item" data-view="cheatsheet" onclick="navigate('cheatsheet')">
+        <span class="nav-item-left"><span>Exam Cheat Sheet</span></span>
+        <span class="nav-badge">Print</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>100% Offline Ready</span>
+      <button class="btn btn-outline btn-sm" style="padding:0.2rem 0.5rem;font-size:0.72rem;" onclick="resetProgress()">Reset</button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="globalSearch" placeholder="Search units, IT Act sections (e.g. 66C), GDPR, UPI, SQLi..." autocomplete="off">
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()">
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ================================================================
+           VIEW 0: OVERVIEW & SYLLABUS MAP
+           ================================================================ -->
+      <section class="view-section active" id="view-overview">
+        <div class="page-header">
+          <div class="page-kicker">University Course Study Companion</div>
+          <h1>Cyber Security Essentials</h1>
+          <p class="page-desc">A complete, structured, offline-ready study workbench covering Units 1–5, Course Outcomes (CO1–CO5), interactive security labs, flashcards, exam-style quizzes, and a print-ready revision cheat sheet.</p>
+        </div>
+
+        <div class="card">
+          <h3>Course Rationale</h3>
+          <p>In today's hyper-connected world, cyber security has become a fundamental requirement for safeguarding personal data, organizational assets, digital infrastructure, and national security. The exponential growth of digital transactions, social media platforms, and connected devices has widened the threat landscape, leading to new forms of cybercrime, data breaches, and security risks.</p>
+          <p style="margin-bottom:0;">This course builds a strong foundation in understanding cyber threats, cyber laws, data privacy, digital payments, and emerging technologies—preparing students to critically analyze security challenges, adopt preventive measures, and implement best practices in securing cyberspace.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>Course Outcomes (CO1–CO5) & Live Mastery</h3>
+              <div class="card-subtitle">Check "Mark as Mastered" on any topic card inside Units 1–5 to track your exam readiness.</div>
+            </div>
+            <span class="badge badge-primary" id="overviewOverallBadge">0% Complete</span>
+          </div>
+          <div id="coProgressList"></div>
+        </div>
+
+        <h2 style="margin:1.4rem 0 0.8rem;">Quick-Launch Units</h2>
+        <div class="grid-3">
+          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="navigate('unit1')">
+            <span class="badge badge-primary">Unit 1 · CO1</span>
+            <h3 style="margin-top:0.5rem;">Foundations of Cyber Security</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">Cyberspace layers, TCP/IP & DNS, governance (CERT-In, ICANN), CIA Triad, threats & defenses.</p>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--primary);">Open Unit 1 &rarr;</div>
+          </div>
+          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="navigate('unit2')">
+            <span class="badge badge-secondary">Unit 2 · CO2</span>
+            <h3 style="margin-top:0.5rem;">Cyber Crime, Law & Ethics</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">Social engineering, malware, Cyber Kill Chain, Indian IT Act 2000/2008, Budapest Convention, CVD.</p>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--primary);">Open Unit 2 &rarr;</div>
+          </div>
+          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="navigate('unit3')">
+            <span class="badge badge-primary">Unit 3 · CO3</span>
+            <h3 style="margin-top:0.5rem;">Data Privacy & Social Media</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">Data vs Metadata, Big Data security, GDPR vs India DPDP vs PIPEDA, social media breaches.</p>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--primary);">Open Unit 3 &rarr;</div>
+          </div>
+          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="navigate('unit4')">
+            <span class="badge badge-secondary">Unit 4 · CO4</span>
+            <h3 style="margin-top:0.5rem;">E-Commerce & Digital Payments</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">Payment gateways, UPI & Cards, OWASP Top 10, SSL/TLS 1.3, secure coding & PICERL.</p>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--primary);">Open Unit 4 &rarr;</div>
+          </div>
+          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="navigate('unit5')">
+            <span class="badge badge-primary">Unit 5 · CO5</span>
+            <h3 style="margin-top:0.5rem;">Emerging Topics & Case Studies</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">IoT, Cloud & Mobile security, ISO 27001, NIST CSF, VAPT, WannaCry, SolarWinds, AIIMS Delhi.</p>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--primary);">Open Unit 5 &rarr;</div>
+          </div>
+          <div class="card" style="margin-bottom:0;cursor:pointer;border-color:var(--primary);" onclick="navigate('labs')">
+            <span class="badge badge-success">Hands-On</span>
+            <h3 style="margin-top:0.5rem;">Interactive Labs & Practice</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">Jump directly into the 5 interactive simulators, 30 flashcards, 30-Q quiz, or Exam Cheat Sheet.</p>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--primary);">Open Labs Hub &rarr;</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           UNIT 1: FOUNDATIONS OF CYBER SECURITY (CO1)
+           ================================================================ -->
+      <section class="view-section" id="view-unit1">
+        <div class="page-header">
+          <div class="page-kicker">Unit 1 · Mapped to CO1</div>
+          <h1>Foundations of Cyber Security</h1>
+          <p class="page-desc">Explain the fundamentals of cyberspace, internet infrastructure, governance, core security principles (CIA, AAA, Zero Trust), and the modern threat landscape.</p>
+        </div>
+
+        <!-- Topic 1.1 -->
+        <article class="card" id="topic-u1-1">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>1.1 Defining Cyberspace & 4-Layer Architecture</h3>
+              <div class="card-subtitle">Click any layer in the interactive diagram below to inspect its components and threats.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u1-1" data-unit="1"><span>Mark as Mastered</span></label>
+          </div>
+          <p><strong>Cyberspace</strong> is the interdependent global domain of information technology infrastructures—including the Internet, telecommunications networks, computer systems, embedded processors, and the human personas interacting within them.</p>
+
+          <div class="svg-wrap">
+            <svg viewBox="0 0 720 260" width="720" height="260" role="img" aria-label="4-Layer Architecture of Cyberspace">
+              <rect x="40" y="15" width="640" height="50" rx="8" fill="#EEF2FF" stroke="#3730A3" stroke-width="2" class="svg-clickable" onclick="selectCyberLayer(3)"/>
+              <text x="360" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1D23" pointer-events="none">Layer 4: Persona / Human Layer</text>
+              <text x="360" y="54" text-anchor="middle" font-size="11.5" fill="#525866" pointer-events="none">Users, Identities, Credentials, Social Accounts, Organizations</text>
+
+              <rect x="40" y="75" width="640" height="50" rx="8" fill="#E6F4F1" stroke="#0F766E" stroke-width="2" class="svg-clickable" onclick="selectCyberLayer(2)"/>
+              <text x="360" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1D23" pointer-events="none">Layer 3: Information / Application Layer</text>
+              <text x="360" y="114" text-anchor="middle" font-size="11.5" fill="#525866" pointer-events="none">Web Apps, Databases, APIs, Operating Systems, Stored & Transmitted Data</text>
+
+              <rect x="40" y="135" width="640" height="50" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2" class="svg-clickable" onclick="selectCyberLayer(1)"/>
+              <text x="360" y="157" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1D23" pointer-events="none">Layer 2: Logical / Network Layer</text>
+              <text x="360" y="174" text-anchor="middle" font-size="11.5" fill="#525866" pointer-events="none">TCP/IP, Routing (BGP), DNS, HTTP/HTTPS, TLS, Logical Nodes & Firewalls</text>
+
+              <rect x="40" y="195" width="640" height="50" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2" class="svg-clickable" onclick="selectCyberLayer(0)"/>
+              <text x="360" y="217" text-anchor="middle" font-size="14" font-weight="700" fill="#1A1D23" pointer-events="none">Layer 1: Physical Layer</text>
+              <text x="360" y="234" text-anchor="middle" font-size="11.5" fill="#525866" pointer-events="none">Submarine Fiber Cables, Data Centers, Routers, Satellites, Endpoints, IoT Hardware</text>
+            </svg>
+          </div>
+          <div class="callout" id="cyberLayerDetail">
+            <strong>Click any layer above</strong> to view its key components, primary security risks, and defensive controls.
+          </div>
+        </article>
+
+        <!-- Topic 1.2 -->
+        <article class="card" id="topic-u1-2">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>1.2 Computer, Internet & Web Infrastructure</h3>
+              <div class="card-subtitle">Core protocols and network building blocks powering the modern web.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u1-2" data-unit="1"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="grid-2">
+            <div class="mini-card">
+              <h4>TCP/IP & Packet Switching</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;"><strong>IP</strong> handles logical addressing & routing; <strong>TCP</strong> ensures reliable, ordered delivery via a 3-way handshake (SYN, SYN-ACK, ACK); <strong>UDP</strong> offers fast connectionless delivery (used by DNS, streaming).</p>
+            </div>
+            <div class="mini-card">
+              <h4>DNS (Domain Name System)</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;">The phonebook of the Internet—translates domain names (e.g., <code>example.edu</code>) to IP addresses. Vulnerable to <strong>DNS Spoofing / Cache Poisoning</strong>; protected by <strong>DNSSEC</strong> and DoH/DoT.</p>
+            </div>
+            <div class="mini-card">
+              <h4>HTTP / HTTPS & Web Architecture</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;">Client-server request/response model. <strong>HTTP</strong> transmits plaintext; <strong>HTTPS</strong> wraps HTTP inside <strong>TLS</strong> for encryption, integrity, and server authentication.</p>
+            </div>
+            <div class="mini-card">
+              <h4>BGP, NAT, Firewalls & Proxies</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;"><strong>BGP</strong> routes traffic between Autonomous Systems (vulnerable to BGP hijacking). <strong>NAT</strong> maps private IPs to public IPs. <strong>Firewalls</strong> filter traffic by rules; <strong>Proxies</strong> mediate client-server connections.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topic 1.3 -->
+        <article class="card" id="topic-u1-3">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>1.3 Governance & Regulation of Cyberspace</h3>
+              <div class="card-subtitle">Global technical bodies and Indian national cyber security agencies.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u1-3" data-unit="1"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Body</th><th>Scope</th><th>Core Mandate</th></tr></thead>
+              <tbody>
+                <tr><td><strong>ICANN</strong></td><td>Global</td><td>Coordinates domain names (DNS root zone), IP address allocation (via IANA), and protocol parameters.</td></tr>
+                <tr><td><strong>IETF</strong></td><td>Global</td><td>Develops open Internet technical standards (RFCs) such as TCP/IP, TLS, HTTP/3, and OAuth.</td></tr>
+                <tr><td><strong>ITU</strong></td><td>Global (UN)</td><td>UN specialized agency for ICTs, radio spectrum allocation, telecom standards, and Global Cybersecurity Index.</td></tr>
+                <tr><td><strong>W3C</strong></td><td>Global</td><td>Sets open web standards (HTML, CSS, WebAuthn, Content Security Policy) for interoperability and accessibility.</td></tr>
+                <tr><td><strong>CERT-In</strong></td><td>India</td><td>Indian Computer Emergency Response Team (MeitY) — national nodal agency for incident response, advisories, and mandatory 6-hour breach reporting.</td></tr>
+                <tr><td><strong>NCIIPC</strong></td><td>India</td><td>National Critical Information Infrastructure Protection Centre — protects Critical Information Infrastructure (Power, Banking, Telecom, Transport, Govt).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Topic 1.4 -->
+        <article class="card" id="topic-u1-4">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>1.4 Core Security Concepts: CIA Triad, AAA & Principles</h3>
+              <div class="card-subtitle">Foundational models and modern architectural principles.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u1-4" data-unit="1"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="grid-3">
+            <div class="mini-card">
+              <span class="badge badge-primary">C — Confidentiality</span>
+              <p style="font-size:0.85rem;margin-top:0.4rem;margin-bottom:0;">Ensuring data is accessible only to authorized parties. <em>Controls:</em> Encryption (AES, TLS), Access Control, MFA.</p>
+            </div>
+            <div class="mini-card">
+              <span class="badge badge-secondary">I — Integrity</span>
+              <p style="font-size:0.85rem;margin-top:0.4rem;margin-bottom:0;">Ensuring data is accurate, complete, and unaltered. <em>Controls:</em> Cryptographic hashes (SHA-256), Digital Signatures, Checksums.</p>
+            </div>
+            <div class="mini-card">
+              <span class="badge badge-warning">A — Availability</span>
+              <p style="font-size:0.85rem;margin-top:0.4rem;margin-bottom:0;">Ensuring systems and data are reliably accessible when needed. <em>Controls:</em> Redundancy, Backups, Load Balancing, DDoS Mitigation.</p>
+            </div>
+          </div>
+          <ul style="margin-top:0.9rem;">
+            <li><strong>AAA Framework:</strong> <em>Authentication</em> (Who are you?), <em>Authorization</em> (What are you allowed to do?), <em>Accounting</em> (Logging & auditing what you did).</li>
+            <li><strong>Non-Repudiation:</strong> Proof of origin/delivery so a sender cannot deny having sent a message (achieved via Digital Signatures & PKI).</li>
+            <li><strong>Defense-in-Depth:</strong> Layered security controls (network, host, app, data, human) so a single failure doesn't cause total compromise.</li>
+            <li><strong>Least Privilege:</strong> Granting users/processes only the minimum permissions necessary to perform their task.</li>
+            <li><strong>Zero Trust Architecture:</strong> "Never trust, always verify" — continuous authentication, micro-segmentation, and explicit verification regardless of network location.</li>
+          </ul>
+        </article>
+
+        <!-- Topic 1.5 -->
+        <article class="card" id="topic-u1-5">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>1.5 Threat Landscape: Actors, Attack Vectors & Defenses</h3>
+              <div class="card-subtitle">Who attacks, how they get in, and foundational defensive strategies.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u1-5" data-unit="1"><span>Mark as Mastered</span></label>
+          </div>
+          <p><strong>Threat Actors:</strong> Cybercriminals (financial gain), Nation-State / APTs (espionage/sabotage), Hacktivists (ideological), Insider Threats (malicious or negligent employees), Script Kiddies (low-skill using off-the-shelf tools).</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Attack Vector</th><th>Mechanism</th><th>Primary Defense</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Phishing</strong></td><td>Deceptive emails/messages tricking users into revealing credentials or running malware.</td><td>MFA (FIDO2), DMARC/SPF/DKIM, Security Awareness.</td></tr>
+                <tr><td><strong>DDoS</strong></td><td>Flooding a target with traffic from botnets to exhaust bandwidth/CPU.</td><td>CDN/WAF, Rate Limiting, Anycast Scrubbing.</td></tr>
+                <tr><td><strong>Man-in-the-Middle (MitM)</strong></td><td>Intercepting/altering communications between two parties (e.g., rogue Wi-Fi).</td><td>HTTPS/TLS, HSTS, VPN, Certificate Pinning.</td></tr>
+                <tr><td><strong>Credential Stuffing</strong></td><td>Replaying leaked username/password pairs from one breach onto other sites.</td><td>Unique passwords, MFA, Account Lockout / Rate Limiting.</td></tr>
+                <tr><td><strong>Supply Chain Attack</strong></td><td>Compromising a trusted third-party vendor or software update (e.g., SolarWinds).</td><td>SBOM, Vendor Audits, Code Signing, Zero Trust.</td></tr>
+                <tr><td><strong>APTs</strong></td><td>Stealthy, long-term, multi-stage intrusions typically by nation-states.</td><td>EDR/XDR, SIEM, Threat Hunting, Network Segmentation.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- INTERACTIVE LAB 1 -->
+        <div class="lab-box" id="lab-1">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 1 · Unit 1</span>
+              <h3 style="margin-top:0.35rem;margin-bottom:0;">Threat-to-CIA Impact & Defense Mapper</h3>
+            </div>
+          </div>
+          <p style="font-size:0.88rem;color:var(--text-muted);">Select a real-world attack scenario to analyze which CIA Triad pillars are compromised, the attack vector, and layered Defense-in-Depth countermeasures.</p>
+          <div class="pill-bar" id="lab1Pills"></div>
+          <div id="lab1Output" class="mini-card"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           UNIT 2: CYBER CRIME, CYBER LAW & ETHICAL ISSUES (CO2)
+           ================================================================ -->
+      <section class="view-section" id="view-unit2">
+        <div class="page-header">
+          <div class="page-kicker">Unit 2 · Mapped to CO2</div>
+          <h1>Cyber Crime, Cyber Law & Ethical Issues</h1>
+          <p class="page-desc">Identify and analyze cybercrimes, malware mechanics, the Cyber Kill Chain, the Indian IT Act 2000/2008, international frameworks, and ethical/digital rights issues.</p>
+        </div>
+
+        <!-- Topic 2.1 -->
+        <article class="card" id="topic-u2-1">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>2.1 Classification of Cyber Crime</h3>
+              <div class="card-subtitle">Categorizing offenses targeting devices, humans, finances, and vulnerable groups.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u2-1" data-unit="2"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="grid-2">
+            <div class="mini-card">
+              <h4>Computer & Mobile Device Crimes</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;">Unauthorized access (hacking), data theft, source code tampering, SIM swapping, malicious APKs, juice jacking, and botnet recruitment.</p>
+            </div>
+            <div class="mini-card">
+              <h4>Social Engineering</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;"><strong>Phishing</strong> (email), <strong>Vishing</strong> (voice/phone), <strong>Smishing</strong> (SMS), <strong>Spear Phishing</strong> (targeted), <strong>Pretexting</strong> (fabricated scenario), <strong>Baiting</strong> (infected USB / free downloads).</p>
+            </div>
+            <div class="mini-card">
+              <h4>Financial Fraud</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;">Card cloning/skimming, UPI Collect-request scams, Business Email Compromise (BEC), fake instant loan apps (extortion via contacts), crypto rug-pulls.</p>
+            </div>
+            <div class="mini-card">
+              <h4>Crimes Against Women & Children</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;">Cyberstalking, image morphing/deepfakes, doxxing (publishing private info), non-consensual intimate imagery (NCII), online grooming, and CSAM (strictly punished under IT Act Sec 67B & POCSO).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topic 2.2 -->
+        <article class="card" id="topic-u2-2">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>2.2 Malware Taxonomy, Ransomware, Zero-Day & Zero-Click</h3>
+              <div class="card-subtitle">Understanding malicious software families and advanced exploit classes.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u2-2" data-unit="2"><span>Mark as Mastered</span></label>
+          </div>
+          <ul>
+            <li><strong>Virus:</strong> Attaches to a host file/program; requires human action (executing the file) to spread.</li>
+            <li><strong>Worm:</strong> Standalone, self-replicating malware that spreads automatically across networks without user interaction (e.g., WannaCry via EternalBlue).</li>
+            <li><strong>Trojan Horse:</strong> Disguises itself as legitimate software to trick users into installing it; does not self-replicate.</li>
+            <li><strong>Spyware & Keyloggers:</strong> Secretly monitors user activity, keystrokes, screen, or microphone.</li>
+            <li><strong>Rootkit:</strong> Modifies OS kernel/firmware to hide malicious processes and maintain persistent privileged access.</li>
+            <li><strong>Adware & Botnet:</strong> Adware injects unwanted ads; Botnets are networks of compromised "zombie" devices controlled by a C2 server.</li>
+            <li><strong>Ransomware:</strong> Encrypts victim files and demands ransom (often crypto). Modern variants use <em>Double Extortion</em> (encrypt + threaten to leak stolen data).</li>
+            <li><strong>Zero-Day Attack:</strong> Exploits a software vulnerability unknown to the vendor (0 days to patch).</li>
+            <li><strong>Zero-Click Attack:</strong> Compromises a device <em>without any user click or interaction</em> (e.g., NSO Group's <strong>Pegasus</strong> spyware via malformed WhatsApp/iMessage packets).</li>
+          </ul>
+        </article>
+
+        <!-- Topic 2.3 -->
+        <article class="card" id="topic-u2-3">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>2.3 Modus Operandi: Interactive 7-Stage Cyber Kill Chain</h3>
+              <div class="card-subtitle">Lockheed Martin Cyber Kill Chain — click each stage to inspect attacker TTPs and defender disruptions.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u2-3" data-unit="2"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="pill-bar" id="killChainPills"></div>
+          <div id="killChainOutput" class="mini-card"></div>
+        </article>
+
+        <!-- Topic 2.4 -->
+        <article class="card" id="topic-u2-4">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>2.4 Contract & Cyber Law in India (IT Act 2000 & 2008) + International</h3>
+              <div class="card-subtitle">High-yield exam reference table for Indian IT Act sections and global frameworks.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u2-4" data-unit="2"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Section</th><th>Offense / Provision</th><th>Key Details & Penalty</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Sec 10A</strong></td><td>Validity of E-Contracts</td><td>Electronic contracts (click-wrap, email agreements) are legally valid and enforceable.</td></tr>
+                <tr><td><strong>Sec 43</strong></td><td>Civil Penalty for Computer Damage</td><td>Unauthorized access, downloading, virus introduction, or DoS — civil compensation to affected party.</td></tr>
+                <tr><td><strong>Sec 65</strong></td><td>Tampering with Source Documents</td><td>Knowingly concealing/destroying/altering computer source code. Up to 3 yrs jail / ₹2 lakh fine.</td></tr>
+                <tr><td><strong>Sec 66</strong></td><td>Computer-Related Offenses</td><td>Dishonestly/fraudulently doing any act under Sec 43. Up to 3 yrs jail / ₹5 lakh fine.</td></tr>
+                <tr><td><strong>Sec 66B</strong></td><td>Receiving Stolen Computer Resource</td><td>Dishonestly receiving/retaining stolen computer/device. Up to 3 yrs jail / ₹1 lakh fine.</td></tr>
+                <tr><td><strong>Sec 66C</strong></td><td>Identity Theft</td><td>Fraudulent use of another's electronic signature, password, or unique ID. Up to 3 yrs / ₹1 lakh.</td></tr>
+                <tr><td><strong>Sec 66D</strong></td><td>Cheating by Personation</td><td>Impersonating someone using a computer resource (phishing, fake profiles). Up to 3 yrs / ₹1 lakh.</td></tr>
+                <tr><td><strong>Sec 66E</strong></td><td>Violation of Privacy</td><td>Capturing/publishing private area images without consent. Up to 3 yrs / ₹2 lakh fine.</td></tr>
+                <tr><td><strong>Sec 66F</strong></td><td>Cyber Terrorism</td><td>Threatening unity, integrity, sovereignty of India or attacking CII. Up to <strong>Life Imprisonment</strong>.</td></tr>
+                <tr><td><strong>Sec 67 / 67A / 67B</strong></td><td>Obscene / Explicit / CSAM Content</td><td>67: Obscene material (3 yrs); 67A: Sexually explicit acts (5 yrs); 67B: Child Sexual Abuse Material (5–7 yrs).</td></tr>
+                <tr><td><strong>Sec 69</strong></td><td>Lawful Interception / Decryption</td><td>Govt power to intercept, monitor, or decrypt info for sovereignty/national security/public order.</td></tr>
+                <tr><td><strong>Sec 72</strong></td><td>Breach of Confidentiality & Privacy</td><td>Disclosing electronic records obtained under legal powers without consent. Up to 2 yrs / ₹1 lakh.</td></tr>
+                <tr><td><strong>Sec 79</strong></td><td>Intermediary Safe Harbor</td><td>Exempts platforms (ISPs, social media) from liability for 3rd-party content if they observe due diligence & takedown orders.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.88rem;margin-bottom:0;"><strong>International Perspectives:</strong> <em>Budapest Convention on Cybercrime (2001)</em> (Council of Europe treaty harmonizing cybercrime laws & cross-border evidence; India is not a signatory), <em>US CFAA</em> (Computer Fraud and Abuse Act — unauthorized access), <em>EU NIS2 Directive</em> (strict cybersecurity & incident reporting for critical EU sectors).</p>
+        </article>
+
+        <!-- Topic 2.5 -->
+        <article class="card" id="topic-u2-5">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>2.5 Ethical Issues, Responsible Disclosure & Digital Rights</h3>
+              <div class="card-subtitle">Balancing security research, privacy, and fundamental freedoms.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u2-5" data-unit="2"><span>Mark as Mastered</span></label>
+          </div>
+          <ul>
+            <li><strong>Coordinated / Responsible Vulnerability Disclosure (CVD):</strong> Ethical hackers report discovered flaws privately to the vendor, giving them a reasonable window (e.g., 90 days) to patch before public disclosure. Supported by <strong>Bug Bounty Programs</strong> (HackerOne, Bugcrowd, NCIIPC VDP).</li>
+            <li><strong>Right to Privacy in India:</strong> In <em>Justice K.S. Puttaswamy v. Union of India (2017)</em>, the Supreme Court unanimously held Privacy as a Fundamental Right under <strong>Article 21</strong> of the Constitution (requires legality, legitimate aim, and proportionality).</li>
+            <li><strong>Digital Rights:</strong> <em>Net Neutrality</em> (ISPs must treat all internet traffic equally without throttling/blocking), <em>Free Speech vs Content Moderation</em> (Section 66A of IT Act was struck down in <em>Shreya Singhal v. UoI, 2015</em> as unconstitutional), and <em>Right to be Forgotten</em>.</li>
+          </ul>
+        </article>
+
+        <!-- INTERACTIVE LAB 2 -->
+        <div class="lab-box" id="lab-2">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 2 · Unit 2</span>
+              <h3 style="margin-top:0.35rem;margin-bottom:0;">Indian IT Act Case Matcher</h3>
+            </div>
+            <span class="badge badge-secondary" id="lab2Score">Score: 0 / 5</span>
+          </div>
+          <p style="font-size:0.88rem;color:var(--text-muted);">Read each real-world cybercrime scenario and select the exact Indian IT Act section that applies.</p>
+          <div id="lab2Container"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           UNIT 3: DATA PRIVACY, DATA SECURITY & SOCIAL MEDIA (CO3)
+           ================================================================ -->
+      <section class="view-section" id="view-unit3">
+        <div class="page-header">
+          <div class="page-kicker">Unit 3 · Mapped to CO3</div>
+          <h1>Data Privacy, Data Security & Social Media Challenges</h1>
+          <p class="page-desc">Apply data protection principles, distinguish data from metadata, evaluate global privacy laws (GDPR, India DPDP, PIPEDA), and analyze big data and social media risks.</p>
+        </div>
+
+        <!-- Topic 3.1 -->
+        <article class="card" id="topic-u3-1">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>3.1 Data, Metadata, PII, SPDI & De-identification</h3>
+              <div class="card-subtitle">Understanding data classifications and privacy-enhancing techniques.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u3-1" data-unit="3"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="grid-2">
+            <div class="mini-card">
+              <h4>Data vs Metadata</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;"><strong>Data</strong> is the actual content (photo pixels, message body). <strong>Metadata</strong> is "data about data" (EXIF GPS coordinates, camera model, email headers/IPs, call duration & tower IDs). Metadata alone can reveal habits, health, and relationships.</p>
+            </div>
+            <div class="mini-card">
+              <h4>Personal vs Non-Personal Data</h4>
+              <p style="font-size:0.86rem;margin-bottom:0;"><strong>PII</strong> identifies an individual (name, Aadhaar, email). <strong>SPDI</strong> (Sensitive Personal Data) includes health, biometrics, financial, sexual orientation. <strong>Non-Personal Data</strong> is anonymized/aggregate (e.g., city traffic stats).</p>
+            </div>
+          </div>
+          <div class="callout info" style="margin-top:0.85rem;">
+            <strong>Anonymization vs Pseudonymization:</strong> <em>Anonymization</em> irreversibly strips identifiers so the person can never be re-identified (outside GDPR scope). <em>Pseudonymization</em> replaces identifiers with a token/key (reversible with the key; still considered personal data under GDPR).
+          </div>
+        </article>
+
+        <!-- Topic 3.2 -->
+        <article class="card" id="topic-u3-2">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>3.2 Core Principles of Data Protection & Big Data Security</h3>
+              <div class="card-subtitle">7 foundational privacy principles and security challenges in distributed Big Data.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u3-2" data-unit="3"><span>Mark as Mastered</span></label>
+          </div>
+          <p><strong>7 Data Protection Principles:</strong> (1) Lawfulness, Fairness & Transparency, (2) Purpose Limitation, (3) Data Minimization, (4) Accuracy, (5) Storage Limitation, (6) Integrity & Confidentiality (Security), (7) Accountability.</p>
+          <p style="margin-bottom:0.4rem;"><strong>Big Data Security Issues (Volume, Velocity, Variety):</strong></p>
+          <ul>
+            <li><strong>Distributed Clusters (Hadoop / NoSQL):</strong> Originally designed for performance, not security—require Kerberos authentication, TLS between nodes, and encryption at rest.</li>
+            <li><strong>Data Provenance:</strong> Verifying the origin and trustworthiness of massive, heterogeneous data streams to prevent data poisoning.</li>
+            <li><strong>Inference & Re-identification Attacks:</strong> Combining "anonymized" datasets with public data (e.g., ZIP + DOB + Gender) can uniquely re-identify individuals.</li>
+            <li><strong>Fine-Grained Access Control:</strong> Enforcing row/column-level permissions across petabyte-scale data lakes.</li>
+          </ul>
+        </article>
+
+        <!-- Topic 3.3 -->
+        <article class="card" id="topic-u3-3">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>3.3 Relevant Privacy Laws: GDPR, India DPDP Act & PIPEDA</h3>
+              <div class="card-subtitle">Key roles, rights, and enforcement mechanisms across major jurisdictions.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u3-3" data-unit="3"><span>Mark as Mastered</span></label>
+          </div>
+          <ul>
+            <li><strong>EU GDPR (2018):</strong> Gold standard for privacy; extraterritorial reach; requires lawful basis (consent, contract, etc.); grants Right to Access, Rectification, Erasure ("Right to be Forgotten"), Data Portability; 72-hour breach reporting; fines up to <strong>€20M or 4% global turnover</strong>.</li>
+            <li><strong>India DPDP Act (2023) / PDP Bill:</strong> Uses terms <em>Data Principal</em> (individual), <em>Data Fiduciary</em> (organization), <em>Consent Manager</em>, and <em>Data Protection Board of India (DPBI)</em>. Requires clear, itemized notice & consent; verifiable parental consent for children (&lt;18); penalties up to <strong>₹250 Crore</strong> for security failures.</li>
+            <li><strong>Canada PIPEDA:</strong> Governs private-sector commercial data based on <strong>10 Fair Information Principles</strong> (Accountability, Identifying Purposes, Consent, Limiting Collection, Limiting Use/Disclosure/Retention, Accuracy, Safeguards, Openness, Individual Access, Challenging Compliance).</li>
+          </ul>
+        </article>
+
+        <!-- Topic 3.4 -->
+        <article class="card" id="topic-u3-4">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>3.4 Social Media Risks, Moderation & Breach Case Studies</h3>
+              <div class="card-subtitle">Tracking, content moderation dilemmas, and landmark social media breaches.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u3-4" data-unit="3"><span>Mark as Mastered</span></label>
+          </div>
+          <ul>
+            <li><strong>Privacy Risks:</strong> Tracking pixels & cross-site cookies, <em>Shadow Profiles</em> (data collected on non-users via friends' contact uploads), oversharing enabling OSINT/social engineering.</li>
+            <li><strong>Content Moderation & Security:</strong> Balancing automated AI filters vs human reviewers; combating deepfakes, coordinated disinformation botnets, account takeover (ATO), and mass API scraping.</li>
+            <li><strong>Case Studies:</strong>
+              <ul>
+                <li><em>Cambridge Analytica (2018):</em> 87M Facebook profiles harvested via a third-party personality quiz app's friend-data API for political psychographic targeting.</li>
+                <li><em>Facebook 533M Leak (2021):</em> Phone numbers and profile data scraped via a flawed "Contact Importer" feature and posted free on hacking forums.</li>
+                <li><em>LinkedIn Scraping (2021):</em> 700M user records scraped from public profiles/APIs, enabling targeted spear-phishing.</li>
+              </ul>
+            </li>
+          </ul>
+        </article>
+
+        <!-- INTERACTIVE LAB 3 -->
+        <div class="lab-box" id="lab-3">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 3 · Unit 3</span>
+              <h3 style="margin-top:0.35rem;margin-bottom:0;">Data vs Metadata X-Ray & Privacy Law Comparator</h3>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h4>Part A: Metadata X-Ray Inspector</h4>
+              <p style="font-size:0.83rem;color:var(--text-muted);">Toggle between visible content and hidden metadata to see what an attacker can infer.</p>
+              <div class="pill-bar" id="metaPills">
+                <button class="pill-btn active" onclick="renderMetaXray('photo', this)">Smartphone Photo</button>
+                <button class="pill-btn" onclick="renderMetaXray('email', this)">Email Message</button>
+                <button class="pill-btn" onclick="renderMetaXray('call', this)">Phone Call Log</button>
+              </div>
+              <div id="metaXrayOut" class="mini-card"></div>
+            </div>
+            <div>
+              <h4>Part B: Privacy Law Comparator</h4>
+              <p style="font-size:0.83rem;color:var(--text-muted);">Filter by dimension to compare GDPR, India DPDP, and Canada PIPEDA.</p>
+              <div class="pill-bar" id="lawCompPills">
+                <button class="pill-btn active" onclick="renderLawComp('roles', this)">Key Roles</button>
+                <button class="pill-btn" onclick="renderLawComp('consent', this)">Consent & Children</button>
+                <button class="pill-btn" onclick="renderLawComp('penalties', this)">Penalties & Breach</button>
+              </div>
+              <div id="lawCompOut" class="mini-card"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           UNIT 4: E-COMMERCE, DIGITAL PAYMENTS & SECURITY PRACTICES (CO4)
+           ================================================================ -->
+      <section class="view-section" id="view-unit4">
+        <div class="page-header">
+          <div class="page-kicker">Unit 4 · Mapped to CO4</div>
+          <h1>E-Commerce, Digital Payments & Security Practices</h1>
+          <p class="page-desc">Assess e-commerce and digital payment architectures (Cards, UPI, Wallets), OWASP Top 10 web/API risks, SSL/TLS, secure coding, and incident response.</p>
+        </div>
+
+        <!-- Topic 4.1 -->
+        <article class="card" id="topic-u4-1">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>4.1 E-Commerce Architecture & Payment Flow</h3>
+              <div class="card-subtitle">End-to-end stakeholders involved in an online transaction.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u4-1" data-unit="4"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 760 130" width="760" height="130" role="img" aria-label="E-Commerce Payment Architecture Flow">
+              <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/></marker></defs>
+              <rect x="10" y="35" width="115" height="58" rx="8" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+              <text x="67" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A1D23">Customer</text>
+              <text x="67" y="76" text-anchor="middle" font-size="10" fill="#525866">Browser / App</text>
+
+              <line x1="125" y1="64" x2="158" y2="64" stroke="#0F766E" stroke-width="2" marker-end="url(#arr)"/>
+
+              <rect x="160" y="35" width="115" height="58" rx="8" fill="#EEF2FF" stroke="#3730A3" stroke-width="1.8"/>
+              <text x="217" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A1D23">Merchant</text>
+              <text x="217" y="76" text-anchor="middle" font-size="10" fill="#525866">Web Server</text>
+
+              <line x1="275" y1="64" x2="308" y2="64" stroke="#0F766E" stroke-width="2" marker-end="url(#arr)"/>
+
+              <rect x="310" y="35" width="125" height="58" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/>
+              <text x="372" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A1D23">Payment Gateway</text>
+              <text x="372" y="76" text-anchor="middle" font-size="10" fill="#525866">& Processor</text>
+
+              <line x1="435" y1="64" x2="468" y2="64" stroke="#0F766E" stroke-width="2" marker-end="url(#arr)"/>
+
+              <rect x="470" y="35" width="125" height="58" rx="8" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+              <text x="532" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A1D23">Card Network</text>
+              <text x="532" y="76" text-anchor="middle" font-size="10" fill="#525866">Visa / RuPay / NPCI</text>
+
+              <line x1="595" y1="64" x2="628" y2="64" stroke="#0F766E" stroke-width="2" marker-end="url(#arr)"/>
+
+              <rect x="630" y="35" width="120" height="58" rx="8" fill="#EEF2FF" stroke="#3730A3" stroke-width="1.8"/>
+              <text x="690" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A1D23">Issuing Bank</text>
+              <text x="690" y="76" text-anchor="middle" font-size="10" fill="#525866">Approves / Debits</text>
+            </svg>
+          </div>
+          <p style="font-size:0.88rem;margin-bottom:0;"><strong>Major E-Commerce Threats:</strong> Magecart / e-skimming (malicious JS stealing card details on checkout), session hijacking, replay attacks, and credential stuffing. <strong>Best Practices:</strong> PCI-DSS compliance, card tokenization, 3D Secure (3DS / OTP), MFA, symmetric (AES) + asymmetric (RSA/ECC) encryption, and salted password hashing (Argon2/bcrypt).</p>
+        </article>
+
+        <!-- Topic 4.2 -->
+        <article class="card" id="topic-u4-2">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>4.2 Digital Payment Modes, Stakeholders & Trust Models</h3>
+              <div class="card-subtitle">Comparing Cards, UPI, Mobile Wallets, and Net Banking in India.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u4-2" data-unit="4"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="grid-2">
+            <div class="mini-card">
+              <h4>UPI (Unified Payments Interface)</h4>
+              <p style="font-size:0.85rem;margin-bottom:0;">Operated by <strong>NPCI</strong>. Uses Virtual Payment Address (VPA like <code>name@bank</code>), 2FA via <strong>Device Binding (SIM) + UPI PIN</strong>. <em>Key Scam:</em> Fraudsters send a <strong>Collect Request</strong> claiming it's to receive money—remember: <strong>UPI PIN is ONLY for paying, never for receiving!</strong></p>
+            </div>
+            <div class="mini-card">
+              <h4>Credit / Debit Cards</h4>
+              <p style="font-size:0.85rem;margin-bottom:0;">Protected by EMV chips (dynamic cryptograms), CVV, 3DS (OTP), and <strong>RBI Card-on-File Tokenization</strong> (merchants store tokens, not raw 16-digit PANs).</p>
+            </div>
+            <div class="mini-card">
+              <h4>Mobile Wallets (PPIs) & Net Banking</h4>
+              <p style="font-size:0.85rem;margin-bottom:0;">Prepaid Payment Instruments (Paytm, PhonePe Wallet) governed by RBI KYC tiers. Net Banking uses login + transaction password/OTP (vulnerable to phishing & trojans).</p>
+            </div>
+            <div class="mini-card">
+              <h4>Risk & Trust Models</h4>
+              <p style="font-size:0.85rem;margin-bottom:0;"><strong>Chargebacks</strong> (dispute mechanism), <strong>Escrow</strong> (funds held until delivery), and <strong>RBI Zero-Liability Rules</strong> (zero customer liability if unauthorized fraud is reported within 3 working days).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topic 4.3 -->
+        <article class="card" id="topic-u4-3">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>4.3 Web Application & API Security (OWASP Top 10)</h3>
+              <div class="card-subtitle">Most critical web and API vulnerabilities and how to prevent them.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u4-3" data-unit="4"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Vulnerability</th><th>What Happens</th><th>Defense</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Broken Access Control / IDOR / BOLA</strong></td><td>User accesses another user's resource by changing an ID (e.g., <code>/api/order/102</code>).</td><td>Enforce server-side authorization checks on every request.</td></tr>
+                <tr><td><strong>Cryptographic Failures</strong></td><td>Sensitive data exposed via weak/no encryption (HTTP, MD5, hardcoded keys).</td><td>Use TLS 1.3, AES-256-GCM, Argon2/bcrypt for passwords.</td></tr>
+                <tr><td><strong>Injection (SQLi)</strong></td><td>Untrusted input alters database query logic (e.g., <code>' OR '1'='1</code>).</td><td>Use Parameterized Queries / Prepared Statements & ORM.</td></tr>
+                <tr><td><strong>Cross-Site Scripting (XSS)</strong></td><td>Malicious JS injected into a webpage runs in victim's browser to steal cookies.</td><td>Output encoding, Content Security Policy (CSP), HttpOnly cookies.</td></tr>
+                <tr><td><strong>CSRF & SSRF</strong></td><td>CSRF tricks a logged-in user's browser into making unwanted requests; SSRF forces the server to fetch internal URLs.</td><td>Anti-CSRF tokens & SameSite cookies; allowlist outbound URLs.</td></tr>
+                <tr><td><strong>API Security</strong></td><td>Excessive data exposure, missing rate limits, weak OAuth 2.0 / JWT validation.</td><td>Rate limiting, schema validation, short-lived signed JWTs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Topic 4.4 -->
+        <article class="card" id="topic-u4-4">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>4.4 SSL/TLS Basics, Secure Coding & Incident Response (PICERL)</h3>
+              <div class="card-subtitle">PKI, TLS 1.3 handshake, secure development, and structured incident handling.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u4-4" data-unit="4"><span>Mark as Mastered</span></label>
+          </div>
+          <ul>
+            <li><strong>SSL/TLS & PKI:</strong> Uses <strong>Certificate Authorities (CAs)</strong> issuing <strong>X.509 digital certificates</strong> to bind a domain to its public key. <strong>TLS 1.3</strong> performs a fast 1-RTT handshake using Diffie-Hellman (ECDHE) for <em>Perfect Forward Secrecy</em>, then switches to fast symmetric encryption (AES-GCM).</li>
+            <li><strong>Secure Coding Practices:</strong> Strict input validation (allowlisting), parameterized queries, context-aware output encoding, secrets management (never commit API keys to Git), and dependency patching.</li>
+            <li><strong>Incident Response Lifecycle (PICERL / NIST):</strong>
+              <strong>1. Preparation</strong> (playbooks, tools, training) &rarr;
+              <strong>2. Identification</strong> (detect & triage alert) &rarr;
+              <strong>3. Containment</strong> (isolate infected host) &rarr;
+              <strong>4. Eradication</strong> (remove malware & patch root cause) &rarr;
+              <strong>5. Recovery</strong> (restore from clean backups & monitor) &rarr;
+              <strong>6. Lessons Learned</strong> (post-mortem & update controls).
+            </li>
+          </ul>
+        </article>
+
+        <!-- INTERACTIVE LAB 4 -->
+        <div class="lab-box" id="lab-4">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Lab 4 · Unit 4</span>
+              <h3 style="margin-top:0.35rem;margin-bottom:0;">TLS / UPI Flow Stepper & SQL Injection Defense Sandbox</h3>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h4>Part A: Protocol Flow Stepper</h4>
+              <div class="pill-bar">
+                <button class="pill-btn active" id="btnFlowTls" onclick="setFlowMode('tls')">TLS 1.3 Handshake</button>
+                <button class="pill-btn" id="btnFlowUpi" onclick="setFlowMode('upi')">UPI Payment Flow</button>
+              </div>
+              <div id="flowStepBox" class="mini-card" style="min-height:145px;"></div>
+              <div style="display:flex;gap:0.5rem;margin-top:0.6rem;">
+                <button class="btn btn-outline btn-sm" onclick="stepFlow(-1)">&larr; Prev</button>
+                <button class="btn btn-primary btn-sm" onclick="stepFlow(1)">Next Step &rarr;</button>
+              </div>
+            </div>
+            <div>
+              <h4>Part B: SQL Injection Defense Sandbox</h4>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.5rem;">Try payload <code>admin'--</code> or <code>' OR '1'='1</code> and toggle defense mode.</p>
+              <div style="display:flex;gap:0.5rem;margin-bottom:0.55rem;flex-wrap:wrap;">
+                <input type="text" id="sqliUser" value="admin'--" placeholder="Username input" style="flex:1;padding:0.42rem 0.6rem;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);">
+                <select id="sqliMode" onchange="runSqliSim()" style="padding:0.42rem 0.6rem;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);">
+                  <option value="vuln">Vulnerable (String Concat)</option>
+                  <option value="safe">Secure (Parameterized Query)</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="runSqliSim()">Test Login</button>
+              </div>
+              <div id="sqliOut" class="mini-card" style="font-size:0.84rem;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           UNIT 5: EMERGING TOPICS, MONITORING & CASE STUDIES (CO5)
+           ================================================================ -->
+      <section class="view-section" id="view-unit5">
+        <div class="page-header">
+          <div class="page-kicker">Unit 5 · Mapped to CO5</div>
+          <h1>Emerging Topics, Monitoring, Case Studies & Practical Lab</h1>
+          <p class="page-desc">Evaluate IoT, Cloud, and Mobile security challenges, governance standards (ISO 27001, NIST CSF), VAPT, landmark real-world breaches, and hands-on security tools.</p>
+        </div>
+
+        <!-- Topic 5.1 -->
+        <article class="card" id="topic-u5-1">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>5.1 Emerging Threats: IoT, Cloud & Mobile Security</h3>
+              <div class="card-subtitle">Unique attack surfaces of modern connected ecosystems.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u5-1" data-unit="5"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="grid-3">
+            <div class="mini-card">
+              <h4>IoT Security</h4>
+              <p style="font-size:0.85rem;margin-bottom:0;">Hardcoded/default credentials, unpatched firmware, constrained CPU/RAM, insecure physical interfaces. <em>Example:</em> <strong>Mirai Botnet (2016)</strong> hijacked 600k+ cameras/routers via default Telnet passwords to launch massive DDoS attacks.</p>
+            </div>
+            <div class="mini-card">
+              <h4>Cloud Security</h4>
+              <p style="font-size:0.85rem;margin-bottom:0;">Misconfigured storage buckets (public S3), overly permissive IAM roles, multi-tenancy isolation risks, insecure APIs. Governed by the <strong>Shared Responsibility Model</strong> (Provider secures <em>of</em> the cloud; Customer secures <em>in</em> the cloud).</p>
+            </div>
+            <div class="mini-card">
+              <h4>Mobile Security</h4>
+              <p style="font-size:0.85rem;margin-bottom:0;">Malicious sideloaded APKs, over-privileged apps, insecure local storage, rogue Wi-Fi MitM, OS fragmentation, and <strong>SIM Swapping</strong> (bypassing SMS OTP).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Topic 5.2 -->
+        <article class="card" id="topic-u5-2">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>5.2 Standards, Monitoring, Policies & VAPT</h3>
+              <div class="card-subtitle">Frameworks, SOC operations, and proactive security testing.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u5-2" data-unit="5"><span>Mark as Mastered</span></label>
+          </div>
+          <ul>
+            <li><strong>Standards:</strong> <em>ISO/IEC 27001</em> (Information Security Management System — ISMS certification), <em>NIST CSF 2.0</em> (Govern, Identify, Protect, Detect, Respond, Recover), <em>CIS Controls</em> (prioritized actionable safeguards).</li>
+            <li><strong>Monitoring & Auditing:</strong> <em>SIEM</em> (Security Information & Event Management — centralizes & correlates logs), <em>SOC</em> (24/7 Security Operations Center), <em>IDS</em> (Intrusion Detection — alerts only) vs <em>IPS</em> (Intrusion Prevention — actively blocks inline traffic).</li>
+            <li><strong>Security Policies:</strong> Acceptable Use Policy (AUP), Password & MFA Policy, BYOD Policy, Business Continuity & Disaster Recovery Plan (BCP/DRP — RPO & RTO).</li>
+            <li><strong>VAPT:</strong> <em>Vulnerability Assessment (VA)</em> scans and lists known flaws (breadth); <em>Penetration Testing (PT)</em> actively exploits flaws to prove real impact (depth). Methodologies: <strong>Black-box</strong> (zero prior knowledge), <strong>Grey-box</strong> (partial knowledge), <strong>White-box</strong> (full code/architecture access).</li>
+          </ul>
+        </article>
+
+        <!-- Topic 5.3 -->
+        <article class="card" id="topic-u5-3">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3>5.3 Real-World Cyber Security Case Studies</h3>
+              <div class="card-subtitle">Root cause, impact, and key exam takeaways from 6 landmark incidents.</div>
+            </div>
+            <label class="master-toggle"><input type="checkbox" data-topic="u5-3" data-unit="5"><span>Mark as Mastered</span></label>
+          </div>
+          <div class="grid-2">
+            <div class="mini-card">
+              <span class="badge badge-danger">WannaCry (2017)</span>
+              <p style="font-size:0.84rem;margin:0.4rem 0 0;"><strong>Root Cause:</strong> Unpatched Windows SMBv1 flaw (EternalBlue). <strong>Impact:</strong> 200k+ computers in 150 countries (NHS hospitals crippled). <strong>Lesson:</strong> Timely patch management & network segmentation.</p>
+            </div>
+            <div class="mini-card">
+              <span class="badge badge-danger">Equifax (2017)</span>
+              <p style="font-size:0.84rem;margin:0.4rem 0 0;"><strong>Root Cause:</strong> Unpatched Apache Struts web flaw + expired SSL cert on monitoring tool. <strong>Impact:</strong> 147M people's SSNs/credit data leaked. <strong>Lesson:</strong> Asset inventory & rapid CVE patching.</p>
+            </div>
+            <div class="mini-card">
+              <span class="badge badge-danger">SolarWinds (2020)</span>
+              <p style="font-size:0.84rem;margin:0.4rem 0 0;"><strong>Root Cause:</strong> Supply-chain compromise of Orion build pipeline (Sunburst trojan). <strong>Impact:</strong> 18,000+ orgs including US govt agencies. <strong>Lesson:</strong> Software supply-chain integrity & Zero Trust.</p>
+            </div>
+            <div class="mini-card">
+              <span class="badge badge-danger">Target (2013)</span>
+              <p style="font-size:0.84rem;margin:0.4rem 0 0;"><strong>Root Cause:</strong> Phished third-party HVAC vendor credentials + flat network to PoS terminals. <strong>Impact:</strong> 40M payment cards stolen. <strong>Lesson:</strong> Vendor access control & PoS segmentation.</p>
+            </div>
+            <div class="mini-card">
+              <span class="badge badge-danger">AIIMS Delhi (2022)</span>
+              <p style="font-size:0.84rem;margin:0.4rem 0 0;"><strong>Root Cause:</strong> Ransomware attack on hospital e-Hospital servers. <strong>Impact:</strong> 40M+ patient records affected; weeks of manual operations. <strong>Lesson:</strong> Offline immutable backups & healthcare CII hardening.</p>
+            </div>
+            <div class="mini-card">
+              <span class="badge badge-danger">Yahoo (2013–2014)</span>
+              <p style="font-size:0.84rem;margin:0.4rem 0 0;"><strong>Root Cause:</strong> Spear-phishing + forged cookies + weak MD5 password hashing. <strong>Impact:</strong> All 3 billion user accounts compromised. <strong>Lesson:</strong> Strong salted hashing & prompt breach disclosure.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- INTERACTIVE PRACTICAL LAB 5 -->
+        <div class="lab-box" id="lab-5">
+          <div class="lab-header">
+            <div>
+              <span class="lab-tag">Interactive Practical Lab 5 · Unit 5</span>
+              <h3 style="margin-top:0.35rem;margin-bottom:0;">Hands-On Security Simulation Suite</h3>
+            </div>
+          </div>
+          <div class="pill-bar" id="lab5Tabs">
+            <button class="pill-btn active" onclick="switchLab5('cloud', this)">A. Cloud Shared Responsibility</button>
+            <button class="pill-btn" onclick="switchLab5('crypto', this)">B. Password Entropy & Hash Avalanche</button>
+            <button class="pill-btn" onclick="switchLab5('phish', this)">C. Phishing Email Inspector</button>
+            <button class="pill-btn" onclick="switchLab5('fw', this)">D. Firewall Rules & PICERL Drill</button>
+          </div>
+
+          <!-- 5A: Cloud Shared Responsibility -->
+          <div id="lab5-cloud">
+            <div class="pill-bar">
+              <button class="pill-btn active" onclick="renderCloudModel('onprem', this)">On-Premises</button>
+              <button class="pill-btn" onclick="renderCloudModel('iaas', this)">IaaS (EC2/VM)</button>
+              <button class="pill-btn" onclick="renderCloudModel('paas', this)">PaaS (App Engine)</button>
+              <button class="pill-btn" onclick="renderCloudModel('saas', this)">SaaS (Gmail/M365)</button>
+            </div>
+            <div id="cloudMatrixOut"></div>
+          </div>
+
+          <!-- 5B: Password Entropy & Hash Avalanche -->
+          <div id="lab5-crypto" style="display:none;">
+            <div class="grid-2">
+              <div class="mini-card">
+                <h4>Password Entropy & Crack-Time</h4>
+                <input type="text" id="pwInput" value="Cyber@2026!" oninput="calcPasswordEntropy()" placeholder="Type a password to test..." style="width:100%;padding:0.5rem 0.7rem;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);margin-bottom:0.65rem;">
+                <div id="pwStats" style="font-size:0.85rem;"></div>
+              </div>
+              <div class="mini-card">
+                <h4>SHA-256 Hash Avalanche Effect</h4>
+                <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.45rem;">Change even 1 character between Input A and B to see ~50% of hash bits flip.</p>
+                <input type="text" id="hashA" value="CyberSecurity" oninput="calcAvalanche()" style="width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);margin-bottom:0.4rem;">
+                <input type="text" id="hashB" value="CyberSecuritx" oninput="calcAvalanche()" style="width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);margin-bottom:0.5rem;">
+                <div id="hashOut" style="font-size:0.78rem;word-break:break-all;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5C: Phishing Email Red-Flag Inspector -->
+          <div id="lab5-phish" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+              <span style="font-size:0.86rem;color:var(--text-muted);">Click the <strong>4 suspicious red flags</strong> hidden in this email:</span>
+              <span class="badge badge-danger" id="phishCount">Found: 0 / 4</span>
+            </div>
+            <div class="email-mock">
+              <div class="email-head">
+                <div><strong>From:</strong> SBI Security Team &lt;<span class="phish-clue" data-clue="0" onclick="findPhishClue(this)">alerts@sbi-kyc-verify-now.xyz</span>&gt;</div>
+                <div><strong>Subject:</strong> <span class="phish-clue" data-clue="1" onclick="findPhishClue(this)">URGENT: Account Suspended in 2 Hours! Verify Immediately</span></div>
+              </div>
+              <div class="email-body">
+                <p>Dear Valued Customer,</p>
+                <p>Your net banking KYC has expired. Click here to update your PIN and OTP immediately: <span class="phish-clue" data-clue="2" onclick="findPhishClue(this)">http://192.45.88.12/sbi-login.php</span></p>
+                <p>Alternatively, download and open the attached form: <span class="phish-clue" data-clue="3" onclick="findPhishClue(this)">KYC_Update_Form.pdf.exe</span></p>
+              </div>
+            </div>
+            <div id="phishExplain" class="callout" style="margin-top:0.75rem;">Click any suspicious element in the email above to inspect why it is a red flag.</div>
+          </div>
+
+          <!-- 5D: Mini Firewall & PICERL Drill -->
+          <div id="lab5-fw" style="display:none;">
+            <div class="grid-2">
+              <div class="mini-card">
+                <h4>Mini Firewall Rule Simulator (Top-Down)</h4>
+                <div style="font-size:0.8rem;font-family:var(--font-mono);background:var(--bg-card);padding:0.6rem;border:1px solid var(--border);border-radius:6px;margin-bottom:0.6rem;">
+                  Rule 1: ALLOW TCP Port 443 (HTTPS)<br>
+                  Rule 2: DENY TCP Port 22 (External SSH)<br>
+                  Rule 3: ALLOW ICMP (Ping)<br>
+                  Rule 4: DENY ANY (Default Implicit Deny)
+                </div>
+                <div class="pill-bar">
+                  <button class="pill-btn" onclick="evalFirewall('TCP/443')">Test TCP/443</button>
+                  <button class="pill-btn" onclick="evalFirewall('TCP/22')">Test TCP/22</button>
+                  <button class="pill-btn" onclick="evalFirewall('ICMP')">Test ICMP</button>
+                  <button class="pill-btn" onclick="evalFirewall('TCP/4444')">Test TCP/4444</button>
+                </div>
+                <div id="fwResult" style="font-size:0.85rem;">Click a packet above to trace top-down firewall evaluation.</div>
+              </div>
+              <div class="mini-card">
+                <h4>Incident Response (PICERL) Drill</h4>
+                <p style="font-size:0.84rem;"><strong>Scenario:</strong> A laptop on the university Wi-Fi starts encrypting shared drive files via ransomware. What is the <strong>immediate next PICERL step</strong> after Identification?</p>
+                <div class="pill-bar">
+                  <button class="pill-btn" onclick="evalPicerl('contain')">Containment (Disconnect Wi-Fi/LAN)</button>
+                  <button class="pill-btn" onclick="evalPicerl('recover')">Recovery (Restore Backups)</button>
+                  <button class="pill-btn" onclick="evalPicerl('lessons')">Lessons Learned</button>
+                </div>
+                <div id="picerlResult" style="font-size:0.85rem;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           INTERACTIVE LABS HUB
+           ================================================================ -->
+      <section class="view-section" id="view-labs">
+        <div class="page-header">
+          <div class="page-kicker">Hands-On Practice</div>
+          <h1>Interactive Labs Hub</h1>
+          <p class="page-desc">Direct shortcuts to all 5 interactive simulators embedded across Units 1–5.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge badge-primary">Lab 1 · Unit 1</span>
+            <h3 style="margin-top:0.5rem;">Threat-to-CIA Impact & Defense Mapper</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Map real-world attacks (Ransomware, DDoS, MitM, Phishing, SQLi) to CIA pillars and Defense-in-Depth controls.</p>
+            <button class="btn btn-primary btn-sm" onclick="jumpTo('unit1','lab-1')">Launch Lab 1</button>
+          </div>
+          <div class="card">
+            <span class="badge badge-secondary">Lab 2 · Unit 2</span>
+            <h3 style="margin-top:0.5rem;">Indian IT Act Case Matcher</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Test 5 realistic cybercrime scenarios against Sections 66C, 66D, 66E, 66F, and 67B of the IT Act.</p>
+            <button class="btn btn-primary btn-sm" onclick="jumpTo('unit2','lab-2')">Launch Lab 2</button>
+          </div>
+          <div class="card">
+            <span class="badge badge-primary">Lab 3 · Unit 3</span>
+            <h3 style="margin-top:0.5rem;">Metadata X-Ray & Privacy Law Comparator</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Inspect hidden EXIF/Email/Call metadata and compare GDPR vs India DPDP vs PIPEDA side by side.</p>
+            <button class="btn btn-primary btn-sm" onclick="jumpTo('unit3','lab-3')">Launch Lab 3</button>
+          </div>
+          <div class="card">
+            <span class="badge badge-secondary">Lab 4 · Unit 4</span>
+            <h3 style="margin-top:0.5rem;">TLS/UPI Stepper & SQL Injection Sandbox</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Step through TLS 1.3 & UPI flows and test live SQLi payloads against vulnerable vs parameterized queries.</p>
+            <button class="btn btn-primary btn-sm" onclick="jumpTo('unit4','lab-4')">Launch Lab 4</button>
+          </div>
+          <div class="card" style="grid-column:1 / -1;">
+            <span class="badge badge-success">Lab 5 · Unit 5</span>
+            <h3 style="margin-top:0.5rem;">Practical Security Simulation Suite (4 Tools)</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Cloud Shared Responsibility Toggle, Password Entropy & SHA-256 Avalanche Demo, Phishing Email Inspector, and Firewall/PICERL Drill.</p>
+            <button class="btn btn-primary btn-sm" onclick="jumpTo('unit5','lab-5')">Launch Lab 5</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           FLASHCARDS STUDIO (30 High-Yield Cards)
+           ================================================================ -->
+      <section class="view-section" id="view-flashcards">
+        <div class="page-header">
+          <div class="page-kicker">Active Recall · 30 Cards</div>
+          <h1>Flashcards Studio</h1>
+          <p class="page-desc">Click a card (or press Spacebar) to flip. Filter by unit and track cards you have mastered.</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <label for="fcFilter" style="font-size:0.86rem;font-weight:600;">Filter Unit:</label>
+              <select id="fcFilter" onchange="filterFlashcards()" style="padding:0.4rem 0.7rem;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);">
+                <option value="all">All Units (30 Cards)</option>
+                <option value="1">Unit 1: Foundations</option>
+                <option value="2">Unit 2: Crime, Law & Ethics</option>
+                <option value="3">Unit 3: Privacy & Social Media</option>
+                <option value="4">Unit 4: E-Commerce & Payments</option>
+                <option value="5">Unit 5: Emerging & Case Studies</option>
+              </select>
+            </div>
+            <div style="font-size:0.85rem;font-weight:600;" id="fcCounter">Card 1 of 30</div>
+          </div>
+
+          <div class="flashcard-stage">
+            <div class="flashcard" id="flashcardEl" onclick="flipFlashcard()">
+              <div class="flashcard-face flashcard-front">
+                <span class="badge badge-primary" id="fcUnitTag" style="margin-bottom:0.8rem;">Unit 1</span>
+                <h2 id="fcFrontText" style="font-size:1.25rem;"></h2>
+                <div style="font-size:0.78rem;color:var(--text-faint);margin-top:1rem;">Click card or press Space to reveal answer</div>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="badge badge-secondary" style="margin-bottom:0.8rem;">Answer</span>
+                <p id="fcBackText" style="font-size:1rem;max-width:52ch;margin-bottom:0;"></p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-top:1rem;">
+            <button class="btn btn-outline" onclick="navFlashcard(-1)">&larr; Previous</button>
+            <button class="btn btn-outline" onclick="markFlashcard('review')">Review Again</button>
+            <button class="btn btn-primary" onclick="markFlashcard('mastered')">Mark Mastered</button>
+            <button class="btn btn-outline" onclick="navFlashcard(1)">Next &rarr;</button>
+          </div>
+          <div style="text-align:center;margin-top:0.7rem;font-size:0.82rem;color:var(--text-muted);" id="fcStatusText"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PRACTICE QUIZ ENGINE (30 Exam-Style MCQs)
+           ================================================================ -->
+      <section class="view-section" id="view-quiz">
+        <div class="page-header">
+          <div class="page-kicker">Exam Preparation · 30 Questions</div>
+          <h1>Practice Quiz Engine</h1>
+          <p class="page-desc">Test your understanding across all 5 units and Course Outcomes (CO1–CO5) with instant explanations and a CO mastery breakdown.</p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <label for="quizFilter" style="font-size:0.86rem;font-weight:600;">Scope:</label>
+              <select id="quizFilter" onchange="startQuiz()" style="padding:0.4rem 0.7rem;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);">
+                <option value="all">Full Course Exam (30 Qs)</option>
+                <option value="1">Unit 1 · CO1 (6 Qs)</option>
+                <option value="2">Unit 2 · CO2 (6 Qs)</option>
+                <option value="3">Unit 3 · CO3 (6 Qs)</option>
+                <option value="4">Unit 4 · CO4 (6 Qs)</option>
+                <option value="5">Unit 5 · CO5 (6 Qs)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <span class="badge badge-primary" id="quizProgressBadge">Q 1 / 30</span>
+              <span class="badge badge-success" id="quizScoreBadge">Score: 0</span>
+            </div>
+          </div>
+
+          <div id="quizBody"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           EXAM CHEAT SHEET (Print-Friendly)
+           ================================================================ -->
+      <section class="view-section" id="view-cheatsheet">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <div class="page-kicker">Quick Revision · Print-Ready</div>
+            <h1>Exam Cheat Sheet</h1>
+            <p class="page-desc">Compact high-yield summary tables across all 5 units for last-minute exam revision.</p>
+          </div>
+          <button class="btn btn-primary no-print" onclick="window.print()">Print / Save PDF</button>
+        </div>
+
+        <div class="card">
+          <h3>1. CIA Triad vs AAA vs Zero Trust (Unit 1)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model</th><th>Components</th><th>Key Controls</th></tr></thead>
+              <tbody>
+                <tr><td><strong>CIA Triad</strong></td><td>Confidentiality, Integrity, Availability</td><td>Encryption/MFA (C), Hashing/Signatures (I), Backups/DDoS Mitigation (A)</td></tr>
+                <tr><td><strong>AAA</strong></td><td>Authentication, Authorization, Accounting</td><td>Passwords/Biometrics, RBAC/Least Privilege, SIEM/Audit Logs</td></tr>
+                <tr><td><strong>Zero Trust</strong></td><td>Never Trust, Always Verify</td><td>Continuous auth, micro-segmentation, explicit device/user verification</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Indian IT Act 2000 / 2008 Quick Reference (Unit 2)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Section</th><th>Offense</th><th>Section</th><th>Offense</th></tr></thead>
+              <tbody>
+                <tr><td><strong>10A</strong></td><td>Validity of E-Contracts</td><td><strong>66E</strong></td><td>Privacy Violation (intimate images)</td></tr>
+                <tr><td><strong>43 / 66</strong></td><td>Civil Damage / Criminal Hacking</td><td><strong>66F</strong></td><td>Cyber Terrorism (Life Imprisonment)</td></tr>
+                <tr><td><strong>65</strong></td><td>Tampering with Source Code</td><td><strong>67 / 67A / 67B</strong></td><td>Obscene / Sexually Explicit / CSAM</td></tr>
+                <tr><td><strong>66C</strong></td><td>Identity Theft (password/e-sign)</td><td><strong>69</strong></td><td>Lawful Interception / Decryption</td></tr>
+                <tr><td><strong>66D</strong></td><td>Cheating by Personation</td><td><strong>79</strong></td><td>Intermediary Safe Harbor</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>3. Privacy Laws: GDPR vs India DPDP vs PIPEDA (Unit 3)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Feature</th><th>GDPR (EU)</th><th>India DPDP Act (2023)</th><th>PIPEDA (Canada)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Individual / Org</strong></td><td>Data Subject / Data Controller</td><td>Data Principal / Data Fiduciary</td><td>Individual / Organization</td></tr>
+                <tr><td><strong>Core Basis</strong></td><td>6 lawful bases (Consent, Contract, etc.)</td><td>Consent + Certain Legitimate Uses</td><td>10 Fair Information Principles</td></tr>
+                <tr><td><strong>Max Penalty</strong></td><td>€20M or 4% global turnover</td><td>Up to ₹250 Crore</td><td>CAD $100,000 per violation</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4. E-Commerce, OWASP Top 10 & PICERL (Unit 4)</h3>
+          <p style="font-size:0.86rem;"><strong>UPI Security:</strong> VPA + Device Binding + UPI PIN (PIN is only for paying, never receiving). <strong>Card Security:</strong> EMV + 3DS + Tokenization + PCI-DSS. <strong>OWASP:</strong> Broken Access Control (IDOR/BOLA), Crypto Failures, SQLi (fix: Parameterized Queries), XSS (fix: Output Encoding + CSP), CSRF/SSRF. <strong>PICERL:</strong> Preparation &rarr; Identification &rarr; Containment &rarr; Eradication &rarr; Recovery &rarr; Lessons Learned.</p>
+        </div>
+
+        <div class="card">
+          <h3>5. Cloud Shared Responsibility, VAPT & Case Studies (Unit 5)</h3>
+          <p style="font-size:0.86rem;margin-bottom:0.4rem;"><strong>Cloud:</strong> Customer always owns <em>Data, Endpoints, Accounts/IAM</em>; Provider always owns <em>Physical DC, Hardware, Network</em>. <strong>VAPT:</strong> VA = breadth (find flaws); PT = depth (exploit flaws); Black/Grey/White-box.</p>
+          <p style="font-size:0.86rem;margin-bottom:0;"><strong>Case Studies:</strong> <em>WannaCry</em> (SMBv1 EternalBlue), <em>Equifax</em> (unpatched Apache Struts), <em>SolarWinds</em> (supply chain), <em>Target</em> (HVAC vendor + flat PoS network), <em>AIIMS Delhi</em> (hospital ransomware), <em>Yahoo</em> (3B accounts, weak MD5).</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   STATE, PERSISTENCE & NAVIGATION
+   ========================================================================== */
+const STORAGE_KEY = 'cse_workbench_v1';
+let appState = {
+  theme: 'light',
+  mastered: {},
+  fcStatus: {}
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) appState = Object.assign(appState, JSON.parse(raw));
+  } catch (e) {}
+  applyTheme();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', appState.theme);
+  const lbl = document.getElementById('themeLabel');
+  if (lbl) lbl.textContent = appState.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+}
+
+function toggleTheme() {
+  appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+}
+
+function toggleSidebar(open) {
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('sidebarOverlay').classList.toggle('open', open);
+}
+
+function navigate(viewId) {
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('view-' + viewId);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === viewId);
+  });
+  toggleSidebar(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function jumpTo(viewId, elementId) {
+  navigate(viewId);
+  setTimeout(() => {
+    const el = document.getElementById(elementId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+
+function resetProgress() {
+  appState.mastered = {};
+  appState.fcStatus = {};
+  saveState();
+  syncMasteryUI();
+  renderFlashcard();
+}
+
+/* ==========================================================================
+   MASTERY TRACKING & CO1-CO5 DASHBOARD
+   ========================================================================== */
+const CO_META = [
+  { unit: 1, co: 'CO1', title: 'Unit 1: Foundations of Cyber Security', desc: 'Explain cyberspace, cyber threats, governance, and core security concepts.' },
+  { unit: 2, co: 'CO2', title: 'Unit 2: Cyber Crime, Law & Ethics', desc: 'Analyze cybercrimes, Indian IT Act 2000/2008, and ethical/legal implications.' },
+  { unit: 3, co: 'CO3', title: 'Unit 3: Data Privacy & Social Media', desc: 'Apply data privacy principles, GDPR/DPDP/PIPEDA, and social media security.' },
+  { unit: 4, co: 'CO4', title: 'Unit 4: E-Commerce & Digital Payments', desc: 'Assess e-commerce, UPI/card security, OWASP Top 10, TLS, and PICERL.' },
+  { unit: 5, co: 'CO5', title: 'Unit 5: Emerging Topics & Case Studies', desc: 'Evaluate IoT/Cloud/Mobile risks, standards, VAPT, and real-world breaches.' }
+];
+
+function syncMasteryUI() {
+  const checkboxes = Array.from(document.querySelectorAll('input[data-topic]'));
+  const unitTotals = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  const unitDone = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+  checkboxes.forEach(cb => {
+    const id = cb.dataset.topic;
+    const u = Number(cb.dataset.unit);
+    unitTotals[u]++;
+    const isDone = !!appState.mastered[id];
+    cb.checked = isDone;
+    cb.closest('.master-toggle').classList.toggle('mastered', isDone);
+    if (isDone) unitDone[u]++;
+  });
+
+  const totalTopics = checkboxes.length;
+  const totalDone = Object.values(unitDone).reduce((a, b) => a + b, 0);
+  const pct = totalTopics ? Math.round((totalDone / totalTopics) * 100) : 0;
+
+  document.getElementById('sidebarMasteryPct').textContent = pct + '%';
+  document.getElementById('sidebarMasteryBar').style.width = pct + '%';
+  document.getElementById('sidebarMasteryCount').textContent = `${totalDone} of ${totalTopics} topics mastered`;
+  document.getElementById('overviewOverallBadge').textContent = `${pct}% Complete`;
+
+  for (let u = 1; u <= 5; u++) {
+    const upct = unitTotals[u] ? Math.round((unitDone[u] / unitTotals[u]) * 100) : 0;
+    const badge = document.getElementById('navBadgeU' + u);
+    if (badge) badge.textContent = upct + '%';
+  }
+
+  const list = document.getElementById('coProgressList');
+  if (list) {
+    list.innerHTML = CO_META.map(m => {
+      const upct = unitTotals[m.unit] ? Math.round((unitDone[m.unit] / unitTotals[m.unit]) * 100) : 0;
+      return `
+        <div style="margin-bottom:0.85rem;cursor:pointer;" onclick="navigate('unit${m.unit}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;margin-bottom:0.25rem;">
+            <span><strong>${m.co}</strong> — ${m.title}</span>
+            <span style="font-weight:700;color:var(--primary);">${unitDone[m.unit]}/${unitTotals[m.unit]} (${upct}%)</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.3rem;">${m.desc}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${upct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+/* ==========================================================================
+   GLOBAL REAL-TIME SEARCH
+   ========================================================================== */
+const SEARCH_INDEX = [
+  { title: 'Cyberspace 4-Layer Architecture', meta: 'Unit 1 · Physical, Logical, Information, Persona', view: 'unit1', el: 'topic-u1-1' },
+  { title: 'TCP/IP, DNS, HTTP/HTTPS, BGP, NAT, Firewalls', meta: 'Unit 1 · Internet & Web Infrastructure', view: 'unit1', el: 'topic-u1-2' },
+  { title: 'Governance: ICANN, IETF, ITU, W3C, CERT-In, NCIIPC', meta: 'Unit 1 · Regulation', view: 'unit1', el: 'topic-u1-3' },
+  { title: 'CIA Triad, AAA, Non-Repudiation, Zero Trust, Defense-in-Depth', meta: 'Unit 1 · Core Concepts', view: 'unit1', el: 'topic-u1-4' },
+  { title: 'Threat Landscape: Phishing, DDoS, MitM, Credential Stuffing, APTs', meta: 'Unit 1 · Threats', view: 'unit1', el: 'topic-u1-5' },
+  { title: 'Lab 1: Threat-to-CIA Impact & Defense Mapper', meta: 'Interactive Lab · Unit 1', view: 'unit1', el: 'lab-1' },
+  { title: 'Cyber Crime Classification: Social Engineering, Financial Fraud, Women & Children', meta: 'Unit 2 · CO2', view: 'unit2', el: 'topic-u2-1' },
+  { title: 'Malware Taxonomy, Ransomware, Zero-Day, Zero-Click (Pegasus)', meta: 'Unit 2 · Malware', view: 'unit2', el: 'topic-u2-2' },
+  { title: '7-Stage Cyber Kill Chain Explorer', meta: 'Unit 2 · Modus Operandi', view: 'unit2', el: 'topic-u2-3' },
+  { title: 'Indian IT Act 2000 & 2008: Sec 10A, 43, 65, 66, 66C, 66D, 66E, 66F, 67B, 69, 72, 79', meta: 'Unit 2 · Cyber Law', view: 'unit2', el: 'topic-u2-4' },
+  { title: 'Budapest Convention, US CFAA, EU NIS2', meta: 'Unit 2 · International Law', view: 'unit2', el: 'topic-u2-4' },
+  { title: 'Ethical Issues, CVD, Bug Bounties, Puttaswamy Right to Privacy, Net Neutrality', meta: 'Unit 2 · Ethics', view: 'unit2', el: 'topic-u2-5' },
+  { title: 'Lab 2: Indian IT Act Case Matcher', meta: 'Interactive Lab · Unit 2', view: 'unit2', el: 'lab-2' },
+  { title: 'Data vs Metadata (EXIF), PII, SPDI, Anonymization vs Pseudonymization', meta: 'Unit 3 · Privacy', view: 'unit3', el: 'topic-u3-1' },
+  { title: '7 Data Protection Principles & Big Data Security (Hadoop/NoSQL)', meta: 'Unit 3 · Big Data', view: 'unit3', el: 'topic-u3-2' },
+  { title: 'Privacy Laws: GDPR, India DPDP Act, Canada PIPEDA', meta: 'Unit 3 · Privacy Laws', view: 'unit3', el: 'topic-u3-3' },
+  { title: 'Social Media Risks, Shadow Profiles, Cambridge Analytica, Facebook 533M', meta: 'Unit 3 · Social Media', view: 'unit3', el: 'topic-u3-4' },
+  { title: 'Lab 3: Metadata X-Ray & Privacy Law Comparator', meta: 'Interactive Lab · Unit 3', view: 'unit3', el: 'lab-3' },
+  { title: 'E-Commerce Architecture, Payment Gateway, PCI-DSS, Tokenization', meta: 'Unit 4 · E-Commerce', view: 'unit4', el: 'topic-u4-1' },
+  { title: 'Digital Payments: UPI (NPCI, VPA), Cards (EMV, 3DS), Wallets, RBI Zero Liability', meta: 'Unit 4 · Payments', view: 'unit4', el: 'topic-u4-2' },
+  { title: 'OWASP Top 10: SQLi, XSS, CSRF, SSRF, Broken Access Control, BOLA/IDOR', meta: 'Unit 4 · Web/API Security', view: 'unit4', el: 'topic-u4-3' },
+  { title: 'SSL/TLS 1.3 Handshake, PKI, X.509, Secure Coding, PICERL Incident Response', meta: 'Unit 4 · TLS & IR', view: 'unit4', el: 'topic-u4-4' },
+  { title: 'Lab 4: TLS/UPI Stepper & SQL Injection Defense Sandbox', meta: 'Interactive Lab · Unit 4', view: 'unit4', el: 'lab-4' },
+  { title: 'Emerging Threats: IoT (Mirai), Cloud Shared Responsibility, Mobile (SIM Swap)', meta: 'Unit 5 · CO5', view: 'unit5', el: 'topic-u5-1' },
+  { title: 'ISO 27001, NIST CSF 2.0, CIS Controls, SIEM, SOC, IDS vs IPS, VAPT', meta: 'Unit 5 · Standards & VAPT', view: 'unit5', el: 'topic-u5-2' },
+  { title: 'Case Studies: WannaCry, Equifax, SolarWinds, Target, AIIMS Delhi, Yahoo', meta: 'Unit 5 · Case Studies', view: 'unit5', el: 'topic-u5-3' },
+  { title: 'Lab 5: Cloud Toggle, Password Entropy, SHA-256 Avalanche, Phishing & Firewall', meta: 'Interactive Lab · Unit 5', view: 'unit5', el: 'lab-5' },
+  { title: 'Flashcards Studio (30 High-Yield Cards)', meta: 'Study Tool', view: 'flashcards', el: 'view-flashcards' },
+  { title: 'Practice Quiz Engine (30 MCQs)', meta: 'Exam Prep', view: 'quiz', el: 'view-quiz' },
+  { title: 'Exam Cheat Sheet (Print / PDF)', meta: 'Quick Revision', view: 'cheatsheet', el: 'view-cheatsheet' }
+];
+
+function initSearch() {
+  const input = document.getElementById('globalSearch');
+  const box = document.getElementById('searchResults');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { box.classList.remove('open'); return; }
+    const hits = SEARCH_INDEX.filter(i => (i.title + ' ' + i.meta).toLowerCase().includes(q)).slice(0, 8);
+    if (!hits.length) {
+      box.innerHTML = `<div class="search-res-item"><span class="search-res-meta">No matches for "${q}"</span></div>`;
+    } else {
+      box.innerHTML = hits.map(h => `
+        <div class="search-res-item" onclick="jumpTo('${h.view}','${h.el}');document.getElementById('searchResults').classList.remove('open');">
+          <span class="search-res-title">${h.title}</span>
+          <span class="search-res-meta">${h.meta}</span>
+        </div>
+      `).join('');
+    }
+    box.classList.add('open');
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-box')) box.classList.remove('open');
+  });
+}
+
+/* ==========================================================================
+   UNIT 1 INTERACTIVES: 4-LAYER CYBERSPACE & LAB 1
+   ========================================================================== */
+const CYBER_LAYERS = [
+  { name: 'Layer 1: Physical Layer', desc: 'Hardware, fiber-optic cables, data centers, routers, satellites, and IoT sensors. <strong>Threats:</strong> Cable cuts, hardware tampering, power outage, electromagnetic interference. <strong>Defenses:</strong> Physical access control, biometrics, redundant power/links, tamper-evident seals.' },
+  { name: 'Layer 2: Logical / Network Layer', desc: 'Protocols and routing (TCP/IP, BGP, DNS, HTTP/HTTPS, firewalls, VPNs). <strong>Threats:</strong> DDoS, BGP hijacking, DNS spoofing, MitM sniffing. <strong>Defenses:</strong> TLS encryption, DNSSEC, RPKI, firewalls, IDS/IPS, network segmentation.' },
+  { name: 'Layer 3: Information / Application Layer', desc: 'Web apps, APIs, OS, databases, and stored/processed data. <strong>Threats:</strong> SQL injection, XSS, ransomware, unpatched CVEs, data leaks. <strong>Defenses:</strong> Secure coding, WAF, patching, encryption at rest, least privilege.' },
+  { name: 'Layer 4: Persona / Human Layer', desc: 'Digital identities, user accounts, employees, and citizens. <strong>Threats:</strong> Phishing, social engineering, identity theft, insider threats, weak passwords. <strong>Defenses:</strong> MFA (FIDO2), security awareness training, IAM, zero trust.' }
+];
+function selectCyberLayer(idx) {
+  const l = CYBER_LAYERS[idx];
+  document.getElementById('cyberLayerDetail').innerHTML = `<strong>${l.name}:</strong> ${l.desc}`;
+}
+
+const LAB1_SCENARIOS = [
+  { name: 'Ransomware Attack', cia: ['Availability (Encrypted)', 'Confidentiality (Double Extortion)'], vector: 'Phishing attachment or exposed RDP', defenses: 'Offline immutable backups, EDR, MFA, network segmentation, patch management.' },
+  { name: 'DDoS Flood', cia: ['Availability (Service Down)'], vector: 'Botnet flooding bandwidth / HTTP requests', defenses: 'Anycast CDN/WAF, rate limiting, traffic scrubbing, auto-scaling.' },
+  { name: 'Man-in-the-Middle (Rogue Wi-Fi)', cia: ['Confidentiality (Eavesdropping)', 'Integrity (Packet Tampering)'], vector: 'ARP spoofing / Evil Twin Wi-Fi hotspot', defenses: 'HTTPS/TLS 1.3, HSTS, VPN, certificate pinning.' },
+  { name: 'SQL Injection on Database', cia: ['Confidentiality (Data Dump)', 'Integrity (Data Altered/Deleted)'], vector: 'Unsanitized web form / API input', defenses: 'Parameterized queries, input validation, least-privilege DB user, WAF.' },
+  { name: 'Credential Stuffing', cia: ['Confidentiality (Account Takeover)'], vector: 'Replaying leaked passwords from another breach', defenses: 'MFA, unique passwords, rate limiting, breached-password detection.' }
+];
+function initLab1() {
+  const bar = document.getElementById('lab1Pills');
+  bar.innerHTML = LAB1_SCENARIOS.map((s, i) => `<button class="pill-btn ${i===0?'active':''}" onclick="renderLab1(${i}, this)">${s.name}</button>`).join('');
+  renderLab1(0);
+}
+function renderLab1(idx, btn) {
+  if (btn) {
+    document.querySelectorAll('#lab1Pills .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const s = LAB1_SCENARIOS[idx];
+  document.getElementById('lab1Output').innerHTML = `
+    <div style="margin-bottom:0.5rem;"><strong>Compromised CIA Pillars:</strong> ${s.cia.map(c => `<span class="badge badge-danger" style="margin-right:0.35rem;">${c}</span>`).join('')}</div>
+    <div style="font-size:0.88rem;margin-bottom:0.4rem;"><strong>Attack Vector:</strong> ${s.vector}</div>
+    <div style="font-size:0.88rem;"><strong>Defense-in-Depth Countermeasures:</strong> ${s.defenses}</div>
+  `;
+}
+
+/* ==========================================================================
+   UNIT 2 INTERACTIVES: CYBER KILL CHAIN & LAB 2 (IT ACT CASE MATCHER)
+   ========================================================================== */
+const KILL_CHAIN = [
+  { stage: '1. Reconnaissance', act: 'Harvesting email addresses, OSINT, port scanning, identifying tech stack.', def: 'Minimize public exposure, web analytics/honeypots, security awareness.' },
+  { stage: '2. Weaponization', act: 'Pairing an exploit with a backdoor/malware into a deliverable payload (e.g., macro PDF).', def: 'Threat intelligence, understanding attacker toolkits.' },
+  { stage: '3. Delivery', act: 'Transmitting weaponized payload via phishing email, malicious URL, or USB.', def: 'Email gateway filtering (SPF/DKIM/DMARC), web proxy, USB port blocking.' },
+  { stage: '4. Exploitation', act: 'Triggering the vulnerability on victim OS/app to execute code.', def: 'Timely patching, DEP/ASLR, endpoint protection (EDR), least privilege.' },
+  { stage: '5. Installation', act: 'Installing persistent backdoor/trojan or modifying registry/scheduled tasks.', def: 'Application allowlisting, EDR behavioral monitoring, HIDS.' },
+  { stage: '6. Command & Control (C2)', act: 'Compromised host beacons out to attacker server for remote instructions.', def: 'Egress firewall filtering, DNS sinkholing, network traffic analysis.' },
+  { stage: '7. Actions on Objectives', act: 'Data exfiltration, lateral movement, or ransomware encryption.', def: 'Data Loss Prevention (DLP), micro-segmentation, immutable backups, SOC response.' }
+];
+function initKillChain() {
+  const bar = document.getElementById('killChainPills');
+  bar.innerHTML = KILL_CHAIN.map((k, i) => `<button class="pill-btn ${i===0?'active':''}" onclick="renderKillChain(${i}, this)">${k.stage}</button>`).join('');
+  renderKillChain(0);
+}
+function renderKillChain(idx, btn) {
+  if (btn) {
+    document.querySelectorAll('#killChainPills .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const k = KILL_CHAIN[idx];
+  document.getElementById('killChainOutput').innerHTML = `
+    <h4 style="color:var(--primary);">${k.stage}</h4>
+    <p style="font-size:0.88rem;margin-bottom:0.4rem;"><strong>Attacker Action:</strong> ${k.act}</p>
+    <p style="font-size:0.88rem;margin-bottom:0;"><strong>Defender Disruption:</strong> ${k.def}</p>
+  `;
+}
+
+const IT_CASES = [
+  { q: 'An attacker steals a victim’s net-banking password and electronic signature to transfer funds.', ans: '66C', opts: ['66C', '66E', '66F'], exp: 'Section 66C covers Identity Theft (fraudulent use of another’s password/electronic signature). Penalty: up to 3 yrs / ₹1 lakh.' },
+  { q: 'A scammer creates a fake Instagram profile of a college principal to cheat students out of money.', ans: '66D', opts: ['65', '66D', '79'], exp: 'Section 66D covers Cheating by Personation using a computer resource. Penalty: up to 3 yrs / ₹1 lakh.' },
+  { q: 'A hidden camera captures private images of a person in a changing room and uploads them online.', ans: '66E', opts: ['66B', '66E', '10A'], exp: 'Section 66E covers Violation of Privacy (capturing/publishing private area images without consent). Penalty: up to 3 yrs / ₹2 lakh.' },
+  { q: 'A hostile group launches a cyberattack on India’s national power grid to threaten national security.', ans: '66F', opts: ['66F', '66C', '72'], exp: 'Section 66F covers Cyber Terrorism (attacking Critical Information Infrastructure / sovereignty). Penalty: up to Life Imprisonment.' },
+  { q: 'Someone distributes Child Sexual Abuse Material (CSAM) in an encrypted messaging group.', ans: '67B', opts: ['67B', '66D', '43'], exp: 'Section 67B specifically criminalizes publishing, transmitting, or browsing CSAM. Penalty: 5–7 yrs imprisonment.' }
+];
+let lab2Correct = new Set();
+function initLab2() {
+  const wrap = document.getElementById('lab2Container');
+  wrap.innerHTML = IT_CASES.map((c, idx) => `
+    <div class="mini-card" style="margin-bottom:0.75rem;">
+      <div style="font-size:0.88rem;font-weight:600;margin-bottom:0.5rem;">Case ${idx+1}: ${c.q}</div>
+      <div class="pill-bar" style="margin-bottom:0.4rem;">
+        ${c.opts.map(o => `<button class="pill-btn" onclick="checkItCase(${idx}, '${o}', this)">Section ${o}</button>`).join('')}
+      </div>
+      <div id="itCaseOut-${idx}" style="font-size:0.83rem;"></div>
+    </div>
+  `).join('');
+}
+function checkItCase(idx, chosen, btn) {
+  const c = IT_CASES[idx];
+  const out = document.getElementById('itCaseOut-' + idx);
+  if (chosen === c.ans) {
+    lab2Correct.add(idx);
+    out.innerHTML = `<span class="badge badge-success">Correct</span> ${c.exp}`;
+  } else {
+    out.innerHTML = `<span class="badge badge-danger">Try Again</span> Section ${chosen} does not match this offense.`;
+  }
+  document.getElementById('lab2Score').textContent = `Score: ${lab2Correct.size} / ${IT_CASES.length}`;
+}
+
+/* ==========================================================================
+   UNIT 3 INTERACTIVES: LAB 3 (METADATA X-RAY & PRIVACY LAW COMPARATOR)
+   ========================================================================== */
+const META_DATA = {
+  photo: {
+    data: 'Visible Content: A casual photo of a coffee cup on a desk.',
+    meta: 'EXIF Metadata: GPS 24.2676° N, 87.2497° E (exact home address), Timestamp: 2026-11-12 08:14 IST, Device: iPhone 15 Pro, Lens: 24mm.',
+    risk: 'An attacker can pinpoint your exact home/work location and daily schedule.'
+  },
+  email: {
+    data: 'Visible Content: "Hi, please find the project report attached."',
+    meta: 'Email Headers: Originating IP 103.21.45.88, Mail Client: Outlook 16, Routing Hops, SPF/DKIM status, Exact UTC Timestamp.',
+    risk: 'Reveals sender’s real IP/ISP, organization software version, and timezone.'
+  },
+  call: {
+    data: 'Visible Content: Encrypted voice conversation (not recorded).',
+    meta: 'CDR Metadata: Caller & Receiver numbers, Cell Tower ID, Duration: 42 mins, Time: 02:15 AM, Frequency: Daily.',
+    risk: 'Even without hearing the call, metadata reveals social graph, sleep patterns, and physical movement.'
+  }
+};
+function renderMetaXray(key, btn) {
+  if (btn) {
+    document.querySelectorAll('#metaPills .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const m = META_DATA[key];
+  document.getElementById('metaXrayOut').innerHTML = `
+    <p style="font-size:0.85rem;margin-bottom:0.4rem;"><strong>Data:</strong> ${m.data}</p>
+    <p style="font-size:0.85rem;margin-bottom:0.4rem;color:var(--warning);"><strong>Hidden Metadata:</strong> ${m.meta}</p>
+    <p style="font-size:0.84rem;margin-bottom:0;color:var(--danger);"><strong>Inference Risk:</strong> ${m.risk}</p>
+  `;
+}
+
+const LAW_COMP = {
+  roles: '<strong>GDPR:</strong> Data Subject, Data Controller, Data Processor, DPO.<br><strong>India DPDP:</strong> Data Principal, Data Fiduciary, Consent Manager, DPBI.<br><strong>PIPEDA:</strong> Individual, Commercial Organization, Privacy Commissioner of Canada.',
+  consent: '<strong>GDPR:</strong> Freely given, specific, informed; parental consent for children (&lt;16, or 13–16 by state).<br><strong>India DPDP:</strong> Clear itemized notice & consent; verifiable parental consent for &lt;18; bans tracking/targeted ads for children.<br><strong>PIPEDA:</strong> Meaningful consent (express for sensitive data, implied for non-sensitive).',
+  penalties: '<strong>GDPR:</strong> Up to €20M or 4% global turnover; 72-hour breach notice.<br><strong>India DPDP:</strong> Up to ₹250 Crore for failure to take reasonable security safeguards; mandatory breach notice to DPBI & affected users.<br><strong>PIPEDA:</strong> Up to CAD $100,000 per violation; mandatory reporting of breaches posing "real risk of significant harm".'
+};
+function renderLawComp(key, btn) {
+  if (btn) {
+    document.querySelectorAll('#lawCompPills .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  document.getElementById('lawCompOut').innerHTML = `<div style="font-size:0.85rem;line-height:1.65;">${LAW_COMP[key]}</div>`;
+}
+
+/* ==========================================================================
+   UNIT 4 INTERACTIVES: LAB 4 (TLS/UPI STEPPER & SQLi SANDBOX)
+   ========================================================================== */
+const FLOWS = {
+  tls: [
+    'Step 1 (ClientHello): Browser sends supported TLS 1.3 cipher suites and an ephemeral Diffie-Hellman (ECDHE) key share.',
+    'Step 2 (ServerHello + Cert): Server picks cipher suite, sends its X.509 certificate (signed by a trusted CA) and its key share.',
+    'Step 3 (Key Derivation): Browser verifies the certificate against its Root CA store. Both sides independently derive the same symmetric session key.',
+    'Step 4 (Encrypted Application Data): All HTTP traffic is now encrypted & authenticated using fast symmetric AES-GCM with Perfect Forward Secrecy.'
+  ],
+  upi: [
+    'Step 1 (Initiate): User enters Merchant VPA (e.g., shop@okicici) and amount in UPI app (device-bound via SIM).',
+    'Step 2 (Authentication): User enters their 4/6-digit UPI PIN inside the encrypted NPCI Common Library screen.',
+    'Step 3 (NPCI Switch): NPCI routes the encrypted request to the Remitter (Customer) Bank to verify PIN & debit funds.',
+    'Step 4 (Settlement): Beneficiary (Merchant) Bank credits the merchant instantly and NPCI sends real-time confirmation to both parties.'
+  ]
+};
+let curFlow = 'tls', curFlowStep = 0;
+function setFlowMode(mode) {
+  curFlow = mode; curFlowStep = 0;
+  document.getElementById('btnFlowTls').classList.toggle('active', mode === 'tls');
+  document.getElementById('btnFlowUpi').classList.toggle('active', mode === 'upi');
+  renderFlowStep();
+}
+function stepFlow(delta) {
+  const arr = FLOWS[curFlow];
+  curFlowStep = (curFlowStep + delta + arr.length) % arr.length;
+  renderFlowStep();
+}
+function renderFlowStep() {
+  const arr = FLOWS[curFlow];
+  document.getElementById('flowStepBox').innerHTML = `
+    <span class="badge badge-primary" style="margin-bottom:0.5rem;">${curFlow.toUpperCase()} · Step ${curFlowStep + 1} of ${arr.length}</span>
+    <p style="font-size:0.88rem;margin-bottom:0;">${arr[curFlowStep]}</p>
+  `;
+}
+
+function runSqliSim() {
+  const u = document.getElementById('sqliUser').value;
+  const mode = document.getElementById('sqliMode').value;
+  const out = document.getElementById('sqliOut');
+  const isAttack = /('|--|or\s+1=1|or\s+'1'='1)/i.test(u);
+
+  if (mode === 'vuln') {
+    const query = `SELECT * FROM users WHERE user = '${u}' AND pass = 'secret';`;
+    if (isAttack) {
+      out.innerHTML = `<div style="margin-bottom:0.4rem;"><code>${query}</code></div><span class="badge badge-danger">SQLi SUCCEEDED!</span> Attacker bypassed authentication because injected quotes/comments altered the SQL query logic.`;
+    } else {
+      out.innerHTML = `<div style="margin-bottom:0.4rem;"><code>${query}</code></div><span class="badge badge-warning">Normal Query</span> Executed safely for this input, but still vulnerable to <code>admin'--</code>.`;
+    }
+  } else {
+    out.innerHTML = `<div style="margin-bottom:0.4rem;"><code>SELECT * FROM users WHERE user = ? AND pass = ?;</code><br><span style="color:var(--text-muted);">Bound Param [1]: "${u}" (treated strictly as literal data)</span></div><span class="badge badge-success">ATTACK BLOCKED!</span> Parameterized queries separate SQL code from user data, making SQL injection impossible.`;
+  }
+}
+
+/* ==========================================================================
+   UNIT 5 INTERACTIVES: LAB 5 (CLOUD, CRYPTO/SHA-256, PHISHING, FIREWALL)
+   ========================================================================== */
+function switchLab5(tab, btn) {
+  ['cloud', 'crypto', 'phish', 'fw'].forEach(t => {
+    document.getElementById('lab5-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('#lab5Tabs .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+const CLOUD_LAYERS = [
+  'Data & Classification', 'Endpoints & Devices', 'Accounts & IAM', 'Applications',
+  'Operating System', 'Virtualization / Hypervisor', 'Network Controls', 'Physical Data Center'
+];
+const CLOUD_CUST_COUNT = { onprem: 8, iaas: 5, paas: 4, saas: 3 };
+function renderCloudModel(model, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const custN = CLOUD_CUST_COUNT[model];
+  document.getElementById('cloudMatrixOut').innerHTML = CLOUD_LAYERS.map((layer, i) => {
+    const isCust = i < custN;
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0.75rem;margin-bottom:4px;border-radius:6px;border:1px solid var(--border);background:${isCust ? 'var(--secondary-soft)' : 'var(--primary-soft)'};font-size:0.84rem;">
+        <strong>${layer}</strong>
+        <span class="badge ${isCust ? 'badge-secondary' : 'badge-primary'}">${isCust ? 'Customer Responsibility' : 'Cloud Provider'}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function calcPasswordEntropy() {
+  const pw = document.getElementById('pwInput').value || '';
+  let pool = 0;
+  if (/[a-z]/.test(pw)) pool += 26;
+  if (/[A-Z]/.test(pw)) pool += 26;
+  if (/[0-9]/.test(pw)) pool += 10;
+  if (/[^a-zA-Z0-9]/.test(pw)) pool += 32;
+  const entropy = pool ? Math.round(pw.length * Math.log2(pool)) : 0;
+  let strength = 'Weak', badge = 'badge-danger', crack = 'Seconds to Minutes';
+  if (entropy >= 80) { strength = 'Very Strong'; badge = 'badge-success'; crack = 'Centuries (at 10B guesses/sec)'; }
+  else if (entropy >= 60) { strength = 'Strong'; badge = 'badge-primary'; crack = 'Years to Decades'; }
+  else if (entropy >= 40) { strength = 'Moderate'; badge = 'badge-warning'; crack = 'Hours to Days'; }
+  document.getElementById('pwStats').innerHTML = `
+    Length: <strong>${pw.length}</strong> · Pool Size: <strong>${pool}</strong> · Entropy: <strong>${entropy} bits</strong><br>
+    Rating: <span class="badge ${badge}">${strength}</span> · Est. Brute-Force: <strong>${crack}</strong>
+  `;
+}
+
+// Pure-JS synchronous SHA-256 for 100% offline Avalanche Demo
+function sha256(ascii) {
+  function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+  const maxWord = Math.pow(2, 32), l = ascii.length;
+  let res = '', words = [], h = [], k = [], primeCounter = 0, isComposite = {};
+  for (let c = 2; primeCounter < 64; c++) {
+    if (!isComposite[c]) {
+      for (let i = 0; i < 313; i += c) isComposite[i] = c;
+      h[primeCounter] = (Math.pow(c, .5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(c, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+  words[words.length] = ((l * 8) / maxWord) | 0;
+  words[words.length] = (l * 8);
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16), oldH = h.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = h[0], e = h[4];
+      const t1 = h[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+      const t2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+      h = [(t1 + t2) | 0].concat(h);
+      h[4] = (h[4] + t1) | 0;
+    }
+    for (let i = 0; i < 8; i++) h[i] = (h[i] + oldH[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (h[i] >> (j * 8)) & 255;
+      res += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return res;
+}
+
+function calcAvalanche() {
+  const a = sha256(document.getElementById('hashA').value);
+  const b = sha256(document.getElementById('hashB').value);
+  let diffBits = 0;
+  for (let i = 0; i < 64; i++) {
+    let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (x) { diffBits += x & 1; x >>= 1; }
+  }
+  const pct = Math.round((diffBits / 256) * 100);
+  document.getElementById('hashOut').innerHTML = `
+    <div><strong>SHA-256 (A):</strong> <code>${a}</code></div>
+    <div style="margin-top:0.25rem;"><strong>SHA-256 (B):</strong> <code>${b}</code></div>
+    <div style="margin-top:0.35rem;"><span class="badge badge-primary">Bit Difference: ${diffBits}/256 (${pct}%)</span></div>
+  `;
+}
+
+const PHISH_CLUES = [
+  'Spoofed Sender Domain: Official SBI emails come from @sbi.co.in, never @sbi-kyc-verify-now.xyz.',
+  'Artificial Urgency: Threatening account suspension in 2 hours is a classic social engineering pressure tactic.',
+  'Raw IP & HTTP Link: Legitimate banks use HTTPS with their verified domain, never an unencrypted raw IP address.',
+  'Double-Extension Malware: "KYC_Update_Form.pdf.exe" is a Windows executable disguised as a PDF.'
+];
+let phishFound = new Set();
+function findPhishClue(el) {
+  const idx = Number(el.dataset.clue);
+  el.classList.add('found');
+  phishFound.add(idx);
+  document.getElementById('phishCount').textContent = `Found: ${phishFound.size} / 4`;
+  document.getElementById('phishExplain').innerHTML = `<strong>Red Flag #${idx + 1}:</strong> ${PHISH_CLUES[idx]}`;
+}
+
+function evalFirewall(pkt) {
+  const map = {
+    'TCP/443': '<span class="badge badge-success">ALLOWED</span> Matched Rule 1 (ALLOW TCP/443 HTTPS).',
+    'TCP/22': '<span class="badge badge-danger">DENIED</span> Matched Rule 2 (DENY external SSH to prevent brute-force).',
+    'ICMP': '<span class="badge badge-success">ALLOWED</span> Matched Rule 3 (ALLOW ICMP Ping).',
+    'TCP/4444': '<span class="badge badge-danger">DENIED</span> No explicit allow rule matched; dropped by Rule 4 (Implicit Deny Any).'
+  };
+  document.getElementById('fwResult').innerHTML = map[pkt];
+}
+
+function evalPicerl(choice) {
+  const out = document.getElementById('picerlResult');
+  if (choice === 'contain') out.innerHTML = '<span class="badge badge-success">Correct!</span> Immediate Containment (disconnecting the infected laptop from the network) stops ransomware from encrypting more shared files.';
+  else out.innerHTML = '<span class="badge badge-danger">Not Yet!</span> You must first <strong>Contain</strong> the spread before Eradication, Recovery, or Lessons Learned.';
+}
+
+/* ==========================================================================
+   FLASHCARDS STUDIO (30 High-Yield Cards)
+   ========================================================================== */
+const FLASHCARDS = [
+  { u: 1, q: 'What are the 4 layers of Cyberspace Architecture?', a: '1. Physical Layer, 2. Logical/Network Layer, 3. Information/Application Layer, 4. Persona/Human Layer.' },
+  { u: 1, q: 'What does the CIA Triad stand for?', a: 'Confidentiality (secrecy), Integrity (accuracy/unaltered), and Availability (reliable access).' },
+  { u: 1, q: 'What is the role of CERT-In in India?', a: 'Indian Computer Emergency Response Team — national nodal agency for cyber incident response, advisories, and 6-hour breach reporting.' },
+  { u: 1, q: 'What is the role of NCIIPC?', a: 'National Critical Information Infrastructure Protection Centre — protects India’s critical sectors (Power, Banking, Telecom, Transport).' },
+  { u: 1, q: 'Define Zero Trust Architecture.', a: '"Never trust, always verify" — continuous authentication, explicit verification, and micro-segmentation regardless of network location.' },
+  { u: 1, q: 'What is Non-Repudiation?', a: 'Assurance that a sender cannot deny having sent a message or transaction, achieved via Digital Signatures & PKI.' },
+
+  { u: 2, q: 'Difference between a Virus and a Worm?', a: 'A Virus attaches to a host file and needs user action to spread; a Worm is standalone and self-replicates automatically across networks.' },
+  { u: 2, q: 'What is a Zero-Click Attack? Give an example.', a: 'An exploit that compromises a device with zero user interaction (no click needed). Example: Pegasus spyware via WhatsApp/iMessage.' },
+  { u: 2, q: 'What does Section 66C of the Indian IT Act cover?', a: 'Identity Theft — fraudulent use of another person’s password, electronic signature, or unique identification feature.' },
+  { u: 2, q: 'What does Section 66D of the Indian IT Act cover?', a: 'Cheating by Personation using a computer resource (e.g., phishing, fake social media profiles).' },
+  { u: 2, q: 'What does Section 66F of the Indian IT Act cover?', a: 'Cyber Terrorism — attacking Critical Information Infrastructure or threatening national sovereignty (punishable up to Life Imprisonment).' },
+  { u: 2, q: 'What is Section 79 of the Indian IT Act?', a: 'Intermediary Safe Harbor — exempts platforms/ISPs from liability for 3rd-party content if they follow due diligence and takedown rules.' },
+
+  { u: 3, q: 'What is Metadata? Give two examples.', a: 'Data about data. Examples: EXIF GPS/camera info in a photo, email headers (IPs/timestamps), or phone call duration & tower IDs.' },
+  { u: 3, q: 'Anonymization vs Pseudonymization?', a: 'Anonymization is irreversible (outside GDPR); Pseudonymization replaces IDs with a reversible key/token (still personal data).' },
+  { u: 3, q: 'Name the key roles in India’s DPDP Act (2023).', a: 'Data Principal (individual), Data Fiduciary (organization), Consent Manager, and Data Protection Board of India (DPBI).' },
+  { u: 3, q: 'What is the maximum penalty under EU GDPR?', a: 'Up to €20 million or 4% of annual global turnover, whichever is higher.' },
+  { u: 3, q: 'What are Shadow Profiles on social media?', a: 'Profiles built by platforms on non-users using data uploaded from existing users’ contact lists and tracking pixels.' },
+  { u: 3, q: 'What caused the Cambridge Analytica (2018) scandal?', a: 'A third-party Facebook quiz app harvested data of 87M users (including friends’ data) via an over-permissive API for political targeting.' },
+
+  { u: 4, q: 'How does UPI 2-Factor Authentication work?', a: 'Factor 1: Device Binding (SIM verification on registered phone); Factor 2: Secret UPI PIN.' },
+  { u: 4, q: 'Why do UPI Collect-Request scams work?', a: 'Scammers trick victims into entering their UPI PIN to "receive" money—but UPI PIN is ONLY required for paying, never receiving.' },
+  { u: 4, q: 'What is Card Tokenization?', a: 'Replacing the sensitive 16-digit card number (PAN) with a unique merchant-specific token so breaches don’t expose real card details.' },
+  { u: 4, q: 'What is the primary defense against SQL Injection (SQLi)?', a: 'Parameterized Queries (Prepared Statements), which strictly separate SQL code from user-supplied data.' },
+  { u: 4, q: 'What is the primary defense against Cross-Site Scripting (XSS)?', a: 'Context-aware Output Encoding, Content Security Policy (CSP), and HttpOnly cookies.' },
+  { u: 4, q: 'List the 6 stages of the PICERL Incident Response Lifecycle.', a: 'Preparation, Identification, Containment, Eradication, Recovery, and Lessons Learned.' },
+
+  { u: 5, q: 'What is the Cloud Shared Responsibility Model?', a: 'Cloud Provider secures the infrastructure ("of the cloud"); Customer secures their data, IAM, and configs ("in the cloud").' },
+  { u: 5, q: 'How did the Mirai Botnet (2016) infect IoT devices?', a: 'By scanning the internet for IoT cameras/routers using factory-default Telnet usernames and passwords.' },
+  { u: 5, q: 'Difference between IDS and IPS?', a: 'IDS (Intrusion Detection System) monitors and alerts passively; IPS (Intrusion Prevention System) sits inline and actively blocks attacks.' },
+  { u: 5, q: 'Vulnerability Assessment (VA) vs Penetration Testing (PT)?', a: 'VA scans broadly to identify and list known flaws; PT goes deep by actively exploiting flaws to prove real-world impact.' },
+  { u: 5, q: 'What was the root cause of WannaCry (2017)?', a: 'Unpatched Windows SMBv1 vulnerability (EternalBlue) allowing the ransomware worm to self-propagate rapidly.' },
+  { u: 5, q: 'What was the root cause of the SolarWinds (2020) breach?', a: 'A software supply-chain attack where attackers injected the Sunburst trojan into signed Orion software updates.' }
+];
+
+let fcList = [...FLASHCARDS], fcIdx = 0;
+function filterFlashcards() {
+  const val = document.getElementById('fcFilter').value;
+  fcList = val === 'all' ? [...FLASHCARDS] : FLASHCARDS.filter(c => String(c.u) === val);
+  fcIdx = 0;
+  renderFlashcard();
+}
+function renderFlashcard() {
+  const card = fcList[fcIdx];
+  if (!card) return;
+  document.getElementById('flashcardEl').classList.remove('flipped');
+  document.getElementById('fcCounter').textContent = `Card ${fcIdx + 1} of ${fcList.length}`;
+  document.getElementById('fcUnitTag').textContent = `Unit ${card.u} · CO${card.u}`;
+  document.getElementById('fcFrontText').textContent = card.q;
+  document.getElementById('fcBackText').textContent = card.a;
+  const st = appState.fcStatus[card.q];
+  document.getElementById('fcStatusText').textContent = st === 'mastered' ? 'Status: Mastered' : st === 'review' ? 'Status: Marked for Review' : 'Status: Not yet rated';
+}
+function flipFlashcard() { document.getElementById('flashcardEl').classList.toggle('flipped'); }
+function navFlashcard(d) { fcIdx = (fcIdx + d + fcList.length) % fcList.length; renderFlashcard(); }
+function markFlashcard(status) {
+  const card = fcList[fcIdx];
+  appState.fcStatus[card.q] = status;
+  saveState();
+  navFlashcard(1);
+}
+
+/* ==========================================================================
+   PRACTICE QUIZ ENGINE (30 Exam-Style MCQs)
+   ========================================================================== */
+const QUIZ_BANK = [
+  // Unit 1 (CO1)
+  { u: 1, q: 'Which layer of cyberspace includes submarine fiber cables, routers, and data centers?', opts: ['Persona Layer', 'Logical Layer', 'Physical Layer', 'Information Layer'], ans: 2, exp: 'The Physical Layer comprises all tangible hardware, cables, and data centers.' },
+  { u: 1, q: 'Which security pillar is primarily violated by a Distributed Denial of Service (DDoS) attack?', opts: ['Confidentiality', 'Integrity', 'Availability', 'Non-Repudiation'], ans: 2, exp: 'DDoS exhausts resources so legitimate users cannot access the service (Availability).' },
+  { u: 1, q: 'Which Indian agency is the national nodal body for cyber incident response and 6-hour breach reporting?', opts: ['ICANN', 'CERT-In', 'IETF', 'W3C'], ans: 1, exp: 'CERT-In (under MeitY) handles national incident response and advisories.' },
+  { u: 1, q: 'Which principle states "Never trust, always verify" regardless of network location?', opts: ['Security through Obscurity', 'Zero Trust Architecture', 'Single Sign-On', 'Implicit Allow'], ans: 1, exp: 'Zero Trust requires continuous verification of every user, device, and request.' },
+  { u: 1, q: 'What does DNSSEC protect against?', opts: ['SQL Injection', 'DNS Spoofing / Cache Poisoning', 'Physical Theft', 'Ransomware'], ans: 1, exp: 'DNSSEC cryptographically signs DNS records to prevent spoofing and cache poisoning.' },
+  { u: 1, q: 'In the AAA framework, what does "Accounting" refer to?', opts: ['Verifying identity', 'Granting permissions', 'Logging and auditing user actions', 'Encrypting data'], ans: 2, exp: 'Accounting tracks and logs what authenticated users actually did.' },
+
+  // Unit 2 (CO2)
+  { u: 2, q: 'Which malware type self-replicates across networks without requiring any user interaction?', opts: ['Trojan Horse', 'Worm', 'Adware', 'Spyware'], ans: 1, exp: 'Worms are standalone programs that propagate automatically across networks.' },
+  { u: 2, q: 'Under the Indian IT Act, fraudulent use of another person’s password or electronic signature is punishable under:', opts: ['Section 66C', 'Section 66E', 'Section 66F', 'Section 79'], ans: 0, exp: 'Section 66C specifically addresses Identity Theft.' },
+  { u: 2, q: 'Which section of the Indian IT Act deals with Cyber Terrorism (punishable up to Life Imprisonment)?', opts: ['Section 65', 'Section 66D', 'Section 66F', 'Section 72'], ans: 2, exp: 'Section 66F covers Cyber Terrorism threatening national security or CII.' },
+  { u: 2, q: 'In the Cyber Kill Chain, which stage involves the compromised host beaconing out to the attacker’s server?', opts: ['Reconnaissance', 'Weaponization', 'Command & Control (C2)', 'Delivery'], ans: 2, exp: 'C2 establishes a remote channel for the attacker to issue commands.' },
+  { u: 2, q: 'Which landmark Supreme Court of India judgment affirmed Right to Privacy as a Fundamental Right under Article 21?', opts: ['Shreya Singhal v. UoI', 'Justice K.S. Puttaswamy v. UoI', 'Kesavananda Bharati', 'Maneka Gandhi'], ans: 1, exp: 'Puttaswamy (2017) unanimously recognized Privacy as a fundamental right.' },
+  { u: 2, q: 'What is Pegasus spyware most famous for demonstrating?', opts: ['DDoS amplification', 'Zero-click mobile exploitation', 'SQL injection', 'BGP hijacking'], ans: 1, exp: 'Pegasus used zero-click exploits requiring no user interaction to infect smartphones.' },
+
+  // Unit 3 (CO3)
+  { u: 3, q: 'GPS coordinates and camera model embedded inside a JPEG photo are examples of:', opts: ['Encryption keys', 'EXIF Metadata', 'Non-repudiation', 'Tokenization'], ans: 1, exp: 'EXIF metadata stores hidden technical and location data inside image files.' },
+  { u: 3, q: 'Which technique irreversibly removes identifiers so an individual can no longer be re-identified?', opts: ['Pseudonymization', 'Anonymization', 'Encoding', 'Salting'], ans: 1, exp: 'True anonymization is irreversible, whereas pseudonymization can be reversed with a key.' },
+  { u: 3, q: 'Under India’s DPDP Act (2023), the individual to whom personal data relates is called the:', opts: ['Data Controller', 'Data Principal', 'Data Fiduciary', 'Data Processor'], ans: 1, exp: 'DPDP Act uses "Data Principal" for the individual and "Data Fiduciary" for the organization.' },
+  { u: 3, q: 'Canada’s PIPEDA is built around how many Fair Information Principles?', opts: ['5', '7', '10', '12'], ans: 2, exp: 'PIPEDA is structured around 10 Fair Information Principles.' },
+  { u: 3, q: 'Combining an "anonymized" dataset with public voter records to identify a specific person is called a:', opts: ['Replay Attack', 'Re-identification / Inference Attack', 'Smishing Attack', 'CSRF Attack'], ans: 1, exp: 'Inference/re-identification attacks link quasi-identifiers across datasets.' },
+  { u: 3, q: 'Which privacy principle requires organizations to collect only the minimum data strictly needed for a purpose?', opts: ['Storage Limitation', 'Data Minimization', 'Accountability', 'Accuracy'], ans: 1, exp: 'Data Minimization limits collection to what is adequate, relevant, and necessary.' },
+
+  // Unit 4 (CO4)
+  { u: 4, q: 'Which organization operates India’s Unified Payments Interface (UPI)?', opts: ['ICANN', 'NPCI', 'W3C', 'CERT-In'], ans: 1, exp: 'The National Payments Corporation of India (NPCI) operates UPI.' },
+  { u: 4, q: 'When is a user required to enter their UPI PIN?', opts: ['To receive money', 'To pay/send money or check balance', 'To accept a cashback', 'To view VPA'], ans: 1, exp: 'UPI PIN is NEVER required to receive money—only to authorize outgoing payments or balance checks.' },
+  { u: 4, q: 'What is the most effective coding defense against SQL Injection?', opts: ['Hiding the login URL', 'Parameterized Queries / Prepared Statements', 'Using MD5 hashing', 'Disabling JavaScript'], ans: 1, exp: 'Parameterized queries strictly separate SQL syntax from user data.' },
+  { u: 4, q: 'A user changes /api/invoice/101 to /api/invoice/102 and views someone else’s bill. This vulnerability is:', opts: ['XSS', 'Broken Access Control (IDOR / BOLA)', 'DDoS', 'BGP Hijacking'], ans: 1, exp: 'Accessing another user’s object by altering an ID is IDOR / BOLA (Broken Access Control).' },
+  { u: 4, q: 'What does TLS 1.3 use to provide Perfect Forward Secrecy (PFS)?', opts: ['Static RSA keys', 'Ephemeral Diffie-Hellman (ECDHE)', 'Plaintext HTTP', 'Base64 encoding'], ans: 1, exp: 'ECDHE generates temporary session keys so past traffic stays safe even if the server private key leaks later.' },
+  { u: 4, q: 'In the PICERL Incident Response Lifecycle, which phase immediately follows Identification?', opts: ['Recovery', 'Containment', 'Lessons Learned', 'Preparation'], ans: 1, exp: 'Containment isolates affected systems to prevent further spread.' },
+
+  // Unit 5 (CO5)
+  { u: 5, q: 'In the Cloud Shared Responsibility Model, which layer is ALWAYS the Customer’s responsibility (even in SaaS)?', opts: ['Physical Data Center', 'Hypervisor', 'Data & Account/IAM Security', 'Cooling & Power'], ans: 2, exp: 'Customers always retain responsibility for their own data, accounts, and access management.' },
+  { u: 5, q: 'Which IoT botnet exploited default Telnet credentials on cameras/routers to launch massive DDoS attacks in 2016?', opts: ['Stuxnet', 'Mirai', 'WannaCry', 'Sunburst'], ans: 1, exp: 'Mirai scanned for default credentials on IoT devices to build a massive DDoS botnet.' },
+  { u: 5, q: 'Which testing methodology gives the tester full access to source code and architecture diagrams?', opts: ['Black-box testing', 'Grey-box testing', 'White-box testing', 'Blind testing'], ans: 2, exp: 'White-box testing provides complete internal visibility.' },
+  { u: 5, q: 'Which international standard specifies requirements for an Information Security Management System (ISMS)?', opts: ['ISO/IEC 27001', 'PCI-DSS', 'PIPEDA', 'RFC 2616'], ans: 0, exp: 'ISO/IEC 27001 is the global standard for establishing and certifying an ISMS.' },
+  { u: 5, q: 'The 2017 Equifax data breach (147M records) was primarily caused by:', opts: ['Zero-click SMS', 'Unpatched Apache Struts web vulnerability', 'USB baiting', 'SIM swapping'], ans: 1, exp: 'Equifax failed to patch a known critical vulnerability in Apache Struts.' },
+  { u: 5, q: 'What is the key difference between an IDS and an IPS?', opts: ['IDS is for cloud only', 'IDS detects and alerts; IPS sits inline and actively blocks', 'IPS only logs passwords', 'There is no difference'], ans: 1, exp: 'IDS is passive monitoring/alerting; IPS actively blocks malicious traffic inline.' }
+];
+
+let qActive = [], qIdx = 0, qScore = 0, qWrong = [], qCoStats = {};
+
+function startQuiz(customList) {
+  const scope = document.getElementById('quizFilter').value;
+  qActive = customList || (scope === 'all' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => String(q.u) === scope));
+  qIdx = 0; qScore = 0; qWrong = []; qCoStats = {};
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const body = document.getElementById('quizBody');
+  document.getElementById('quizScoreBadge').textContent = `Score: ${qScore}`;
+  if (qIdx >= qActive.length) {
+    const pct = Math.round((qScore / qActive.length) * 100);
+    const coHtml = Object.keys(qCoStats).sort().map(u => {
+      const s = qCoStats[u];
+      const p = Math.round((s.ok / s.tot) * 100);
+      return `<div style="font-size:0.86rem;margin-bottom:0.35rem;"><strong>CO${u} (Unit ${u}):</strong> ${s.ok}/${s.tot} (${p}%)</div>`;
+    }).join('');
+    body.innerHTML = `
+      <div style="text-align:center;padding:1rem 0;">
+        <h2>Quiz Complete — ${qScore} / ${qActive.length} (${pct}%)</h2>
+        <div class="mini-card" style="max-width:420px;margin:1rem auto;text-align:left;">
+          <h4>CO Mastery Breakdown</h4>${coHtml}
+        </div>
+        <div style="display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+          <button class="btn btn-primary" onclick="startQuiz()">Restart Quiz</button>
+          ${qWrong.length ? `<button class="btn btn-secondary" onclick="startQuiz([...qWrong])">Retry Wrong Answers (${qWrong.length})</button>` : ''}
+        </div>
+      </div>
+    `;
+    return;
+  }
+  const item = qActive[qIdx];
+  document.getElementById('quizProgressBadge').textContent = `Q ${qIdx + 1} / ${qActive.length}`;
+  body.innerHTML = `
+    <span class="badge badge-secondary" style="margin-bottom:0.5rem;">Unit ${item.u} · CO${item.u}</span>
+    <h3 style="margin-bottom:0.9rem;">${item.q}</h3>
+    <div id="quizOpts">
+      ${item.opts.map((o, i) => `<button class="quiz-opt" onclick="answerQuiz(${i}, this)"><strong>${String.fromCharCode(65+i)}.</strong> <span>${o}</span></button>`).join('')}
+    </div>
+    <div id="quizFeedback" style="margin-top:0.8rem;"></div>
+  `;
+}
+
+function answerQuiz(chosen, btn) {
+  const item = qActive[qIdx];
+  const opts = document.querySelectorAll('#quizOpts .quiz-opt');
+  opts.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  if (!qCoStats[item.u]) qCoStats[item.u] = { ok: 0, tot: 0 };
+  qCoStats[item.u].tot++;
+  const isOk = chosen === item.ans;
+  if (isOk) { qScore++; qCoStats[item.u].ok++; }
+  else qWrong.push(item);
+
+  document.getElementById('quizScoreBadge').textContent = `Score: ${qScore}`;
+  document.getElementById('quizFeedback').innerHTML = `
+    <div class="callout ${isOk ? '' : 'danger'}">
+      <strong>${isOk ? 'Correct!' : 'Incorrect.'}</strong> ${item.exp}
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="qIdx++;renderQuizQuestion();">Next Question &rarr;</button>
+  `;
+}
+
+/* ==========================================================================
+   INITIALIZATION
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+
+  // Attach mastery checkbox listeners
+  document.querySelectorAll('input[data-topic]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      appState.mastered[cb.dataset.topic] = cb.checked;
+      saveState();
+      syncMasteryUI();
+    });
+  });
+  syncMasteryUI();
+
+  // Initialize all interactive modules
+  initSearch();
+  initLab1();
+  initKillChain();
+  initLab2();
+  renderMetaXray('photo');
+  renderLawComp('roles');
+  renderFlowStep();
+  runSqliSim();
+  renderCloudModel('onprem');
+  calcPasswordEntropy();
+  calcAvalanche();
+  renderFlashcard();
+  startQuiz();
+
+  // Spacebar shortcut for Flashcards
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && document.getElementById('view-flashcards').classList.contains('active') && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      flipFlashcard();
+    }
+  });
+});
+</script>
+</body>
+</html>
